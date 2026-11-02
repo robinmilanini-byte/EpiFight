@@ -1,0 +1,17 @@
+# Gradle
+.gradle/
+build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+out/
+.vscode/
+bin/
+.classpath
+.project
+.settings/
+
+# Système
+.DS_Store
