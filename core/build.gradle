@@ -1,6 +1,46 @@
-plugins { id 'java-library' }
+plugins {
+    id 'java-library'
+    id 'jacoco'
+}
+
+// Ce qui ne compte pas dans la couverture : l'affichage LibGDX
+def exclusionsVue = ['combat/vue/**', 'combat/JeuCombat*']
 
 dependencies {
     api "com.badlogicgames.gdx:gdx:$gdxVersion"
     api "com.badlogicgames.gdx-controllers:gdx-controllers-core:$controllersVersion"
+
+    // --- Tests ---
+    testImplementation platform('org.junit:junit-bom:5.14.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
+
+test {
+    useJUnitPlatform()
+    finalizedBy jacocoTestReport
+}
+
+jacocoTestReport {
+    classDirectories.setFrom(sourceSets.main.output.classesDirs.asFileTree.matching {
+        exclude exclusionsVue
+    })
+}
+
+// Seuil : au moins 80 % des lignes du modèle couvertes, sinon check échoue
+jacocoTestCoverageVerification {
+    classDirectories.setFrom(sourceSets.main.output.classesDirs.asFileTree.matching {
+        exclude exclusionsVue
+    })
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.80
+            }
+        }
+    }
+}
+
+check.dependsOn jacocoTestCoverageVerification
