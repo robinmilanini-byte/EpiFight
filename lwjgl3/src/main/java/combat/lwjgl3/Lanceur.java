@@ -8,7 +8,7 @@ import combat.JeuCombat;
 public class Lanceur {
     public static void main(String[] args) {
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
-        config.setTitle("2D Game");
+        config.setTitle("EpiFight");
         config.setWindowedMode(1280, 720);
         config.useVsync(true);
         config.setForegroundFPS(60);
