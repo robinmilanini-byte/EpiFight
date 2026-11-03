@@ -4,7 +4,7 @@ Ce document détaille la conception, la frame data, les attaques et les spécifi
 
 ## 1. Identité
 
-* **Ami associé :** [Nom de l'ami]
+* **Personne associé :** Martin Vermel
 * **Dieu :** Zeus
 * **Archétype :** Zoneur (garde ses distances, faible de près)
 * **Surnom :** Le Maître de la Foudre
@@ -29,7 +29,7 @@ Ce document détaille la conception, la frame data, les attaques et les spécifi
 | Poing sauté | Poing en l'air | 6 | 5 | atterrissage | 45 | 14 | 10 | 6 | haut | 30 px | rien |
 | Pied sauté | Pied en l'air | 8 | 5 | atterrissage | 70 | 16 | 12 | 8 | haut | 45 px | rien |
 
-## 4. Coups Spéciaux & Signature
+## 4. Coups Spéciaux & Signature (est susceptible d'être modifié)
 
 * **Coup Spécial (Spécial seul) :** *Éclair Foudroyant*
   * **Description :** Projette une étincelle électrique rapide traversant le terrain à haute vitesse.
@@ -41,7 +41,7 @@ Ce document détaille la conception, la frame data, les attaques et les spécifi
   * **Frame data :** Démarrage: 8 ticks, Actif: 15 ticks, Récupération: 30 ticks.
   * **Effet :** Rayon à haute priorité. Dégâts : 210, Hitstun : 35, Blockstun : 22.
 
-## 5. Voix & Déclinaisons
+## 5. Voix & Déclinaisons (est susceptible d'être modifié)
 
 * **Cri d'attaque :** « Subis la foudre ! »
 * **Cri de K.O. :** « La lumière... s'éteint... »

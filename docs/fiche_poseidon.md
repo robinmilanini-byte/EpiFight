@@ -4,7 +4,7 @@ Ce document détaille la conception, la frame data, les attaques et les spécifi
 
 ## 1. Identité
 
-* **Ami associé :** [Nom de l'ami]
+* **Personne associé :** Theo Eberlen
 * **Dieu :** Poséidon
 * **Archétype :** Polyvalent (un peu de tout, pas de vraie faiblesse)
 * **Surnom :** Le Capitaine des Mers
@@ -29,7 +29,7 @@ Ce document détaille la conception, la frame data, les attaques et les spécifi
 | Poing sauté | Poing en l'air | 5 | 6 | atterrissage | 50 | 15 | 11 | 7 | haut | 25 px | rien |
 | Pied sauté | Pied en l'air | 7 | 6 | atterrissage | 75 | 17 | 13 | 8 | haut | 40 px | rien |
 
-## 4. Coups Spéciaux & Signature
+## 4. Coups Spéciaux & Signature (est susceptible d'être modifié)
 
 * **Coup Spécial (Spécial seul) :** *Trident d'Énergie*
   * **Description :** Envoie un projectile d'eau/énergie droit devant.
@@ -41,7 +41,7 @@ Ce document détaille la conception, la frame data, les attaques et les spécifi
   * **Frame data :** Démarrage: 6 ticks, Actif: 12 ticks, Récupération: 24 ticks (atterrissage).
   * **Effet :** Dégâts : 180, Hitstun : 30, Blockstun : 20.
 
-## 5. Voix & Déclinaisons
+## 5. Voix & Déclinaisons (est susceptible d'être modifié)
 
 * **Cri d'attaque :** « Tremble sous les eaux ! »
 * **Cri de K.O. :** « Le flot se retire... »
