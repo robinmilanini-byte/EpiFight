@@ -1,0 +1,13 @@
+#!/bin/sh
+
+echo "Lancement des tests avant le push..."
+
+./gradlew test
+
+if [ $? -ne 0 ]; then
+    echo "Erreur : Les tests ont échoué. Le push est annulé !"
+    exit 1
+fi
+
+echo "Succès : Tous les tests ont réussi. Poussé en cours..."
+exit 0
