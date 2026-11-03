@@ -189,7 +189,7 @@ Un coup rapide fait moins mal qu'un coup lent. Un coup qui touche laisse un avan
 |---|---|
 | Mon coup touche | +6 |
 | Mon coup est bloqué | +3 |
-| Je suis touché | +4 |
+| Je suis touché | +8 |
 | Coup signature | −100 (il faut la jauge pleine) |
 
 La jauge va de 0 à 100. Elle est **conservée d'un round à l'autre** et remise à 0 au début du match.
