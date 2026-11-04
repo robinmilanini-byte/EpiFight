@@ -1,4 +1,4 @@
-package main.java.combat.inputs;
+package combat.inputs;
 
 public enum EntreeJeu {
     HAUT,

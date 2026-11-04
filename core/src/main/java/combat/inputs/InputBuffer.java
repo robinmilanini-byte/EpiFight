@@ -1,4 +1,4 @@
-package main.java.combat.inputs;
+package combat.inputs;
 
 import java.util.LinkedList;
 import java.util.List;
