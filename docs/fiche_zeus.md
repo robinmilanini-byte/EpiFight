@@ -4,7 +4,7 @@ Ce document détaille la conception, la frame data, les attaques et les spécifi
 
 ## 1. Identité
 
-* **Personne associé :** Martin Vermel
+* **Personne associé :** Martin Ver
 * **Dieu :** Zeus
 * **Archétype :** Zoneur (garde ses distances, faible de près)
 * **Surnom :** Le Maître de la Foudre

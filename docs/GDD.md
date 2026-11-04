@@ -1,6 +1,7 @@
 # Game Design Document — v1
 
 > Version 1 (lun. 2/11). Issue #4. Relu par : Robin (à faire).
+> Version 2 (mer. 4/11). Relu par : Robin
 > Toutes les durées sont en **ticks** : 1 tick = 1/60 s. Les distances sont en **pixels du monde** (unités du modèle, pas de l'écran).
 > Les valeurs marquées *provisoire* seront réglées en jouant (#21) et reportées ici.
 
@@ -8,7 +9,7 @@
 
 **Le Tournoi de l'Olympe** est un jeu de combat en 2D, un contre un, en rounds. Lors d'un banquet sur l'Olympe, Zeus gifle Poséidon devant tous les dieux. L'affront doit être réglé, et l'Olympe organise un tournoi où chaque dieu choisit son camp et se bat.
 
-- **Les combattants** : 4 dieux de l'Olympe, incarnés par nos 4 amis, photographiés en costume (trident, éclair, sandales ailées…). Chaque dieu a son propre style de combat et un coup signature tiré de sa légende.
+- **Les combattants** : 4 dieux de l'Olympe, incarnés par 4 personnes à Epitech, photographiés en costume (trident, éclair, sandales ailées…). Chaque dieu a son propre style de combat et un coup signature tiré de sa légende.
 - **Inspirations** :
 
 | Inspiration | Ce qu'on reprend |
@@ -179,7 +180,7 @@ Un coup rapide fait moins mal qu'un coup lent. Un coup qui touche laisse un avan
 
 ### 5.6 Coups spéciaux, projections, projectiles
 
-- **Spécial seul** : le coup spécial du dieu (ruée, projection, projectile…). Les amis peuvent le sortir sans connaître les manipulations.
+- **Spécial seul** : le coup spécial du dieu (ruée, projection, projectile…). Les personnes peuvent le sortir sans connaître les manipulations.
 - **Quart de cercle avant + Spécial** (bas, bas-avant, avant, Spécial) : le **coup signature**. Il coûte la **jauge divine pleine**.
 - **Poséidon**, le polyvalent, a en plus les manipulations classiques sur Poing (quart de cercle + Poing, avant-bas-bas-avant + Poing). C'est le combattant de référence pour le tampon.
 - **Projection** (le costaud, #29) : très courte portée (60 px), **ignore la garde**. Elle ne marche pas sur un adversaire en l'air, en hitstun ou en blockstun. Ratée, elle laisse une longue récupération.
@@ -209,7 +210,7 @@ La jauge va de 0 à 100. Elle est **conservée d'un round à l'autre** et remise
 
 ## 6. Le roster : 4 dieux de l'Olympe
 
-Zeus et Poséidon, les deux rivaux, sont obligatoires. Les deux autres places sont des **propositions** à valider avec les amis. Chaque ami incarne le dieu dont l'archétype lui ressemble le plus. Les fiches complètes sont dans [fiches-combattants.md](fiches-combattants.md) (#5, Robin) : surnom de l'ami, signes distinctifs, stats, taille, coups, frame data, voix, couleur alternative.
+Zeus et Poséidon, les deux rivaux, sont obligatoires. Les deux autres places sont des **propositions** à valider avec les amis. Chaque ami incarne le dieu dont l'archétype lui ressemble le plus. Les fiches complètes sont dans la partie docs. (#5, Robin) : surnom de la personne, signes distinctifs, stats, taille, coups, frame data, voix, couleur alternative.
 
 | Dieu | Archétype | Style | Vie | Marche avant | Coup spécial | Coup signature (exemple) |
 |---|---|---|---|---|---|---|
@@ -219,7 +220,7 @@ Zeus et Poséidon, les deux rivaux, sont obligatoires. Les deux autres places so
 | **Arès** (proposition) | Costaud | encaisse, lent | 1200 | 3 | projection | grande projection |
 
 - Le **premier combattant développé en entier** est Poséidon, le polyvalent : il utilise toutes les mécaniques de base. Les trois autres ajoutent chacun une nouveauté (projectile, ruée, projection).
-- Un ami plus grand a une hurtbox plus grande et se fait donc toucher plus facilement. On compense par la vie ou la portée, au cas par cas dans la fiche.
+- Une personne plus grande a une hurtbox plus grande et se fait donc toucher plus facilement. On compense par la vie ou la portée, au cas par cas dans la fiche.
 - Miroir (même dieu des deux côtés) : le joueur 2 prend la **couleur alternative** (teinte du SpriteBatch).
 - Les accessoires (trident, éclair, sandales, casque…) se préparent pour la séance photo (#22).
 - Pas de données personnelles dans le jeu ni dans le dépôt : **un surnom suffit**. Les accords écrits sont notés dans le README (#3).
@@ -308,19 +309,19 @@ Croquis du HUD pendant un combat :
 ```
 
 - Le HUD et les sons **écoutent le match** (patron Observateur) : « coup touché », « K.O. », « round gagné »…
-- Effets (Should) : flash blanc sur le combattant touché, léger tremblement de la caméra, voix des amis.
+- Effets (Should) : flash blanc sur le combattant touché, léger tremblement de la caméra, voix des personnes.
 
 ## 10. Périmètre (MoSCoW)
 
 | | Contenu |
 |---|---|
 | **Must** | boucle à pas fixe ; machine à états ; coups en données (frame data, hitstun, blockstun, hitstop) ; tampon et manipulations ; collisions hitbox / hurtbox / pushbox ; rounds, chrono, K.O., temps écoulé, double K.O. ; garde par recul haute / basse ; 4 dieux jouables avec effets ruée, projection et projectile, plus un coup signature ; IA avec 2 styles ; écrans titre, sélection, combat, pause et victoire ; HUD complet ; mode debug ; 2 joueurs au clavier ; tests JUnit, couverture JaCoCo ≥ 80 % du modèle, Javadoc, UML, README |
-| **Should** | 3 niveaux d'IA ; sons et voix des amis ; flash et tremblement ; annulation normal → spécial ; projectiles qui s'annulent ; éditeur de boîtes dans le debug ; atlas généré par Gradle ; CI GitHub Actions ; réglage de la frame data en jouant |
+| **Should** | 3 niveaux d'IA ; sons et voix des personnes ; flash et tremblement ; annulation normal → spécial ; projectiles qui s'annulent ; éditeur de boîtes dans le debug ; atlas généré par Gradle ; CI GitHub Actions ; réglage de la frame data en jouant |
 | **Could** | manettes ; mode entraînement complet ; IA « à distance » ; coup final après la victoire (façon MK) ; transformation façon DBZ ; foudre et vagues qui se rencontrent ; carte du tournoi ; un décor par dieu |
 | **Won't** (pour ce POC) | jeu en ligne ; plus de 4 combattants ; mode histoire ; combat aérien (garde en l'air, juggles) ; réduction des dégâts en combo ; dégâts en garde ; menus Scene2D |
 
 ## 11. Questions ouvertes
 
-- Les deux autres dieux : Hermès et Arès, ou d'autres (Hadès, Athéna, Héphaïstos…) ? Quel ami incarne quel dieu ? (#5, avec les amis)
+- Les deux autres dieux : Hermès et Arès, ou d'autres (Hadès, Athéna, Héphaïstos…) ? Quel personne incarne quel dieu ? (#5, avec les amis)
 - Les touches résistent-elles au ghosting sur la machine de la démo ? (#19)
 - Quels décors après le POC ?

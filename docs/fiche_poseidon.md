@@ -4,7 +4,7 @@ Ce document détaille la conception, la frame data, les attaques et les spécifi
 
 ## 1. Identité
 
-* **Personne associé :** Theo Eberlen
+* **Personne associé :** Theo Eb
 * **Dieu :** Poséidon
 * **Archétype :** Polyvalent (un peu de tout, pas de vraie faiblesse)
 * **Surnom :** Le Capitaine des Mers
