@@ -1,0 +1,42 @@
+# CI (issue #10) : à chaque PR et à chaque push sur main,
+# GitHub lance « ./gradlew check » (tests JUnit + seuil JaCoCo de 80 %)
+# sur une machine neuve, puis garde le rapport de couverture.
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v5
+
+      - name: Installer Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Préparer Gradle (avec cache)
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Tests + couverture (check)
+        run: ./gradlew check
+
+      # always() : on garde le rapport même si check échoue,
+      # pour voir quelles lignes ne sont pas couvertes.
+      - name: Garder le rapport JaCoCo
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: rapport-jacoco
+          path: core/build/reports/jacoco/test/html/
+          if-no-files-found: warn
