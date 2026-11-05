@@ -3,12 +3,17 @@
 // Rôle : un combattant : position, vie, état courant, coups
 package combat.combattant;
 
+import combat.inputs.EntreeJeu;
 import combat.moteur.Participant;
+import java.util.EnumSet;
+import java.util.Set;
 
 /** Un combattant piloté par son état courant (patron État). */
 public class Combattant implements Participant {
 
     private final int vieMax;
+    private final SourceEntrees source;
+    private Set<EntreeJeu> touches = EnumSet.noneOf(EntreeJeu.class);
     private int vie;
     private EtatCombattant etat;
 
@@ -16,15 +21,27 @@ public class Combattant implements Participant {
      * Crée un combattant debout, avec toute sa vie.
      *
      * @param vieMax vie maximale du combattant
+     * @param source d'où viennent les touches appuyées (clavier, manette, IA ou test)
      */
-    public Combattant(int vieMax) {
+    public Combattant(int vieMax, SourceEntrees source) {
         this.vieMax = vieMax;
+        this.source = source;
         nouveauRound();
     }
 
     @Override
     public void lireEntrees() {
-        // Les touches (clavier, manette ou IA) seront lues ici à une prochaine étape.
+        touches = source.touchesAppuyees();
+    }
+
+    /**
+     * Indique si une touche est appuyée pendant ce tick.
+     *
+     * @param touche la touche abstraite
+     * @return vrai si elle est appuyée
+     */
+    public boolean appuie(EntreeJeu touche) {
+        return touches.contains(touche);
     }
 
     @Override
