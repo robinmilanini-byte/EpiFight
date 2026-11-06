@@ -5,17 +5,24 @@ package combat.combattant;
 
 import combat.inputs.EntreeJeu;
 
-/** Le combattant est debout, au repos. Il se met à marcher si DROITE ou GAUCHE est appuyée. */
-public class Debout implements EtatCombattant {
+/** Le combattant est debout, au repos. */
+public class Debout extends EtatLibreAuSol {
 
     /** Crée l'état debout. */
     public Debout() {
-        // Rien à préparer : l'état n'a pas encore de données.
+        // Rien à préparer : l'état n'a pas de données.
     }
 
     @Override
     public EtatCombattant tick(Combattant combattant) {
-        if (combattant.appuie(EntreeJeu.DROITE) || combattant.appuie(EntreeJeu.GAUCHE)) {
+        EtatCombattant action = attaqueOuSaut(combattant);
+        if (action != null) {
+            return action;
+        }
+        if (combattant.appuie(EntreeJeu.BAS)) {
+            return new Accroupi();
+        }
+        if (combattant.directionRelative() != 0) {
             return new Marche();
         }
         return this;

@@ -6,33 +6,31 @@ package combat.combattant;
 import combat.inputs.EntreeJeu;
 
 /**
- * Le combattant marche : il avance avec DROITE et recule avec GAUCHE.
- *
- * <p>Pour l'instant, il regarde toujours à droite. Le sens du regard (avant / arrière
- * relatifs) viendra plus tard. Le retour à Debout viendra à l'étape 2d.</p>
+ * Le combattant marche : vers l'avant à {@link Physique#VITESSE_AVANT}, vers l'arrière à
+ * {@link Physique#VITESSE_ARRIERE}. Avant et arrière dépendent du sens où il regarde.
  */
-public class Marche implements EtatCombattant {
-
-    /** Vitesse de marche avant, en pixels par tick (GDD). */
-    static final float VITESSE_AVANT = 4;
-
-    /** Vitesse de marche arrière, en pixels par tick (GDD). */
-    static final float VITESSE_ARRIERE = 3;
+public class Marche extends EtatLibreAuSol {
 
     /** Crée l'état marche. */
     public Marche() {
-        // Rien à préparer : l'état n'a pas encore de données.
+        // Rien à préparer : l'état n'a pas de données.
     }
 
     @Override
     public EtatCombattant tick(Combattant combattant) {
-        boolean droite = combattant.appuie(EntreeJeu.DROITE);
-        boolean gauche = combattant.appuie(EntreeJeu.GAUCHE);
-        if (droite && !gauche) {
-            combattant.deplacer(VITESSE_AVANT);
-        } else if (gauche && !droite) {
-            combattant.deplacer(-VITESSE_ARRIERE);
+        EtatCombattant action = attaqueOuSaut(combattant);
+        if (action != null) {
+            return action;
         }
+        if (combattant.appuie(EntreeJeu.BAS)) {
+            return new Accroupi();
+        }
+        int direction = combattant.directionRelative();
+        if (direction == 0) {
+            return new Debout();
+        }
+        float vitesse = direction > 0 ? Physique.VITESSE_AVANT : -Physique.VITESSE_ARRIERE;
+        combattant.deplacer(combattant.versLeMonde(vitesse));
         return this;
     }
 }
