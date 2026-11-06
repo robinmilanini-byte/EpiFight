@@ -1,12 +1,19 @@
 package combat;
 
-import com.badlogic.gdx.ApplicationAdapter;
-import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.Game;
+import combat.combattant.Combattant;
+import combat.combattant.Physique;
+import combat.combattant.SourceEntrees;
+import combat.ui.FightScreen;
 
-/** Classe principale du jeu, partagée par toutes les plateformes. */
-public class JeuCombat extends ApplicationAdapter {
+public class JeuCombat extends Game {
     @Override
-    public void render() {
-        ScreenUtils.clear(0.08f, 0.08f, 0.12f, 1f);
+    public void create() {
+        SourceEntrees sourceVide = () -> java.util.Collections.emptySet();
+
+        Combattant p1 = new Combattant(1000, Physique.X_DEPART_J1, sourceVide);
+        Combattant p2 = new Combattant(1000, Physique.X_DEPART_J2, sourceVide);
+
+        setScreen(new FightScreen(p1, p2));
     }
 }
