@@ -1,0 +1,297 @@
+// Combattant.java — issue #12
+// Package : combat.combattant
+// Rôle : un combattant : position, vie, état courant, coups
+package combat.combattant;
+
+import combat.inputs.EntreeJeu;
+import combat.inputs.EntreeRelative;
+import combat.inputs.InputTranslator;
+import combat.moteur.Participant;
+import java.util.EnumSet;
+import java.util.Set;
+
+/**
+ * Un combattant piloté par son état courant (patron État).
+ *
+ * <p>Il range ce qui dure d'un état à l'autre : vie, position, vitesse verticale, sens du regard
+ * et touches. L'état, lui, décide à chaque tick de ce qu'il fait et de l'état suivant.</p>
+ *
+ * <p>Repère : x est le milieu du corps, y ses pieds (y vers le haut, sol à 0).</p>
+ */
+public class Combattant implements Participant {
+
+    private final int vieMax;
+    private final float xDepart;
+    private final SourceEntrees source;
+    private Set<EntreeJeu> touches = EnumSet.noneOf(EntreeJeu.class);
+    private Set<EntreeJeu> touchesPrecedentes = EnumSet.noneOf(EntreeJeu.class);
+    private int vie;
+    private float x;
+    private float y;
+    private float vitesseY;
+    private boolean regardeVersDroite;
+    private EtatCombattant etat;
+
+    /**
+     * Crée un combattant debout, avec toute sa vie, à sa position de départ.
+     *
+     * @param vieMax vie maximale du combattant
+     * @param xDepart position de départ ({@link Physique#X_DEPART_J1} ou {@link Physique#X_DEPART_J2})
+     * @param source d'où viennent les touches appuyées (clavier, manette, IA ou test)
+     */
+    public Combattant(int vieMax, float xDepart, SourceEntrees source) {
+        this.vieMax = vieMax;
+        this.xDepart = xDepart;
+        this.source = source;
+        nouveauRound();
+    }
+
+    // --- Participant : ce que le Match appelle ---
+
+    @Override
+    public void lireEntrees() {
+        touchesPrecedentes = touches;
+        touches = EnumSet.noneOf(EntreeJeu.class);
+        touches.addAll(source.touchesAppuyees());
+    }
+
+    @Override
+    public void tick() {
+        etat = etat.tick(this);
+    }
+
+    @Override
+    public void nouveauRound() {
+        vie = vieMax;
+        x = xDepart;
+        y = 0;
+        vitesseY = 0;
+        regardeVersDroite = xDepart <= Physique.CENTRE_ARENE;
+        touches = EnumSet.noneOf(EntreeJeu.class);
+        touchesPrecedentes = EnumSet.noneOf(EntreeJeu.class);
+        etat = new Debout();
+    }
+
+    @Override
+    public int vie() {
+        return vie;
+    }
+
+    @Override
+    public int vieMax() {
+        return vieMax;
+    }
+
+    // --- Touches : ce que les états demandent ---
+
+    /**
+     * Indique si une touche est tenue pendant ce tick.
+     *
+     * @param touche la touche abstraite
+     * @return vrai si elle est appuyée
+     */
+    public boolean appuie(EntreeJeu touche) {
+        return touches.contains(touche);
+    }
+
+    /**
+     * Indique si une direction relative (avant, arrière…) est tenue, selon le sens du regard.
+     *
+     * @param direction la direction relative
+     * @return vrai si une touche tenue correspond à cette direction
+     */
+    public boolean appuie(EntreeRelative direction) {
+        for (EntreeJeu touche : touches) {
+            if (InputTranslator.traduire(touche, regardeVersDroite) == direction) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Indique si une touche vient d'être appuyée : tenue à ce tick, pas au tick précédent.
+     * Compté en ticks du modèle, pas en images affichées.
+     *
+     * @param touche la touche abstraite
+     * @return vrai si elle vient d'être appuyée
+     */
+    public boolean vientDAppuyer(EntreeJeu touche) {
+        return touches.contains(touche) && !touchesPrecedentes.contains(touche);
+    }
+
+    /**
+     * Direction horizontale tenue, relative au sens du regard.
+     *
+     * @return 1 pour avant, -1 pour arrière, 0 si aucune ou les deux
+     */
+    public int directionRelative() {
+        boolean avant = appuie(EntreeRelative.AVANT);
+        boolean arriere = appuie(EntreeRelative.ARRIERE);
+        if (avant == arriere) {
+            return 0;
+        }
+        return avant ? 1 : -1;
+    }
+
+    // --- Déplacements ---
+
+    /**
+     * Déplace le combattant à l'horizontale, sans sortir de l'arène (murs aux deux bords).
+     *
+     * @param dx déplacement en pixels du monde (positif : vers la droite)
+     */
+    public void deplacer(float dx) {
+        float demiLargeur = Physique.LARGEUR_CORPS / 2;
+        x = Math.max(demiLargeur, Math.min(Physique.LARGEUR_ARENE - demiLargeur, x + dx));
+    }
+
+    /**
+     * Change une valeur « vers l'avant » en valeur dans le monde.
+     *
+     * @param relatif valeur positive vers l'avant, négative vers l'arrière
+     * @return la même valeur, positive vers la droite
+     */
+    float versLeMonde(float relatif) {
+        return regardeVersDroite ? relatif : -relatif;
+    }
+
+    /**
+     * Donne une vitesse verticale au combattant (départ d'un saut).
+     *
+     * @param vitesse vitesse vers le haut, en pixels par tick
+     */
+    void decoller(float vitesse) {
+        vitesseY = vitesse;
+    }
+
+    /**
+     * Un tick de gravité : monte ou descend, puis la vitesse verticale baisse.
+     * Sans effet s'il est déjà au sol.
+     *
+     * @return vrai s'il est au sol après ce tick
+     */
+    boolean appliquerGravite() {
+        y += vitesseY;
+        vitesseY -= Physique.GRAVITE;
+        if (y <= 0) {
+            y = 0;
+            vitesseY = 0;
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Se tourne vers l'adversaire, si l'état le permet (au sol, hors coup et hors hitstun).
+     * À appeler à chaque tick, une fois que les deux combattants ont bougé.
+     *
+     * @param xAdversaire position de l'adversaire
+     */
+    public void regarderVers(float xAdversaire) {
+        if (etat.peutSeRetourner() && xAdversaire != x) {
+            regardeVersDroite = xAdversaire > x;
+        }
+    }
+
+    // --- Coups reçus ---
+
+    /**
+     * Reçoit un coup : garde si le combattant le peut et tient arrière, sinon dégâts.
+     * Pas de garde en l'air, ni pendant un coup ou un hitstun (GDD § 5.4).
+     *
+     * <p>La règle des hauteurs (haut, milieu, bas) viendra avec #13.</p>
+     *
+     * @param degats points de vie retirés si le coup touche
+     * @param hitstun ticks sans pouvoir agir si le coup touche
+     * @param blockstun ticks sans pouvoir agir si le coup est bloqué
+     * @return vrai si le coup est bloqué
+     */
+    public boolean subirCoup(int degats, int hitstun, int blockstun) {
+        if (vie == 0) {
+            return false;
+        }
+        if (etat.peutSeGarder() && appuie(EntreeRelative.ARRIERE)) {
+            etat = new Garde(blockstun, appuie(EntreeJeu.BAS));
+            return true;
+        }
+        subirDegats(degats);
+        if (vie > 0) {
+            etat = new Touche(hitstun);
+        }
+        return false;
+    }
+
+    /**
+     * Retire des points de vie (jamais en dessous de 0). À 0, le combattant est K.O.
+     *
+     * @param degats points de vie perdus
+     */
+    public void subirDegats(int degats) {
+        vie = Math.max(0, vie - degats);
+        if (vie == 0) {
+            etat = new KO();
+        }
+    }
+
+    /** Fin du match : le gagnant prend la pose de victoire. */
+    public void gagner() {
+        etat = new Victoire();
+    }
+
+    // --- Lecture (tests, collisions, vue) ---
+
+    /**
+     * État courant (pour les tests et la vue).
+     *
+     * @return l'état du combattant
+     */
+    public EtatCombattant etat() {
+        return etat;
+    }
+
+    /**
+     * Position horizontale du milieu du corps.
+     *
+     * @return x en pixels du monde
+     */
+    public float x() {
+        return x;
+    }
+
+    /**
+     * Hauteur des pieds au-dessus du sol.
+     *
+     * @return y en pixels du monde (0 au sol)
+     */
+    public float y() {
+        return y;
+    }
+
+    /**
+     * Sens du regard.
+     *
+     * @return vrai s'il regarde vers la droite
+     */
+    public boolean regardeVersDroite() {
+        return regardeVersDroite;
+    }
+
+    /**
+     * Largeur de la boîte de corps.
+     *
+     * @return la largeur en pixels du monde
+     */
+    public float largeurCorps() {
+        return Physique.LARGEUR_CORPS;
+    }
+
+    /**
+     * Hauteur de la boîte de corps, selon l'état (debout, accroupi, en l'air, allongé).
+     *
+     * @return la hauteur en pixels du monde
+     */
+    public float hauteurCorps() {
+        return etat.hauteurCorps();
+    }
+}
