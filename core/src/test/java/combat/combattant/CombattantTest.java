@@ -75,4 +75,87 @@ class CombattantTest {
 
         assertFalse(combattant.appuie(EntreeJeu.DROITE));
     }
+
+    @Test
+    void deboutAvecDroiteAppuyeeIlPasseEnMarche() {
+        // 1. Préparer : une source où DROITE est appuyée
+        Combattant combattant = new Combattant(1000, () -> EnumSet.of(EntreeJeu.DROITE));
+
+        // 2. Agir : lire les touches, puis jouer un tick (ordre d'un tick)
+        combattant.lireEntrees();
+        combattant.tick();
+
+        // 3. Vérifier : Debout → Marche
+        assertInstanceOf(Marche.class, combattant.etat());
+    }
+
+    @Test
+    void deboutAvecGaucheAppuyeeIlPasseEnMarche() {
+        // 1. Préparer : une source où GAUCHE est appuyée
+        Combattant combattant = new Combattant(1000, () -> EnumSet.of(EntreeJeu.GAUCHE));
+
+        // 2. Agir
+        combattant.lireEntrees();
+        combattant.tick();
+
+        // 3. Vérifier
+        assertInstanceOf(Marche.class, combattant.etat());
+    }
+
+    @Test
+    void unCombattantNeufEstEnXZero() {
+        Combattant combattant = new Combattant(1000, AUCUNE_TOUCHE);
+
+        assertEquals(0f, combattant.x());
+    }
+
+    @Test
+    void enMarcheAvecDroiteIlAvanceDe4PixelsParTick() {
+        // 1. Préparer : DROITE appuyée (il regarde à droite : c'est « avant »)
+        Combattant combattant = new Combattant(1000, () -> EnumSet.of(EntreeJeu.DROITE));
+
+        // 2. Agir : tick 1 = Debout → Marche (sans bouger), puis 2 ticks de marche
+        jouerTicks(combattant, 3);
+
+        // 3. Vérifier : 2 ticks × 4 px
+        assertEquals(8f, combattant.x());
+    }
+
+    @Test
+    void enMarcheAvecGaucheIlReculeDe3PixelsParTick() {
+        Combattant combattant = new Combattant(1000, () -> EnumSet.of(EntreeJeu.GAUCHE));
+
+        jouerTicks(combattant, 3);
+
+        // 2 ticks × −3 px
+        assertEquals(-6f, combattant.x());
+    }
+
+    @Test
+    void avecDroiteEtGaucheEnsembleIlNeBougePas() {
+        Combattant combattant =
+                new Combattant(1000, () -> EnumSet.of(EntreeJeu.DROITE, EntreeJeu.GAUCHE));
+
+        jouerTicks(combattant, 3);
+
+        assertEquals(0f, combattant.x());
+    }
+
+    @Test
+    void apresNouveauRoundIlRevientEnXZero() {
+        Combattant combattant = new Combattant(1000, () -> EnumSet.of(EntreeJeu.DROITE));
+        jouerTicks(combattant, 3);
+
+        combattant.nouveauRound();
+
+        assertEquals(0f, combattant.x());
+    }
+
+    /** Joue des ticks complets : lire les touches, puis faire réagir l'état. */
+    private static void jouerTicks(Combattant combattant, int nombre) {
+        for (int i = 0; i < nombre; i++) {
+            combattant.lireEntrees();
+            combattant.tick();
+        }
+    }
 }

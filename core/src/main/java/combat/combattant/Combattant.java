@@ -15,6 +15,7 @@ public class Combattant implements Participant {
     private final SourceEntrees source;
     private Set<EntreeJeu> touches = EnumSet.noneOf(EntreeJeu.class);
     private int vie;
+    private float x;
     private EtatCombattant etat;
 
     /**
@@ -52,7 +53,26 @@ public class Combattant implements Participant {
     @Override
     public void nouveauRound() {
         vie = vieMax;
+        x = 0; // position de départ : réglée plus tard avec l'arène (étape 5)
         etat = new Debout();
+    }
+
+    /**
+     * Déplace le combattant à l'horizontale.
+     *
+     * @param dx déplacement en pixels du monde (positif : vers la droite)
+     */
+    public void deplacer(float dx) {
+        x += dx;
+    }
+
+    /**
+     * Position horizontale.
+     *
+     * @return x en pixels du monde
+     */
+    public float x() {
+        return x;
     }
 
     /**
