@@ -1,14 +1,19 @@
-// AttaqueTest.java — issue #12
+// AttaqueTest.java — issue #12, #13
 // Package : combat.combattant
-// Rôle : tests des attaques : durée, nouvel appui, accroupi, en l'air
+// Rôle : tests des attaques : le coup joué, frames actives au tick près, coup dans le vide, en l'air
 package combat.combattant;
 
 import static combat.combattant.SourceModifiable.jouerTicks;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import combat.coup.Coup;
+import combat.coup.CoupsNormaux;
+import combat.coup.FrameData;
+import combat.coup.Hauteur;
 import combat.inputs.EntreeJeu;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,6 +21,7 @@ import org.junit.jupiter.api.Test;
 class AttaqueTest {
 
     private static final float X1 = Physique.X_DEPART_J1;
+    private static final CoupsNormaux COUPS = CoupsNormaux.POSEIDON;
 
     private SourceModifiable source;
     private Combattant combattant;
@@ -26,37 +32,64 @@ class AttaqueTest {
         combattant = new Combattant(1000, X1, source);
     }
 
-    @Test
-    void avecPoingIlAttaque() {
-        source.appuyer(EntreeJeu.POING);
-
+    /** Appuie sur ces touches le temps d'un tick, puis relâche tout. */
+    private void appuyerUnTick(EntreeJeu... touches) {
+        source.appuyer(touches);
         jouerTicks(combattant, 1);
+        source.toutRelacher();
+    }
 
-        Attaque attaque = assertInstanceOf(Attaque.class, combattant.etat());
-        assertEquals(EntreeJeu.POING, attaque.bouton());
-        assertFalse(attaque.estAccroupi());
+    private Attaque attaque() {
+        return assertInstanceOf(Attaque.class, combattant.etat());
     }
 
     @Test
-    void lePoingDure15TicksPuisIlRevientDebout() {
-        source.appuyer(EntreeJeu.POING);
-        jouerTicks(combattant, 1);
-        source.toutRelacher();
+    void avecPoingIlJoueSonCoupDePoing() {
+        appuyerUnTick(EntreeJeu.POING);
 
-        jouerTicks(combattant, Attaque.DUREE_POING - 1);
+        assertSame(COUPS.poing(), attaque().coup());
+        assertFalse(attaque().estAccroupi());
+    }
+
+    @Test
+    void leTickOuOnAppuieEstLePremierTickDuCoup() {
+        appuyerUnTick(EntreeJeu.POING);
+
+        assertEquals(1, attaque().tickCourant());
+    }
+
+    @Test
+    void lePoingEstActifExactementAuxTicks5A7() {
+        appuyerUnTick(EntreeJeu.POING); // tick 1 du coup
+
+        for (int tick = 1; tick <= 15; tick++) {
+            assertEquals(tick, attaque().tickCourant());
+            boolean attendu = tick >= 5 && tick <= 7;
+            assertEquals(attendu, attaque().estActive(), "tick " + tick);
+            jouerTicks(combattant, 1);
+        }
+    }
+
+    @Test
+    void unPoingDansLeVideVaJusquAuBoutDeSaRecuperation() {
+        int duree = COUPS.poing().frameData().dureeTotale(); // 15
+        appuyerUnTick(EntreeJeu.POING);
+
+        jouerTicks(combattant, duree - 1);
         assertInstanceOf(Attaque.class, combattant.etat());
+        assertEquals(duree, attaque().tickCourant()); // dernier tick de récupération
 
         jouerTicks(combattant, 1);
         assertInstanceOf(Debout.class, combattant.etat());
     }
 
     @Test
-    void lePiedDurePlusLongtempsQueLePoing() {
-        assertTrue(Attaque.DUREE_PIED > Attaque.DUREE_POING);
-        source.appuyer(EntreeJeu.PIED);
-        jouerTicks(combattant, 1);
+    void unPiedDansLeVideDurePlusLongtemps() {
+        int duree = COUPS.pied().frameData().dureeTotale(); // 28
+        appuyerUnTick(EntreeJeu.PIED);
+        assertSame(COUPS.pied(), attaque().coup());
 
-        jouerTicks(combattant, Attaque.DUREE_PIED - 1);
+        jouerTicks(combattant, duree - 1);
         assertInstanceOf(Attaque.class, combattant.etat());
 
         jouerTicks(combattant, 1);
@@ -67,15 +100,14 @@ class AttaqueTest {
     void garderLeBoutonEnfonceNeRelancePasLeCoup() {
         source.appuyer(EntreeJeu.POING);
 
-        jouerTicks(combattant, Attaque.DUREE_POING + 10);
+        jouerTicks(combattant, 25);
 
         assertInstanceOf(Debout.class, combattant.etat());
     }
 
     @Test
     void pendantLAttaqueIlNeMarchePas() {
-        source.appuyer(EntreeJeu.POING);
-        jouerTicks(combattant, 1);
+        appuyerUnTick(EntreeJeu.POING);
 
         source.appuyer(EntreeJeu.DROITE);
         jouerTicks(combattant, 5);
@@ -93,43 +125,50 @@ class AttaqueTest {
     }
 
     @Test
-    void accroupiIlFaitUnCoupAccroupiEtResteAccroupi() {
+    void accroupiIlJoueSonCoupAccroupiEtResteAccroupi() {
         source.appuyer(EntreeJeu.BAS);
         jouerTicks(combattant, 2);
 
         source.appuyer(EntreeJeu.PIED);
         jouerTicks(combattant, 1);
-        Attaque attaque = assertInstanceOf(Attaque.class, combattant.etat());
-        assertTrue(attaque.estAccroupi());
+        assertSame(COUPS.piedAccroupi(), attaque().coup());
+        assertTrue(attaque().estAccroupi());
         assertEquals(Physique.HAUTEUR_ACCROUPI, combattant.hauteurCorps());
 
-        jouerTicks(combattant, Attaque.DUREE_PIED_ACCROUPI);
+        jouerTicks(combattant, COUPS.piedAccroupi().frameData().dureeTotale());
         assertInstanceOf(Accroupi.class, combattant.etat());
     }
 
     @Test
-    void lesCoupsAccroupisOntLeurDuree() {
-        assertEquals(Attaque.DUREE_POING_ACCROUPI, Attaque.dureeDe(EntreeJeu.POING, true));
-        assertEquals(Attaque.DUREE_PIED_ACCROUPI, Attaque.dureeDe(EntreeJeu.PIED, true));
-        assertEquals(Attaque.DUREE_PIED, Attaque.dureeDe(EntreeJeu.PIED, false));
+    void unCombattantJoueLesCoupsQuOnLuiDonne() {
+        // Un poing très court, pour vérifier que la durée vient bien des données
+        Coup eclair = new Coup(new FrameData(1, 1, 1, 5, 5, 2), 10, 5, Hauteur.MILIEU);
+        CoupsNormaux coups = new CoupsNormaux(eclair, COUPS.pied(), COUPS.poingAccroupi(),
+                COUPS.piedAccroupi(), COUPS.poingSaute(), COUPS.piedSaute());
+        combattant = new Combattant(1000, X1, source, coups);
+
+        appuyerUnTick(EntreeJeu.POING);
+        assertSame(eclair, attaque().coup());
+        assertSame(coups, combattant.coups());
+
+        jouerTicks(combattant, 2);
+        assertInstanceOf(Attaque.class, combattant.etat());
+        jouerTicks(combattant, 1);
+        assertInstanceOf(Debout.class, combattant.etat());
     }
 
     @Test
-    void enLAirIlFaitUneAttaqueSauteeJusquALAtterrissage() {
-        source.appuyer(EntreeJeu.HAUT, EntreeJeu.DROITE);
-        jouerTicks(combattant, 1);
-        source.toutRelacher();
+    void enLAirIlJoueSonCoupSauteJusquALAtterrissage() {
+        appuyerUnTick(EntreeJeu.HAUT, EntreeJeu.DROITE);
         jouerTicks(combattant, 5);
 
-        source.appuyer(EntreeJeu.PIED);
-        jouerTicks(combattant, 1);
+        appuyerUnTick(EntreeJeu.PIED);
         AttaqueSautee attaque = assertInstanceOf(AttaqueSautee.class, combattant.etat());
-        assertEquals(EntreeJeu.PIED, attaque.bouton());
+        assertSame(COUPS.piedSaute(), attaque.coup());
         assertEquals(Physique.HAUTEUR_SAUT, combattant.hauteurCorps());
 
         // Elle garde la trajectoire du saut avant et dure jusqu'au sol :
         // 39 ticks de vol en tout, 6 déjà faits (5 en Saut + celui où il frappe), il en reste 33
-        source.toutRelacher();
         jouerTicks(combattant, 32);
         assertInstanceOf(AttaqueSautee.class, combattant.etat());
         jouerTicks(combattant, 1);
@@ -138,15 +177,27 @@ class AttaqueTest {
     }
 
     @Test
-    void enLAirAvecPoingIlFaitUnPoingSaute() {
-        source.appuyer(EntreeJeu.HAUT);
-        jouerTicks(combattant, 1);
-        source.toutRelacher();
+    void lePiedSauteEstActifExactementAuxTicks8A13() {
+        // Pied sauté : démarrage 7, actif 6, puis inactif jusqu'à l'atterrissage
+        appuyerUnTick(EntreeJeu.HAUT);
+        appuyerUnTick(EntreeJeu.PIED); // tick 1 du coup
 
-        source.appuyer(EntreeJeu.POING);
-        jouerTicks(combattant, 1);
+        for (int tick = 1; tick <= 20; tick++) {
+            AttaqueSautee attaque = assertInstanceOf(AttaqueSautee.class, combattant.etat());
+            assertEquals(tick, attaque.tickCourant());
+            boolean attendu = tick >= 8 && tick <= 13;
+            assertEquals(attendu, attaque.estActive(), "tick " + tick);
+            jouerTicks(combattant, 1);
+        }
+    }
+
+    @Test
+    void enLAirAvecPoingIlJoueSonPoingSaute() {
+        appuyerUnTick(EntreeJeu.HAUT);
+
+        appuyerUnTick(EntreeJeu.POING);
 
         AttaqueSautee attaque = assertInstanceOf(AttaqueSautee.class, combattant.etat());
-        assertEquals(EntreeJeu.POING, attaque.bouton());
+        assertSame(COUPS.poingSaute(), attaque.coup());
     }
 }

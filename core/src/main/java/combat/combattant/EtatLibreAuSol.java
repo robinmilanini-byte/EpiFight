@@ -25,10 +25,10 @@ public abstract class EtatLibreAuSol implements EtatCombattant {
     protected static EtatCombattant attaqueOuSaut(Combattant combattant) {
         boolean accroupi = combattant.appuie(EntreeJeu.BAS);
         if (combattant.vientDAppuyer(EntreeJeu.POING)) {
-            return new Attaque(EntreeJeu.POING, accroupi);
+            return new Attaque(combattant.coups().auSol(EntreeJeu.POING, accroupi), accroupi);
         }
         if (combattant.vientDAppuyer(EntreeJeu.PIED)) {
-            return new Attaque(EntreeJeu.PIED, accroupi);
+            return new Attaque(combattant.coups().auSol(EntreeJeu.PIED, accroupi), accroupi);
         }
         if (combattant.appuie(EntreeJeu.HAUT)) {
             return Saut.depuis(combattant);

@@ -1,44 +1,66 @@
-// AttaqueSautee.java — issue #12
+// AttaqueSautee.java — issue #12, #13
 // Package : combat.combattant
 // Rôle : état « attaque sautée » (coup en l'air, jusqu'à l'atterrissage)
 package combat.combattant;
 
-import combat.inputs.EntreeJeu;
+import combat.coup.Coup;
 
 /**
- * Le combattant donne un coup en l'air. Il garde la trajectoire de son saut, et le coup dure
- * jusqu'à l'atterrissage (GDD § 5.3) : un seul coup par saut.
- *
- * <p>Le coup lui-même (frame data, hitbox) viendra avec {@code Coup} (#13).</p>
+ * Le combattant joue un coup en l'air. Il garde la trajectoire de son saut, et le coup dure
+ * jusqu'à l'atterrissage (GDD § 5.3) : un seul coup par saut. Après son actif, le coup n'est
+ * plus dangereux, mais le combattant ne peut plus rien faire avant le sol.
  */
 public class AttaqueSautee implements EtatCombattant {
 
-    private final EntreeJeu bouton;
+    private final Coup coup;
     private final float vitesseX;
+    private int tickCourant = 1;
 
     /**
-     * Crée l'attaque sautée.
+     * Crée l'attaque sautée. Elle commence au tick 1 du coup.
      *
-     * @param bouton le bouton du coup ({@link EntreeJeu#POING} ou {@link EntreeJeu#PIED})
+     * @param coup le coup sauté à jouer
      * @param vitesseX vitesse horizontale du saut, dans le monde
      */
-    public AttaqueSautee(EntreeJeu bouton, float vitesseX) {
-        this.bouton = bouton;
+    public AttaqueSautee(Coup coup, float vitesseX) {
+        this.coup = coup;
         this.vitesseX = vitesseX;
     }
 
     @Override
     public EtatCombattant tick(Combattant combattant) {
-        return Saut.voler(combattant, vitesseX) ? new Debout() : this;
+        if (Saut.voler(combattant, vitesseX)) {
+            return new Debout();
+        }
+        tickCourant++;
+        return this;
     }
 
     /**
-     * Le bouton du coup (pour la vue et pour #13).
+     * Le coup joué (pour les collisions, la vue et les tests).
      *
-     * @return poing ou pied
+     * @return le coup
      */
-    public EntreeJeu bouton() {
-        return bouton;
+    public Coup coup() {
+        return coup;
+    }
+
+    /**
+     * Numéro du tick en cours dans le coup.
+     *
+     * @return 1 au tick où le bouton est appuyé, puis +1 à chaque tick
+     */
+    public int tickCourant() {
+        return tickCourant;
+    }
+
+    /**
+     * Indique si la hitbox du coup peut toucher pendant ce tick.
+     *
+     * @return vrai pendant l'actif
+     */
+    public boolean estActive() {
+        return coup.frameData().estActif(tickCourant);
     }
 
     @Override

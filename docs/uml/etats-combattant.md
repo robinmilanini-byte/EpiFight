@@ -64,7 +64,9 @@ stateDiagram-v2
 | `KO` | non | non | 40 | nouveau round |
 | `Victoire` | non | non | 200 | fin du match |
 
-La largeur de la boîte de corps est de 80 px pour tous les états. Les chiffres sont dans `Physique` et `Attaque` (provisoires, réglage en #21).
+La largeur de la boîte de corps est de 80 px pour tous les états. Les chiffres sont dans `Physique` et dans `CoupsNormaux.POSEIDON` (provisoires, réglage en #21).
+
+`Attaque` et `AttaqueSautee` jouent n'importe quel `Coup` (#13) : la durée et les frames actives viennent de sa `FrameData`. Le tick où le bouton est appuyé est le tick 1 du coup.
 
 ## Ordre de priorité dans un état libre au sol
 
@@ -78,5 +80,4 @@ La largeur de la boîte de corps est de 80 px pour tous les états. Les chiffres
 
 - **Projeté** (#29) : projection subie, puis relevé ou K.O.
 - **Hauteur des coups** (#13) : la garde debout se fait toucher par les coups bas, la garde accroupie par les coups sautés.
-- **Coups en données** (#13) : `Attaque` et `AttaqueSautee` recevront un `Coup` (frame data, hitbox) à la place d'un bouton.
 - Le **Match** (#16, #20) devra appeler `regarderVers(xAdversaire)` à chaque tick, et `subirCoup(...)` à la détection des collisions (#15).

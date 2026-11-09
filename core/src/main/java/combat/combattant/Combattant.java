@@ -3,6 +3,7 @@
 // Rôle : un combattant : position, vie, état courant, coups
 package combat.combattant;
 
+import combat.coup.CoupsNormaux;
 import combat.inputs.EntreeJeu;
 import combat.inputs.EntreeRelative;
 import combat.inputs.InputTranslator;
@@ -23,6 +24,7 @@ public class Combattant implements Participant {
     private final int vieMax;
     private final float xDepart;
     private final SourceEntrees source;
+    private final CoupsNormaux coups;
     private Set<EntreeJeu> touches = EnumSet.noneOf(EntreeJeu.class);
     private Set<EntreeJeu> touchesPrecedentes = EnumSet.noneOf(EntreeJeu.class);
     private int vie;
@@ -33,16 +35,29 @@ public class Combattant implements Participant {
     private EtatCombattant etat;
 
     /**
-     * Crée un combattant debout, avec toute sa vie, à sa position de départ.
+     * Crée un combattant avec les coups de référence de Poséidon ({@link CoupsNormaux#POSEIDON}).
      *
      * @param vieMax vie maximale du combattant
      * @param xDepart position de départ ({@link Physique#X_DEPART_J1} ou {@link Physique#X_DEPART_J2})
      * @param source d'où viennent les touches appuyées (clavier, manette, IA ou test)
      */
     public Combattant(int vieMax, float xDepart, SourceEntrees source) {
+        this(vieMax, xDepart, source, CoupsNormaux.POSEIDON);
+    }
+
+    /**
+     * Crée un combattant debout, avec toute sa vie, à sa position de départ.
+     *
+     * @param vieMax vie maximale du combattant
+     * @param xDepart position de départ ({@link Physique#X_DEPART_J1} ou {@link Physique#X_DEPART_J2})
+     * @param source d'où viennent les touches appuyées (clavier, manette, IA ou test)
+     * @param coups ses coups normaux (poing, pied ; debout, accroupi, sauté)
+     */
+    public Combattant(int vieMax, float xDepart, SourceEntrees source, CoupsNormaux coups) {
         this.vieMax = vieMax;
         this.xDepart = xDepart;
         this.source = source;
+        this.coups = coups;
         nouveauRound();
     }
 
@@ -258,6 +273,15 @@ public class Combattant implements Participant {
      */
     public EtatCombattant etat() {
         return etat;
+    }
+
+    /**
+     * Ses coups normaux (ce que les états d'attaque vont jouer).
+     *
+     * @return poing, pied ; debout, accroupi, sauté
+     */
+    public CoupsNormaux coups() {
+        return coups;
     }
 
     /**

@@ -40,10 +40,10 @@ public class Saut implements EtatCombattant {
             return new Debout();
         }
         if (combattant.vientDAppuyer(EntreeJeu.POING)) {
-            return new AttaqueSautee(EntreeJeu.POING, vitesseX);
+            return new AttaqueSautee(combattant.coups().enLAir(EntreeJeu.POING), vitesseX);
         }
         if (combattant.vientDAppuyer(EntreeJeu.PIED)) {
-            return new AttaqueSautee(EntreeJeu.PIED, vitesseX);
+            return new AttaqueSautee(combattant.coups().enLAir(EntreeJeu.PIED), vitesseX);
         }
         return this;
     }
