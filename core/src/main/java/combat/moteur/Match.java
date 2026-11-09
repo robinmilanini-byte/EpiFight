@@ -317,4 +317,12 @@ public class Match {
     public List<ResultatRound> resultats() {
         return Collections.unmodifiableList(resultats);
     }
+
+    public Participant getParticipant1() {
+        return j1;
+    }
+
+    public Participant getParticipant2() {
+        return j2;
+    }
 }

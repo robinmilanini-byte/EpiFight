@@ -82,6 +82,16 @@ public class Combattant implements Participant {
         return vieMax;
     }
 
+    @Override
+    public float x() {
+        return x;
+    }
+
+    @Override
+    public float y() {
+        return y;
+    }
+
     // --- Touches : ce que les états demandent ---
 
     /**
@@ -251,24 +261,6 @@ public class Combattant implements Participant {
     }
 
     /**
-     * Position horizontale du milieu du corps.
-     *
-     * @return x en pixels du monde
-     */
-    public float x() {
-        return x;
-    }
-
-    /**
-     * Hauteur des pieds au-dessus du sol.
-     *
-     * @return y en pixels du monde (0 au sol)
-     */
-    public float y() {
-        return y;
-    }
-
-    /**
      * Sens du regard.
      *
      * @return vrai s'il regarde vers la droite
@@ -282,6 +274,7 @@ public class Combattant implements Participant {
      *
      * @return la largeur en pixels du monde
      */
+    @Override 
     public float largeurCorps() {
         return Physique.LARGEUR_CORPS;
     }
@@ -291,6 +284,7 @@ public class Combattant implements Participant {
      *
      * @return la hauteur en pixels du monde
      */
+    @Override 
     public float hauteurCorps() {
         return etat.hauteurCorps();
     }

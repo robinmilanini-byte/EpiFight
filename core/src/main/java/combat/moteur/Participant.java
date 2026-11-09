@@ -33,4 +33,9 @@ public interface Participant {
 
     /** Prépare un nouveau round : vie au maximum, retour à la position de départ. */
     void nouveauRound();
+
+    float x();
+    float y();
+    float largeurCorps();
+    float hauteurCorps();
 }

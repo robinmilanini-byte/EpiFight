@@ -56,6 +56,26 @@ class MatchTest {
             vie = max;
             nouveauxRounds++;
         }
+
+        @Override
+        public float x() {
+            return 0f;
+        }
+
+        @Override
+        public float y() {
+            return 0f;
+        }
+
+        @Override
+        public float largeurCorps() {
+            return 100f; // Valeur fictive ou constante de test
+        }
+
+        @Override
+        public float hauteurCorps() {
+            return 200f; // Valeur fictive ou constante de test
+        }
     }
 
     /** Note les événements reçus, dans l'ordre. */
