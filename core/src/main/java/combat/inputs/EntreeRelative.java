@@ -5,6 +5,8 @@ public enum EntreeRelative {
     BAS,
     GAUCHE,
     DROITE,
+    AVANT,
+    ARRIERE,
     POING_LEGER,   // LP
     POING_MOYEN,   // MP
     POING_FORT,    // HP

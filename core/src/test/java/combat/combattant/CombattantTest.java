@@ -92,14 +92,14 @@ class CombattantTest {
 
     @Test
     void uneToucheTenueNEstJusteAppuyeeQuAuPremierTick() {
-        Combattant combattant = new Combattant(1000, X1, () -> EnumSet.of(EntreeJeu.POING));
+        Combattant combattant = new Combattant(1000, X1, () -> EnumSet.of(EntreeJeu.POING_LEGER));
 
         combattant.lireEntrees();
-        assertTrue(combattant.vientDAppuyer(EntreeJeu.POING));
+        assertTrue(combattant.vientDAppuyer(EntreeJeu.POING_LEGER));
 
         combattant.lireEntrees();
-        assertFalse(combattant.vientDAppuyer(EntreeJeu.POING));
-        assertTrue(combattant.appuie(EntreeJeu.POING));
+        assertFalse(combattant.vientDAppuyer(EntreeJeu.POING_LEGER));
+        assertTrue(combattant.appuie(EntreeJeu.POING_LEGER));
     }
 
     @Test
@@ -136,7 +136,7 @@ class CombattantTest {
 
     @Test
     void pendantUneAttaqueIlNeSeRetournePas() {
-        Combattant combattant = new Combattant(1000, X1, () -> EnumSet.of(EntreeJeu.POING));
+        Combattant combattant = new Combattant(1000, X1, () -> EnumSet.of(EntreeJeu.POING_LEGER));
         jouerTicks(combattant, 1);
         assertInstanceOf(Attaque.class, combattant.etat());
 

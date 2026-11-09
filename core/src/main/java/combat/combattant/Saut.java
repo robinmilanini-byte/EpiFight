@@ -39,11 +39,11 @@ public class Saut implements EtatCombattant {
         if (voler(combattant, vitesseX)) {
             return new Debout();
         }
-        if (combattant.vientDAppuyer(EntreeJeu.POING)) {
-            return new AttaqueSautee(EntreeJeu.POING, vitesseX);
+        if (combattant.vientDAppuyer(EntreeJeu.POING_LEGER)) {
+            return new AttaqueSautee(EntreeJeu.POING_LEGER, vitesseX);
         }
-        if (combattant.vientDAppuyer(EntreeJeu.PIED)) {
-            return new AttaqueSautee(EntreeJeu.PIED, vitesseX);
+        if (combattant.vientDAppuyer(EntreeJeu.PIED_LEGER)) {
+            return new AttaqueSautee(EntreeJeu.PIED_LEGER, vitesseX);
         }
         return this;
     }
