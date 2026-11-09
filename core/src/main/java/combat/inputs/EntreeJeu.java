@@ -5,6 +5,10 @@ public enum EntreeJeu {
     BAS,
     GAUCHE,
     DROITE,
-    POING,
-    PIED
+    POING_LEGER,   // LP
+    POING_MOYEN,   // MP
+    POING_FORT,    // HP
+    PIED_LEGER,    // LK
+    PIED_MOYEN,    // MK
+    PIED_FORT      // HK
 }

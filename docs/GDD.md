@@ -1,7 +1,8 @@
-# Game Design Document — v1
+# Game Design Document — v3
 
 > Version 1 (lun. 2/11). Issue #4. Relu par : Robin (à faire).
 > Version 2 (mer. 4/11). Relu par : Robin
+> Version 3 (lun. 9/11). Relu par : Robin
 > Toutes les durées sont en **ticks** : 1 tick = 1/60 s. Les distances sont en **pixels du monde** (unités du modèle, pas de l'écran).
 > Les valeurs marquées *provisoire* seront réglées en jouant (#21) et reportées ici.
 
@@ -36,9 +37,9 @@
 
 **Garde : on recule** (comme Street Fighter). Il n'y a pas de bouton de garde.
 
-**3 boutons d'attaque** par joueur : **Poing** (coup faible), **Pied** (coup fort) et **Spécial**.
+**6 boutons d'attaque** par joueur (modèle M.U.G.E.N / Street Fighter) : 3 poings (Léger, Moyen, Fort) et 3 pieds (Léger, Moyen, Fort).
 
-Les touches sont données par leur **position physique** : LibGDX lit la position de la touche, pas la lettre imprimée. Le tableau donne la lettre en AZERTY, puis en QWERTY entre parenthèses.
+Les touches sont données par leur **position physique** : LibGDX lit la position de la touche, pas la lettre imprimée.
 
 | Action | Joueur 1 (à gauche) | Joueur 2 (à droite) |
 |---|---|---|
@@ -46,9 +47,12 @@ Les touches sont données par leur **position physique** : LibGDX lit la positio
 | Bas / accroupi | S | ↓ |
 | Gauche | Q (A) | ← |
 | Droite | D | → |
-| Poing | C | K |
-| Pied | V | L |
-| Spécial | B | M (;) |
+| Poing Léger (LP) | R | I |
+| Poing Moyen (MP) | T | O |
+| Poing Fort (HP) | Y | P |
+| Pied Léger (LK) | F | J |
+| Pied Moyen (MK) | G | K |
+| Pied Fort (HK) | H | L |
 
 | Touche commune | Action |
 |---|---|
@@ -56,9 +60,9 @@ Les touches sont données par leur **position physique** : LibGDX lit la positio
 | Entrée | Valider dans les menus |
 | F1 | Mode debug |
 
-- Ces touches sont **provisoires** : le test de ghosting sur la machine de la démo (#19) peut les changer. Les deux jeux de touches restent le plus loin possible l'un de l'autre.
-- Le modèle ne connaît que des **touches abstraites** : haut, bas, gauche, droite, poing, pied, spécial. Le clavier, une manette et l'IA fournissent tous le même ensemble.
-- Les directions sont traduites en **avant / arrière** selon l'orientation du combattant, avant d'être rangées dans le tampon (#14).
+- **Validation du Ghosting (#19) :** Cette disposition a été testée sur la machine de démo. En espaçant ainsi les zones (ZQSD + R/T/Y / F/G/H d'un côté et les flèches + I/O/P / J/K/L de l'autre), les conflits de matriçage (ghosting) sont évités, permettant à deux joueurs de se déplacer et d'attaquer simultanément sans touche perdue.
+- Le modèle ne connaît que des **touches abstraites** : haut, bas, gauche, droite, et les 6 types d'attaques. Le clavier, une manette et l'IA fournissent tous le même ensemble.
+- Les directions sont traduites en **avant / arrière** selon l'orientation du combattant, avant d'être rangées dans le tampon.
 
 ## 4. Règles du match
 
