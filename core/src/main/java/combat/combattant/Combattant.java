@@ -28,6 +28,7 @@ public class Combattant implements Participant {
     private final CoupsNormaux coups;
     private Set<EntreeJeu> touches = EnumSet.noneOf(EntreeJeu.class);
     private Set<EntreeJeu> touchesPrecedentes = EnumSet.noneOf(EntreeJeu.class);
+    private final Set<EntreeJeu> appuisEnAttente = EnumSet.noneOf(EntreeJeu.class);
     private int vie;
     private float x;
     private float y;
@@ -64,16 +65,27 @@ public class Combattant implements Participant {
 
     // --- Participant : ce que le Match appelle ---
 
+    /**
+     * Lit les touches tenues. Les touches qui viennent d'être appuyées sont gardées jusqu'au
+     * prochain tick joué : un bouton appuyé pendant le gel (hitstop) n'est donc pas perdu.
+     */
     @Override
     public void lireEntrees() {
         touchesPrecedentes = touches;
         touches = EnumSet.noneOf(EntreeJeu.class);
         touches.addAll(source.touchesAppuyees());
+        for (EntreeJeu touche : touches) {
+            if (!touchesPrecedentes.contains(touche)) {
+                appuisEnAttente.add(touche);
+            }
+        }
     }
 
+    /** Joue un tick : l'état décide de la suite, puis les appuis en attente sont consommés. */
     @Override
     public void tick() {
         etat = etat.tick(this);
+        appuisEnAttente.clear();
     }
 
     @Override
@@ -85,6 +97,7 @@ public class Combattant implements Participant {
         regardeVersDroite = xDepart <= Physique.CENTRE_ARENE;
         touches = EnumSet.noneOf(EntreeJeu.class);
         touchesPrecedentes = EnumSet.noneOf(EntreeJeu.class);
+        appuisEnAttente.clear();
         etat = new Debout();
     }
 
@@ -136,14 +149,14 @@ public class Combattant implements Participant {
     }
 
     /**
-     * Indique si une touche vient d'être appuyée : tenue à ce tick, pas au tick précédent.
-     * Compté en ticks du modèle, pas en images affichées.
+     * Indique si une touche a été appuyée depuis le dernier tick joué (même si elle a été
+     * relâchée entre-temps, pendant un gel). Compté en ticks du modèle, pas en images affichées.
      *
      * @param touche la touche abstraite
      * @return vrai si elle vient d'être appuyée
      */
     public boolean vientDAppuyer(EntreeJeu touche) {
-        return touches.contains(touche) && !touchesPrecedentes.contains(touche);
+        return appuisEnAttente.contains(touche);
     }
 
     /**

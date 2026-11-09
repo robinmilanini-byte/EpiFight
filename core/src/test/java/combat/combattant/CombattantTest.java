@@ -96,10 +96,30 @@ class CombattantTest {
 
         combattant.lireEntrees();
         assertTrue(combattant.vientDAppuyer(EntreeJeu.POING));
+        combattant.tick(); // le tick joué « consomme » l'appui
 
         combattant.lireEntrees();
         assertFalse(combattant.vientDAppuyer(EntreeJeu.POING));
         assertTrue(combattant.appuie(EntreeJeu.POING));
+    }
+
+    @Test
+    void unAppuiPendantLeGelEstGardeJusquAuTickSuivant() {
+        // Pendant le gel (hitstop), le Match lit les touches mais ne joue pas les ticks
+        SourceModifiable source = new SourceModifiable();
+        Combattant combattant = new Combattant(1000, X1, source);
+        combattant.lireEntrees();                  // gel, tick 1 : rien
+        source.appuyer(EntreeJeu.POING);
+        combattant.lireEntrees();                  // gel, tick 2 : POING appuyé
+        source.toutRelacher();
+        combattant.lireEntrees();                  // gel, tick 3 : POING relâché
+
+        // Fin du gel : le tick suivant voit encore l'appui
+        combattant.lireEntrees();
+        assertTrue(combattant.vientDAppuyer(EntreeJeu.POING));
+        combattant.tick();
+
+        assertInstanceOf(Attaque.class, combattant.etat());
     }
 
     @Test
