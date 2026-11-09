@@ -200,4 +200,63 @@ class AttaqueTest {
         AttaqueSautee attaque = assertInstanceOf(AttaqueSautee.class, combattant.etat());
         assertSame(COUPS.poingSaute(), attaque.coup());
     }
+
+    // --- Un coup ne touche qu'une fois ---
+
+    @Test
+    void pendantLeDemarrageLeCoupNePeutPasToucher() {
+        appuyerUnTick(EntreeJeu.POING); // tick 1 : démarrage
+
+        assertFalse(attaque().peutToucher());
+    }
+
+    @Test
+    void pendantLActifLeCoupPeutToucher() {
+        appuyerUnTick(EntreeJeu.POING);
+        jouerTicks(combattant, 4); // tick 5 : premier tick actif
+
+        assertTrue(attaque().peutToucher());
+    }
+
+    @Test
+    void apresAvoirToucheLeCoupNePeutPlusToucher() {
+        appuyerUnTick(EntreeJeu.POING);
+        jouerTicks(combattant, 4); // tick 5
+        attaque().marquerTouche();
+
+        jouerTicks(combattant, 1); // tick 6 : encore actif
+
+        assertTrue(attaque().estActive());
+        assertFalse(attaque().peutToucher());
+    }
+
+    @Test
+    void leCoupSuivantPeutDeNouveauToucher() {
+        appuyerUnTick(EntreeJeu.POING);
+        jouerTicks(combattant, 4);
+        attaque().marquerTouche();
+        jouerTicks(combattant, COUPS.poing().frameData().dureeTotale()); // fin du coup
+        assertInstanceOf(Debout.class, combattant.etat());
+
+        appuyerUnTick(EntreeJeu.POING); // nouveau coup = nouvel état Attaque
+        jouerTicks(combattant, 4);
+
+        assertTrue(attaque().peutToucher());
+    }
+
+    @Test
+    void unCoupSauteNeToucheAussiQuUneFois() {
+        appuyerUnTick(EntreeJeu.HAUT);
+        appuyerUnTick(EntreeJeu.POING); // tick 1 du poing sauté (démarrage 5)
+        AttaqueSautee attaque = assertInstanceOf(AttaqueSautee.class, combattant.etat());
+        assertFalse(attaque.peutToucher());
+
+        jouerTicks(combattant, 5); // tick 6 : premier tick actif
+        assertTrue(attaque.peutToucher());
+
+        attaque.marquerTouche();
+        jouerTicks(combattant, 1); // tick 7 : encore actif
+        assertTrue(attaque.estActive());
+        assertFalse(attaque.peutToucher());
+    }
 }

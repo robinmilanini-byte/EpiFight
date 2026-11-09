@@ -15,6 +15,7 @@ public class AttaqueSautee implements EtatCombattant {
     private final Coup coup;
     private final float vitesseX;
     private int tickCourant = 1;
+    private boolean aTouche;
 
     /**
      * Crée l'attaque sautée. Elle commence au tick 1 du coup.
@@ -61,6 +62,21 @@ public class AttaqueSautee implements EtatCombattant {
      */
     public boolean estActive() {
         return coup.frameData().estActif(tickCourant);
+    }
+
+    /**
+     * Indique si le coup peut encore toucher : il est actif et n'a pas déjà touché.
+     * Un coup ne touche qu'une fois (GDD § 5.3).
+     *
+     * @return vrai si les collisions peuvent l'appliquer à ce tick
+     */
+    public boolean peutToucher() {
+        return estActive() && !aTouche;
+    }
+
+    /** Note que le coup a touché (ou a été bloqué) : il ne pourra plus toucher. */
+    public void marquerTouche() {
+        aTouche = true;
     }
 
     @Override
