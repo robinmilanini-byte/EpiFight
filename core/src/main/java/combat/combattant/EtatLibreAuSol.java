@@ -24,12 +24,13 @@ public abstract class EtatLibreAuSol implements EtatCombattant {
      */
     protected static EtatCombattant attaqueOuSaut(Combattant combattant) {
         boolean accroupi = combattant.appuie(EntreeJeu.BAS);
-        if (combattant.vientDAppuyer(EntreeJeu.POING)) {
-            return new Attaque(EntreeJeu.POING, accroupi);
+        if (combattant.vientDAppuyer(EntreeJeu.POING_LEGER)) {
+            return new Attaque(EntreeJeu.POING_LEGER, accroupi);
         }
-        if (combattant.vientDAppuyer(EntreeJeu.PIED)) {
-            return new Attaque(EntreeJeu.PIED, accroupi);
+        if (combattant.vientDAppuyer(EntreeJeu.PIED_LEGER)) {
+            return new Attaque(EntreeJeu.PIED_LEGER, accroupi);
         }
+        // (Ajouter si besoin les autres types de poings/pieds pour les rendre accessibles)
         if (combattant.appuie(EntreeJeu.HAUT)) {
             return Saut.depuis(combattant);
         }

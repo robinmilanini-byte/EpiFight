@@ -48,10 +48,18 @@ public class Attaque implements EtatCombattant {
      * @return démarrage + actif + récupération, en ticks
      */
     public static int dureeDe(EntreeJeu bouton, boolean accroupie) {
-        if (bouton == EntreeJeu.POING) {
-            return accroupie ? DUREE_POING_ACCROUPI : DUREE_POING;
+        switch (bouton) {
+            case POING_LEGER:
+            case POING_MOYEN:
+            case POING_FORT:
+                return accroupie ? DUREE_POING_ACCROUPI : DUREE_POING;
+            case PIED_LEGER:
+            case PIED_MOYEN:
+            case PIED_FORT:
+                return accroupie ? DUREE_PIED_ACCROUPI : DUREE_PIED;
+            default:
+                return DUREE_POING;
         }
-        return accroupie ? DUREE_PIED_ACCROUPI : DUREE_PIED;
     }
 
     @Override

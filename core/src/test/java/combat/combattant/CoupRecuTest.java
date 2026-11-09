@@ -66,7 +66,7 @@ class CoupRecuTest {
     void enHitstunIlNePeutPasAgir() {
         recevoirUnPoing();
 
-        source.appuyer(EntreeJeu.DROITE, EntreeJeu.POING);
+        source.appuyer(EntreeJeu.DROITE, EntreeJeu.POING_LEGER);
         jouerTicks(combattant, HITSTUN - 1);
 
         assertInstanceOf(Touche.class, combattant.etat());
@@ -160,7 +160,7 @@ class CoupRecuTest {
 
     @Test
     void pendantSonAttaqueIlNePeutPasSeGarder() {
-        tenir(EntreeJeu.POING);
+        tenir(EntreeJeu.POING_LEGER);
         source.appuyer(EntreeJeu.GAUCHE);
         jouerTicks(combattant, 1);
 
@@ -181,7 +181,7 @@ class CoupRecuTest {
     void koIlNeFaitPlusRienEtNeRecoitPlusDeCoups() {
         combattant.subirCoup(2000, HITSTUN, BLOCKSTUN);
 
-        source.appuyer(EntreeJeu.DROITE, EntreeJeu.POING);
+        source.appuyer(EntreeJeu.DROITE, EntreeJeu.POING_LEGER);
         jouerTicks(combattant, 30);
         recevoirUnPoing();
 

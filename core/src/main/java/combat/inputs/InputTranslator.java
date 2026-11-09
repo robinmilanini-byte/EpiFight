@@ -12,10 +12,18 @@ public class InputTranslator {
                 return EntreeRelative.HAUT;
             case BAS:
                 return EntreeRelative.BAS;
-            case POING:
-                return EntreeRelative.POING;
-            case PIED:
-                return EntreeRelative.PIED;
+            case POING_LEGER:
+                return EntreeRelative.POING_LEGER;
+            case POING_MOYEN:
+                return EntreeRelative.POING_MOYEN;
+            case POING_FORT:
+                return EntreeRelative.POING_FORT;
+            case PIED_LEGER:
+                return EntreeRelative.PIED_LEGER;
+            case PIED_MOYEN:
+                return EntreeRelative.PIED_MOYEN;
+            case PIED_FORT:
+                return EntreeRelative.PIED_FORT;
             default:
                 throw new IllegalArgumentException("Entrée non gérée : " + entree);
         }

@@ -28,18 +28,18 @@ class AttaqueTest {
 
     @Test
     void avecPoingIlAttaque() {
-        source.appuyer(EntreeJeu.POING);
+        source.appuyer(EntreeJeu.POING_LEGER);
 
         jouerTicks(combattant, 1);
 
         Attaque attaque = assertInstanceOf(Attaque.class, combattant.etat());
-        assertEquals(EntreeJeu.POING, attaque.bouton());
+        assertEquals(EntreeJeu.POING_LEGER, attaque.bouton());
         assertFalse(attaque.estAccroupi());
     }
 
     @Test
     void lePoingDure15TicksPuisIlRevientDebout() {
-        source.appuyer(EntreeJeu.POING);
+        source.appuyer(EntreeJeu.POING_LEGER);
         jouerTicks(combattant, 1);
         source.toutRelacher();
 
@@ -53,7 +53,7 @@ class AttaqueTest {
     @Test
     void lePiedDurePlusLongtempsQueLePoing() {
         assertTrue(Attaque.DUREE_PIED > Attaque.DUREE_POING);
-        source.appuyer(EntreeJeu.PIED);
+        source.appuyer(EntreeJeu.PIED_LEGER);
         jouerTicks(combattant, 1);
 
         jouerTicks(combattant, Attaque.DUREE_PIED - 1);
@@ -65,7 +65,7 @@ class AttaqueTest {
 
     @Test
     void garderLeBoutonEnfonceNeRelancePasLeCoup() {
-        source.appuyer(EntreeJeu.POING);
+        source.appuyer(EntreeJeu.POING_LEGER);
 
         jouerTicks(combattant, Attaque.DUREE_POING + 10);
 
@@ -74,7 +74,7 @@ class AttaqueTest {
 
     @Test
     void pendantLAttaqueIlNeMarchePas() {
-        source.appuyer(EntreeJeu.POING);
+        source.appuyer(EntreeJeu.POING_LEGER);
         jouerTicks(combattant, 1);
 
         source.appuyer(EntreeJeu.DROITE);
@@ -85,7 +85,7 @@ class AttaqueTest {
 
     @Test
     void lePoingPasseAvantLeSaut() {
-        source.appuyer(EntreeJeu.POING, EntreeJeu.HAUT);
+        source.appuyer(EntreeJeu.POING_LEGER, EntreeJeu.HAUT);
 
         jouerTicks(combattant, 1);
 
@@ -97,7 +97,7 @@ class AttaqueTest {
         source.appuyer(EntreeJeu.BAS);
         jouerTicks(combattant, 2);
 
-        source.appuyer(EntreeJeu.PIED);
+        source.appuyer(EntreeJeu.PIED_LEGER);
         jouerTicks(combattant, 1);
         Attaque attaque = assertInstanceOf(Attaque.class, combattant.etat());
         assertTrue(attaque.estAccroupi());
@@ -109,9 +109,9 @@ class AttaqueTest {
 
     @Test
     void lesCoupsAccroupisOntLeurDuree() {
-        assertEquals(Attaque.DUREE_POING_ACCROUPI, Attaque.dureeDe(EntreeJeu.POING, true));
-        assertEquals(Attaque.DUREE_PIED_ACCROUPI, Attaque.dureeDe(EntreeJeu.PIED, true));
-        assertEquals(Attaque.DUREE_PIED, Attaque.dureeDe(EntreeJeu.PIED, false));
+        assertEquals(Attaque.DUREE_POING_ACCROUPI, Attaque.dureeDe(EntreeJeu.POING_LEGER, true));
+        assertEquals(Attaque.DUREE_PIED_ACCROUPI, Attaque.dureeDe(EntreeJeu.PIED_LEGER, true));
+        assertEquals(Attaque.DUREE_PIED, Attaque.dureeDe(EntreeJeu.PIED_LEGER, false));
     }
 
     @Test
@@ -121,10 +121,10 @@ class AttaqueTest {
         source.toutRelacher();
         jouerTicks(combattant, 5);
 
-        source.appuyer(EntreeJeu.PIED);
+        source.appuyer(EntreeJeu.PIED_LEGER);
         jouerTicks(combattant, 1);
         AttaqueSautee attaque = assertInstanceOf(AttaqueSautee.class, combattant.etat());
-        assertEquals(EntreeJeu.PIED, attaque.bouton());
+        assertEquals(EntreeJeu.PIED_LEGER, attaque.bouton());
         assertEquals(Physique.HAUTEUR_SAUT, combattant.hauteurCorps());
 
         // Elle garde la trajectoire du saut avant et dure jusqu'au sol :
@@ -143,10 +143,10 @@ class AttaqueTest {
         jouerTicks(combattant, 1);
         source.toutRelacher();
 
-        source.appuyer(EntreeJeu.POING);
+        source.appuyer(EntreeJeu.POING_LEGER);
         jouerTicks(combattant, 1);
 
         AttaqueSautee attaque = assertInstanceOf(AttaqueSautee.class, combattant.etat());
-        assertEquals(EntreeJeu.POING, attaque.bouton());
+        assertEquals(EntreeJeu.POING_LEGER, attaque.bouton());
     }
 }
