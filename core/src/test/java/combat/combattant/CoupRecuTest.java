@@ -66,7 +66,7 @@ class CoupRecuTest {
     void enHitstunIlNePeutPasAgir() {
         recevoirUnPoing();
 
-        source.appuyer(EntreeJeu.DROITE, EntreeJeu.POING);
+        source.appuyer(EntreeJeu.DROITE, EntreeJeu.POING_LEGER);
         jouerTicks(combattant, HITSTUN - 1);
 
         assertInstanceOf(Touche.class, combattant.etat());
