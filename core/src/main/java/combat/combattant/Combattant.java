@@ -3,6 +3,7 @@
 // Rôle : un combattant : position, vie, état courant, coups
 package combat.combattant;
 
+import combat.coup.Coup;
 import combat.coup.CoupsNormaux;
 import combat.inputs.EntreeJeu;
 import combat.inputs.EntreeRelative;
@@ -222,27 +223,34 @@ public class Combattant implements Participant {
     // --- Coups reçus ---
 
     /**
-     * Reçoit un coup : garde si le combattant le peut et tient arrière, sinon dégâts.
+     * Reçoit un coup : repoussé dans le sens où regarde l'attaquant, puis garde si le combattant
+     * le peut, tient arrière et que la hauteur du coup le permet ; sinon dégâts et hitstun.
      * Pas de garde en l'air, ni pendant un coup ou un hitstun (GDD § 5.4).
      *
-     * <p>La règle des hauteurs (haut, milieu, bas) viendra avec #13.</p>
-     *
-     * @param degats points de vie retirés si le coup touche
-     * @param hitstun ticks sans pouvoir agir si le coup touche
-     * @param blockstun ticks sans pouvoir agir si le coup est bloqué
+     * @param coup le coup reçu (dégâts, hitstun, blockstun, recul, hauteur)
+     * @param attaquant celui qui frappe (son sens du regard donne le sens du recul)
      * @return vrai si le coup est bloqué
      */
-    public boolean subirCoup(int degats, int hitstun, int blockstun) {
+    public boolean subirCoup(Coup coup, Combattant attaquant) {
+        // 1. Déjà K.O. : il ne reçoit plus de coups
         if (vie == 0) {
             return false;
         }
-        if (etat.peutSeGarder() && appuie(EntreeRelative.ARRIERE)) {
-            etat = new Garde(blockstun, appuie(EntreeJeu.BAS));
+
+        // 2. Le coup le repousse dans le sens où regarde l'attaquant (sans traverser le mur)
+        deplacer(attaquant.regardeVersDroite() ? coup.recul() : -coup.recul());
+
+        // 3. Garde : il le peut, il tient arrière, et la hauteur du coup le permet
+        boolean accroupi = appuie(EntreeJeu.BAS);
+        if (etat.peutSeGarder() && appuie(EntreeRelative.ARRIERE) && coup.estBloque(accroupi)) {
+            etat = new Garde(coup.frameData().blockstun(), accroupi);
             return true;
         }
-        subirDegats(degats);
+
+        // 4. Sinon : dégâts, puis hitstun (ou K.O., géré par subirDegats)
+        subirDegats(coup.degats());
         if (vie > 0) {
-            etat = new Touche(hitstun);
+            etat = new Touche(coup.frameData().hitstun());
         }
         return false;
     }

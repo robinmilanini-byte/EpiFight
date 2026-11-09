@@ -1,6 +1,6 @@
-// CoupRecuTest.java — issue #12
+// CoupRecuTest.java — issue #12, #13
 // Package : combat.combattant
-// Rôle : tests des coups reçus : garde, touché (hitstun), K.O.
+// Rôle : tests des coups reçus : garde haute / basse, touché (hitstun), recul, K.O.
 package combat.combattant;
 
 import static combat.combattant.SourceModifiable.jouerTicks;
@@ -9,6 +9,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import combat.coup.Coup;
+import combat.coup.CoupsNormaux;
+import combat.coup.FrameData;
+import combat.coup.Hauteur;
 import combat.inputs.EntreeJeu;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,19 +21,26 @@ class CoupRecuTest {
 
     private static final float X1 = Physique.X_DEPART_J1;
 
-    // Le poing debout de référence (GDD § 5.3) : 40 de dégâts, 14 de hitstun, 10 de blockstun
-    private static final int DEGATS = 40;
-    private static final int HITSTUN = 14;
-    private static final int BLOCKSTUN = 10;
+    // Coups de référence de Poséidon (GDD § 5.3)
+    private static final Coup POING = CoupsNormaux.POSEIDON.poing();               // milieu
+    private static final Coup PIED_ACCROUPI = CoupsNormaux.POSEIDON.piedAccroupi(); // bas
+    private static final Coup POING_SAUTE = CoupsNormaux.POSEIDON.poingSaute();     // haut
+
+    /** Un coup qui met K.O. d'un seul coup. */
+    private static final Coup COUP_FATAL =
+            new Coup(new FrameData(1, 1, 1, 14, 10, 6), 2000, 0, Hauteur.MILIEU);
 
     private SourceModifiable source;
     private Combattant combattant;
+    private Combattant attaquant;
 
     @BeforeEach
     void preparer() {
-        // Joueur 1 : il regarde à droite, donc GAUCHE = arrière
+        // Celui qui reçoit : joueur 1, à gauche, il regarde à droite (GAUCHE = arrière)
         source = new SourceModifiable();
         combattant = new Combattant(1000, X1, source);
+        // Celui qui frappe : joueur 2, à droite, il regarde à gauche (il pousse vers la gauche)
+        attaquant = new Combattant(1000, Physique.X_DEPART_J2, new SourceModifiable());
     }
 
     /** Joue un tick avec les touches données (pour qu'il les « tienne » au moment du coup). */
@@ -38,24 +49,27 @@ class CoupRecuTest {
         jouerTicks(combattant, 1);
     }
 
-    private boolean recevoirUnPoing() {
-        return combattant.subirCoup(DEGATS, HITSTUN, BLOCKSTUN);
+    private boolean recevoir(Coup coup) {
+        return combattant.subirCoup(coup, attaquant);
     }
 
+    // --- Touché ---
+
     @Test
-    void sansGardeIlEstToucheEtPerdDeLaVie() {
-        boolean bloque = recevoirUnPoing();
+    void sansGardeIlEstToucheEtPerdLesDegatsDuCoup() {
+        boolean bloque = recevoir(POING);
 
         assertFalse(bloque);
-        assertEquals(1000 - DEGATS, combattant.vie());
+        assertEquals(1000 - POING.degats(), combattant.vie());
         assertInstanceOf(Touche.class, combattant.etat());
     }
 
     @Test
-    void apresLeHitstunIlRevientDebout() {
-        recevoirUnPoing();
+    void leHitstunVientDuCoup() {
+        int hitstun = POING.frameData().hitstun(); // 14
+        recevoir(POING);
 
-        jouerTicks(combattant, HITSTUN - 1);
+        jouerTicks(combattant, hitstun - 1);
         assertInstanceOf(Touche.class, combattant.etat());
 
         jouerTicks(combattant, 1);
@@ -64,20 +78,23 @@ class CoupRecuTest {
 
     @Test
     void enHitstunIlNePeutPasAgir() {
-        recevoirUnPoing();
+        recevoir(POING);
+        float xApresRecul = combattant.x();
 
         source.appuyer(EntreeJeu.DROITE, EntreeJeu.POING);
-        jouerTicks(combattant, HITSTUN - 1);
+        jouerTicks(combattant, POING.frameData().hitstun() - 1);
 
         assertInstanceOf(Touche.class, combattant.etat());
-        assertEquals(X1, combattant.x());
+        assertEquals(xApresRecul, combattant.x());
     }
 
+    // --- Garde haute / basse (GDD § 5.4) ---
+
     @Test
-    void enTenantArriereIlSeGardeSansPerdreDeVie() {
+    void enTenantArriereIlBloqueUnCoupMilieuSansPerdreDeVie() {
         tenir(EntreeJeu.GAUCHE);
 
-        boolean bloque = recevoirUnPoing();
+        boolean bloque = recevoir(POING);
 
         assertTrue(bloque);
         assertEquals(1000, combattant.vie());
@@ -86,12 +103,13 @@ class CoupRecuTest {
     }
 
     @Test
-    void apresLeBlockstunIlRevientDebout() {
+    void leBlockstunVientDuCoup() {
+        int blockstun = POING.frameData().blockstun(); // 10
         tenir(EntreeJeu.GAUCHE);
-        recevoirUnPoing();
+        recevoir(POING);
         source.toutRelacher();
 
-        jouerTicks(combattant, BLOCKSTUN - 1);
+        jouerTicks(combattant, blockstun - 1);
         assertInstanceOf(Garde.class, combattant.etat());
 
         jouerTicks(combattant, 1);
@@ -99,12 +117,51 @@ class CoupRecuTest {
     }
 
     @Test
+    void laGardeDeboutBloqueUnCoupSaute() {
+        tenir(EntreeJeu.GAUCHE);
+
+        assertTrue(recevoir(POING_SAUTE));
+    }
+
+    @Test
+    void laGardeDeboutSeFaitToucherParUnCoupBas() {
+        tenir(EntreeJeu.GAUCHE);
+
+        assertFalse(recevoir(PIED_ACCROUPI));
+        assertEquals(1000 - PIED_ACCROUPI.degats(), combattant.vie());
+        assertInstanceOf(Touche.class, combattant.etat());
+    }
+
+    @Test
+    void laGardeAccroupieBloqueUnCoupBas() {
+        tenir(EntreeJeu.BAS, EntreeJeu.GAUCHE);
+
+        assertTrue(recevoir(PIED_ACCROUPI));
+
+        Garde garde = assertInstanceOf(Garde.class, combattant.etat());
+        assertTrue(garde.estAccroupi());
+        assertEquals(Physique.HAUTEUR_ACCROUPI, combattant.hauteurCorps());
+
+        // Bas toujours tenu à la fin du blockstun : il reste accroupi
+        jouerTicks(combattant, PIED_ACCROUPI.frameData().blockstun());
+        assertInstanceOf(Accroupi.class, combattant.etat());
+    }
+
+    @Test
+    void laGardeAccroupieSeFaitToucherParUnCoupSaute() {
+        tenir(EntreeJeu.BAS, EntreeJeu.GAUCHE);
+
+        assertFalse(recevoir(POING_SAUTE));
+        assertInstanceOf(Touche.class, combattant.etat());
+    }
+
+    @Test
     void enGardeIlPeutBloquerLeCoupSuivant() {
         tenir(EntreeJeu.GAUCHE);
-        recevoirUnPoing();
+        recevoir(POING);
         jouerTicks(combattant, 3);
 
-        assertTrue(recevoirUnPoing());
+        assertTrue(recevoir(POING));
         assertEquals(1000, combattant.vie());
     }
 
@@ -112,22 +169,7 @@ class CoupRecuTest {
     void enTenantAvantIlNeSeGardePas() {
         tenir(EntreeJeu.DROITE);
 
-        assertFalse(recevoirUnPoing());
-    }
-
-    @Test
-    void accroupiEnTenantBasArriereIlSeGardeAccroupi() {
-        tenir(EntreeJeu.BAS, EntreeJeu.GAUCHE);
-
-        assertTrue(recevoirUnPoing());
-
-        Garde garde = assertInstanceOf(Garde.class, combattant.etat());
-        assertTrue(garde.estAccroupi());
-        assertEquals(Physique.HAUTEUR_ACCROUPI, combattant.hauteurCorps());
-
-        // Bas toujours tenu à la fin du blockstun : il reste accroupi
-        jouerTicks(combattant, BLOCKSTUN);
-        assertInstanceOf(Accroupi.class, combattant.etat());
+        assertFalse(recevoir(POING));
     }
 
     @Test
@@ -137,9 +179,64 @@ class CoupRecuTest {
         source.appuyer(EntreeJeu.GAUCHE);
         jouerTicks(combattant, 10);
 
-        assertFalse(recevoirUnPoing());
+        assertFalse(recevoir(POING));
         assertInstanceOf(Touche.class, combattant.etat());
     }
+
+    @Test
+    void pendantSonAttaqueIlNePeutPasSeGarder() {
+        tenir(EntreeJeu.POING);
+        source.appuyer(EntreeJeu.GAUCHE);
+        jouerTicks(combattant, 1);
+
+        assertFalse(recevoir(POING));
+        assertInstanceOf(Touche.class, combattant.etat());
+    }
+
+    // --- Recul ---
+
+    @Test
+    void toucheIlEstRepousseDansLeSensOuRegardeLAttaquant() {
+        // L'attaquant regarde à gauche : il pousse vers la gauche
+        recevoir(POING);
+
+        assertEquals(X1 - POING.recul(), combattant.x());
+    }
+
+    @Test
+    void enGardeIlEstAussiRepousse() {
+        tenir(EntreeJeu.GAUCHE);
+
+        recevoir(POING);
+
+        assertEquals(X1 - POING.recul(), combattant.x());
+    }
+
+    @Test
+    void unAttaquantQuiRegardeADroitePousseVersLaDroite() {
+        Combattant aGauche = new Combattant(1000, 300, new SourceModifiable());
+        assertTrue(aGauche.regardeVersDroite());
+
+        combattant.subirCoup(POING, aGauche);
+
+        assertEquals(X1 + POING.recul(), combattant.x());
+    }
+
+    @Test
+    void contreLeMurLeReculNeLeFaitPasSortir() {
+        // Il recule jusqu'au mur de gauche
+        source.appuyer(EntreeJeu.GAUCHE);
+        jouerTicks(combattant, 500);
+        source.toutRelacher();
+        float mur = Physique.LARGEUR_CORPS / 2;
+        assertEquals(mur, combattant.x());
+
+        recevoir(POING);
+
+        assertEquals(mur, combattant.x());
+    }
+
+    // --- Touché en l'air, K.O. ---
 
     @Test
     void toucheEnLAirIlRetombeAvantDeSeRelever() {
@@ -148,8 +245,8 @@ class CoupRecuTest {
         jouerTicks(combattant, 10);
         assertTrue(combattant.y() > 0);
 
-        recevoirUnPoing();
-        jouerTicks(combattant, HITSTUN);
+        recevoir(POING);
+        jouerTicks(combattant, POING.frameData().hitstun());
         assertTrue(combattant.y() > 0, "le hitstun est fini, mais il est encore en l'air");
         assertInstanceOf(Touche.class, combattant.etat());
 
@@ -159,18 +256,8 @@ class CoupRecuTest {
     }
 
     @Test
-    void pendantSonAttaqueIlNePeutPasSeGarder() {
-        tenir(EntreeJeu.POING);
-        source.appuyer(EntreeJeu.GAUCHE);
-        jouerTicks(combattant, 1);
-
-        assertFalse(recevoirUnPoing());
-        assertInstanceOf(Touche.class, combattant.etat());
-    }
-
-    @Test
     void aZeroDeVieIlEstKO() {
-        combattant.subirCoup(2000, HITSTUN, BLOCKSTUN);
+        recevoir(COUP_FATAL);
 
         assertEquals(0, combattant.vie());
         assertInstanceOf(KO.class, combattant.etat());
@@ -179,14 +266,16 @@ class CoupRecuTest {
 
     @Test
     void koIlNeFaitPlusRienEtNeRecoitPlusDeCoups() {
-        combattant.subirCoup(2000, HITSTUN, BLOCKSTUN);
+        recevoir(COUP_FATAL);
+        float xAuKO = combattant.x();
 
         source.appuyer(EntreeJeu.DROITE, EntreeJeu.POING);
         jouerTicks(combattant, 30);
-        recevoirUnPoing();
+        boolean bloque = recevoir(POING);
 
+        assertFalse(bloque);
         assertInstanceOf(KO.class, combattant.etat());
-        assertEquals(X1, combattant.x());
+        assertEquals(xAuKO, combattant.x());
         assertEquals(0, combattant.vie());
     }
 
@@ -196,7 +285,7 @@ class CoupRecuTest {
         source.toutRelacher();
         jouerTicks(combattant, 10);
 
-        combattant.subirCoup(2000, HITSTUN, BLOCKSTUN);
+        recevoir(COUP_FATAL);
         jouerTicks(combattant, 60);
 
         assertEquals(0f, combattant.y());
@@ -205,7 +294,7 @@ class CoupRecuTest {
 
     @Test
     void apresUnKOLeNouveauRoundLeRemetDebout() {
-        combattant.subirCoup(2000, HITSTUN, BLOCKSTUN);
+        recevoir(COUP_FATAL);
 
         combattant.nouveauRound();
 
