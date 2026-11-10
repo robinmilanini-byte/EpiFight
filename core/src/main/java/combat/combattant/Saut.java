@@ -3,6 +3,7 @@
 // Rôle : état « saut » (en l'air, trajectoire fixée au départ)
 package combat.combattant;
 
+import combat.coup.CoupsNormaux;
 import combat.inputs.EntreeJeu;
 
 /**
@@ -39,11 +40,10 @@ public class Saut implements EtatCombattant {
         if (voler(combattant, vitesseX)) {
             return new Debout();
         }
-        if (combattant.vientDAppuyer(EntreeJeu.POING)) {
-            return new AttaqueSautee(combattant.coups().enLAir(EntreeJeu.POING), vitesseX);
-        }
-        if (combattant.vientDAppuyer(EntreeJeu.PIED)) {
-            return new AttaqueSautee(combattant.coups().enLAir(EntreeJeu.PIED), vitesseX);
+        for (EntreeJeu bouton : CoupsNormaux.BOUTONS) {
+            if (combattant.vientDAppuyer(bouton)) {
+                return new AttaqueSautee(combattant.coups().enLAir(bouton), vitesseX);
+            }
         }
         return this;
     }

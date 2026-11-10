@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 class HitstopTest {
 
     /** Le gel du poing de Poséidon : 6 ticks. */
-    private static final int HITSTOP = CoupsNormaux.POSEIDON.poing().frameData().hitstop();
+    private static final int HITSTOP = CoupsNormaux.POSEIDON.auSol(EntreeJeu.POING_LEGER, false).frameData().hitstop();
 
     /** Les touches que « tient » le joueur 1 ; on les change pendant le test. */
     private final Set<EntreeJeu> touchesJ1 = EnumSet.noneOf(EntreeJeu.class);
@@ -64,7 +64,7 @@ class HitstopTest {
     void unBoutonAppuyePendantLeGelPartJusteApres() {
         match.geler(HITSTOP);
         jouer(1);
-        touchesJ1.add(EntreeJeu.POING); // appuyé au 2e tick du gel…
+        touchesJ1.add(EntreeJeu.POING_LEGER); // appuyé au 2e tick du gel…
         jouer(1);
         touchesJ1.clear();              // … et relâché tout de suite
         jouer(HITSTOP - 2);

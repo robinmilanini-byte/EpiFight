@@ -22,9 +22,9 @@ class CoupRecuTest {
     private static final float X1 = Physique.X_DEPART_J1;
 
     // Coups de référence de Poséidon (GDD § 5.3)
-    private static final Coup POING = CoupsNormaux.POSEIDON.poing();               // milieu
-    private static final Coup PIED_ACCROUPI = CoupsNormaux.POSEIDON.piedAccroupi(); // bas
-    private static final Coup POING_SAUTE = CoupsNormaux.POSEIDON.poingSaute();     // haut
+    private static final Coup POING = CoupsNormaux.POSEIDON.auSol(EntreeJeu.POING_LEGER, false);               // milieu
+    private static final Coup PIED_ACCROUPI = CoupsNormaux.POSEIDON.auSol(EntreeJeu.PIED_MOYEN, true); // bas
+    private static final Coup POING_SAUTE = CoupsNormaux.POSEIDON.enLAir(EntreeJeu.POING_LEGER);     // haut
 
     /** Un coup qui met K.O. d'un seul coup. */
     private static final Coup COUP_FATAL =
@@ -81,7 +81,7 @@ class CoupRecuTest {
         recevoir(POING);
         float xApresRecul = combattant.x();
 
-        source.appuyer(EntreeJeu.DROITE, EntreeJeu.POING);
+        source.appuyer(EntreeJeu.DROITE, EntreeJeu.POING_LEGER);
         jouerTicks(combattant, POING.frameData().hitstun() - 1);
 
         assertInstanceOf(Touche.class, combattant.etat());
@@ -185,7 +185,7 @@ class CoupRecuTest {
 
     @Test
     void pendantSonAttaqueIlNePeutPasSeGarder() {
-        tenir(EntreeJeu.POING);
+        tenir(EntreeJeu.POING_LEGER);
         source.appuyer(EntreeJeu.GAUCHE);
         jouerTicks(combattant, 1);
 
@@ -269,7 +269,7 @@ class CoupRecuTest {
         recevoir(COUP_FATAL);
         float xAuKO = combattant.x();
 
-        source.appuyer(EntreeJeu.DROITE, EntreeJeu.POING);
+        source.appuyer(EntreeJeu.DROITE, EntreeJeu.POING_LEGER);
         jouerTicks(combattant, 30);
         boolean bloque = recevoir(POING);
 

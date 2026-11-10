@@ -19,12 +19,12 @@ stateDiagram-v2
     Marche --> Saut : haut (saut avant / arrière)
     Accroupi --> Saut : haut
     Saut --> Debout : atterrissage
-    Saut --> AttaqueSautee : poing / pied
+    Saut --> AttaqueSautee : bouton
     AttaqueSautee --> Debout : atterrissage
 
-    Debout --> Attaque : poing / pied
-    Marche --> Attaque : poing / pied
-    Accroupi --> Attaque : poing / pied (coup accroupi)
+    Debout --> Attaque : bouton
+    Marche --> Attaque : bouton
+    Accroupi --> Attaque : bouton (coup accroupi)
     Attaque --> Debout : fin de la récupération
     Attaque --> Accroupi : fin, coup accroupi et bas tenu
 
@@ -58,7 +58,7 @@ stateDiagram-v2
 | `Accroupi` | oui | oui | 120 | touches |
 | `Saut` | non | non | 150 | atterrissage (≈ 38 ticks en l'air) |
 | `AttaqueSautee` | non | non | 150 | atterrissage |
-| `Attaque` | non | non | 200 ou 120 | durée du coup (poing 15, pied 28, accroupi 17 / 33) |
+| `Attaque` | non | non | 200 ou 120 | durée du coup (de 15 ticks pour le poing léger à 38 pour le pied fort) |
 | `Garde` | oui | non | 200 ou 120 | fin du blockstun |
 | `Touche` | non | non | 200 | fin du hitstun, une fois au sol |
 | `KO` | non | non | 40 | nouveau round |
@@ -70,7 +70,7 @@ La largeur de la boîte de corps est de 80 px pour tous les états. Les chiffres
 
 ## Ordre de priorité dans un état libre au sol
 
-1. **Bouton** (poing, pied) **qui vient d'être appuyé** : il faut appuyer à nouveau pour relancer un coup.
+1. **Bouton** (un des 6 : poing ou pied, léger, moyen ou fort) **qui vient d’être appuyé** : il faut appuyer à nouveau pour relancer un coup.
 2. **Haut** tenu : saut.
 3. **Bas** tenu : accroupi.
 4. **Avant ou arrière** tenu : marche.
