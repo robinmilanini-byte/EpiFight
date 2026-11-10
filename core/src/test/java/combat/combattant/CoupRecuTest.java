@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import combat.collision.Boite;
 import combat.coup.Coup;
 import combat.coup.CoupsNormaux;
 import combat.coup.FrameData;
@@ -28,7 +29,7 @@ class CoupRecuTest {
 
     /** Un coup qui met K.O. d'un seul coup. */
     private static final Coup COUP_FATAL =
-            new Coup(new FrameData(1, 1, 1, 14, 10, 6), 2000, 0, Hauteur.MILIEU);
+            new Coup(new FrameData(1, 1, 1, 14, 10, 6), 2000, 0, Hauteur.MILIEU, new Boite(30, 140, 50, 20));
 
     private SourceModifiable source;
     private Combattant combattant;

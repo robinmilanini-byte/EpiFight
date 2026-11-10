@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import combat.collision.Boite;
 import combat.coup.Coup;
 import combat.coup.CoupsDUnBouton;
 import combat.coup.CoupsNormaux;
@@ -147,7 +148,7 @@ class AttaqueTest {
     @Test
     void unCombattantJoueLesCoupsQuOnLuiDonne() {
         // Un poing très court, pour vérifier que la durée vient bien des données
-        Coup eclair = new Coup(new FrameData(1, 1, 1, 5, 5, 2), 10, 5, Hauteur.MILIEU);
+        Coup eclair = new Coup(new FrameData(1, 1, 1, 5, 5, 2), 10, 5, Hauteur.MILIEU, new Boite(30, 140, 50, 20));
         // On part des coups de Poséidon et on remplace seulement le poing léger debout
         Map<EntreeJeu, CoupsDUnBouton> parBouton = new EnumMap<>(COUPS.parBouton());
         CoupsDUnBouton poingLeger = COUPS.pour(EntreeJeu.POING_LEGER);
