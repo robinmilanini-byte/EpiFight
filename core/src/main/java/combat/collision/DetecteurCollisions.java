@@ -69,6 +69,49 @@ public final class DetecteurCollisions {
         return attaque.coup().frameData().hitstop();
     }
 
+    /**
+     * Écarte les deux combattants si leurs pushbox se recouvrent : ils ne se traversent jamais.
+     * Chacun recule de la moitié du recouvrement ; si l'un est bloqué par un mur, l'autre
+     * recule du reste. Celui qui marche pousse donc l'autre à la moitié de sa vitesse (GDD § 5.2).
+     *
+     * @param a un combattant
+     * @param b l'autre (l'ordre ne compte pas)
+     */
+    public static void separer(Combattant a, Combattant b) {
+        if (!a.pushbox().chevauche(b.pushbox())) {
+            return;
+        }
+        // Qui est à gauche ? (à égalité, a est considéré à gauche)
+        Combattant gauche = a.x() <= b.x() ? a : b;
+        Combattant droite = gauche == a ? b : a;
+
+        // Chacun recule de la moitié
+        float recouvrement = recouvrementX(gauche, droite);
+        gauche.deplacer(-recouvrement / 2);
+        droite.deplacer(recouvrement / 2);
+
+        // Contre un mur, l'un n'a pas pu reculer : on pousse les deux du reste
+        // (deplacer bloque au mur, donc seul celui qui peut encore bouger recule)
+        float reste = recouvrementX(gauche, droite);
+        if (reste > 0) {
+            gauche.deplacer(-reste);
+            droite.deplacer(reste);
+        }
+    }
+
+    /**
+     * De combien les pushbox se recouvrent à l'horizontale.
+     *
+     * @param gauche le combattant de gauche
+     * @param droite le combattant de droite
+     * @return le recouvrement en pixels (0 ou moins s'ils ne se recouvrent pas)
+     */
+    private static float recouvrementX(Combattant gauche, Combattant droite) {
+        Boite boiteGauche = gauche.pushbox();
+        Boite boiteDroite = droite.pushbox();
+        return boiteGauche.x() + boiteGauche.largeur() - boiteDroite.x();
+    }
+
     // Que des méthodes static : on ne crée pas de détecteur avec new
     private DetecteurCollisions() {
     }

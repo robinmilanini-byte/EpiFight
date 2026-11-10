@@ -308,6 +308,16 @@ public class Combattant implements Participant {
     }
 
     /**
+     * La boîte qui empêche de traverser l'adversaire (pushbox). Pour l'instant, c'est le corps,
+     * comme la hurtbox ; elle pourra devenir plus étroite si le réglage (#21) le demande.
+     *
+     * @return la pushbox en pixels du monde
+     */
+    public Boite pushbox() {
+        return hurtbox();
+    }
+
+    /**
      * La hitbox du coup en cours, placée dans le monde selon la position et le sens du regard.
      *
      * @return la hitbox, ou {@code null} s'il ne joue pas de coup ou si le coup ne peut pas
