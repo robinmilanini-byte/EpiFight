@@ -7,8 +7,11 @@ import static combat.combattant.SourceModifiable.jouerTicks;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import combat.collision.Boite;
+import combat.coup.CoupsNormaux;
 import combat.inputs.EntreeJeu;
 import combat.inputs.EntreeRelative;
 import java.util.EnumSet;
@@ -190,5 +193,118 @@ class CombattantTest {
         source.appuyer(EntreeJeu.HAUT);
         jouerTicks(combattant, 2);
         assertEquals(Physique.HAUTEUR_SAUT, combattant.hauteurCorps());
+    }
+
+    // --- Les boîtes du combattant dans le monde (#15) ---
+
+    @Test
+    void laHurtboxEstLeCorpsCentreSurX() {
+        // 1. Préparer : joueur 1 en x = 650, debout au sol
+        Combattant combattant = new Combattant(1000, X1, AUCUNE_TOUCHE);
+
+        // 3. Vérifier : 80 de large centré sur 650 (de 610 à 690), 200 de haut
+        assertEquals(new Boite(610, 0, 80, 200), combattant.hurtbox());
+    }
+
+    @Test
+    void accroupiLaHurtboxEstPlusBasse() {
+        SourceModifiable source = new SourceModifiable();
+        Combattant combattant = new Combattant(1000, X1, source);
+
+        source.appuyer(EntreeJeu.BAS);
+        jouerTicks(combattant, 1);
+
+        assertEquals(new Boite(610, 0, 80, Physique.HAUTEUR_ACCROUPI), combattant.hurtbox());
+    }
+
+    @Test
+    void enLAirLaHurtboxMonteAvecLui() {
+        SourceModifiable source = new SourceModifiable();
+        Combattant combattant = new Combattant(1000, X1, source);
+        source.appuyer(EntreeJeu.HAUT);
+        jouerTicks(combattant, 5);
+
+        Boite hurtbox = combattant.hurtbox();
+
+        assertEquals(combattant.y(), hurtbox.y());
+        assertTrue(hurtbox.y() > 0);
+    }
+
+    @Test
+    void sansAttaqueIlNYAPasDeHitbox() {
+        Combattant combattant = new Combattant(1000, X1, AUCUNE_TOUCHE);
+
+        assertNull(combattant.hitboxActive());
+    }
+
+    @Test
+    void pendantLeDemarrageIlNYAPasEncoreDeHitbox() {
+        SourceModifiable source = new SourceModifiable();
+        Combattant combattant = new Combattant(1000, X1, source);
+
+        source.appuyer(EntreeJeu.POING_LEGER);
+        jouerTicks(combattant, 1); // tick 1 du coup : démarrage
+
+        assertNull(combattant.hitboxActive());
+    }
+
+    @Test
+    void pendantLActifLaHitboxEstDevantLui() {
+        SourceModifiable source = new SourceModifiable();
+        Combattant combattant = new Combattant(1000, X1, source);
+        source.appuyer(EntreeJeu.POING_LEGER);
+        jouerTicks(combattant, 5); // tick 5 du coup : premier tick actif
+
+        // Poing léger : 30 devant, 140 au-dessus des pieds, 50 × 20 ; J1 en 650 regarde à droite
+        assertEquals(new Boite(680, 140, 50, 20), combattant.hitboxActive());
+    }
+
+    @Test
+    void leJoueur2AUneHitboxEnMiroir() {
+        SourceModifiable source = new SourceModifiable();
+        Combattant j2 = new Combattant(1000, Physique.X_DEPART_J2, source);
+        source.appuyer(EntreeJeu.POING_LEGER);
+        jouerTicks(j2, 5);
+
+        // J2 en 950 regarde à gauche : 950 − 30 − 50 = 870
+        assertEquals(new Boite(870, 140, 50, 20), j2.hitboxActive());
+    }
+
+    @Test
+    void apresAvoirToucheIlNYAPlusDeHitbox() {
+        SourceModifiable source = new SourceModifiable();
+        Combattant combattant = new Combattant(1000, X1, source);
+        source.appuyer(EntreeJeu.POING_LEGER);
+        jouerTicks(combattant, 5);
+
+        ((Attaque) combattant.etat()).marquerTouche();
+
+        // Le coup est encore actif, mais il a déjà servi
+        assertNull(combattant.hitboxActive());
+    }
+
+    @Test
+    void apresLActifIlNYAPlusDeHitbox() {
+        SourceModifiable source = new SourceModifiable();
+        Combattant combattant = new Combattant(1000, X1, source);
+        source.appuyer(EntreeJeu.POING_LEGER);
+        jouerTicks(combattant, 8); // tick 8 du coup : récupération
+
+        assertNull(combattant.hitboxActive());
+    }
+
+    @Test
+    void enLAirLaHitboxDuCoupSauteSuitLeSaut() {
+        SourceModifiable source = new SourceModifiable();
+        Combattant combattant = new Combattant(1000, X1, source);
+        source.appuyer(EntreeJeu.HAUT);
+        jouerTicks(combattant, 1);
+        source.toutRelacher();
+        source.appuyer(EntreeJeu.POING_LEGER); // tick 1 du poing sauté (démarrage 5)
+        jouerTicks(combattant, 6);             // tick 6 : premier tick actif
+
+        Boite attendue = CoupsNormaux.POSEIDON.enLAir(EntreeJeu.POING_LEGER).hitbox()
+                .enMonde(combattant.x(), combattant.y(), true);
+        assertEquals(attendue, combattant.hitboxActive());
     }
 }

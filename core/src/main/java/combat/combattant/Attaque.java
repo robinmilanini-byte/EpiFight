@@ -13,7 +13,7 @@ import combat.inputs.EntreeJeu;
  * <p>Le même code joue tous les coups : la durée et les frames actives viennent des données
  * du {@link Coup}. Le tick où le bouton est appuyé est le tick 1 du coup.</p>
  */
-public class Attaque implements EtatCombattant {
+public class Attaque implements EtatAttaque {
 
     private final Coup coup;
     private final boolean accroupie;
@@ -45,6 +45,7 @@ public class Attaque implements EtatCombattant {
      *
      * @return le coup
      */
+    @Override
     public Coup coup() {
         return coup;
     }
@@ -73,11 +74,13 @@ public class Attaque implements EtatCombattant {
      *
      * @return vrai si les collisions peuvent l'appliquer à ce tick
      */
+    @Override
     public boolean peutToucher() {
         return estActive() && !aTouche;
     }
 
     /** Note que le coup a touché (ou a été bloqué) : il ne pourra plus toucher. */
+    @Override
     public void marquerTouche() {
         aTouche = true;
     }
