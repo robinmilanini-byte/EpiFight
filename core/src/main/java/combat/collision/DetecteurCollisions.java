@@ -16,6 +16,23 @@ import combat.combattant.EtatAttaque;
 public final class DetecteurCollisions {
 
     /**
+     * Toute l'étape 4 du tick (GDD § 5.1), dans l'ordre : les coups qui touchent, puis les corps
+     * qui se repoussent, puis chacun se tourne vers l'autre. C'est ce que reçoit le Match :
+     * {@code new Match(j1, j2, () -> DetecteurCollisions.resoudre(j1, j2))}.
+     *
+     * @param j1 le joueur 1
+     * @param j2 le joueur 2
+     * @return le nombre de ticks de gel (hitstop) à appliquer, 0 si aucun coup ne touche
+     */
+    public static int resoudre(Combattant j1, Combattant j2) {
+        int gel = resoudreTouches(j1, j2);
+        separer(j1, j2);
+        j1.regarderVers(j2.x());
+        j2.regarderVers(j1.x());
+        return gel;
+    }
+
+    /**
      * Applique les coups qui touchent pendant ce tick.
      *
      * @param j1 le joueur 1

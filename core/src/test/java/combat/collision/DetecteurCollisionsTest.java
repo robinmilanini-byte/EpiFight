@@ -4,6 +4,7 @@
 package combat.collision;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -158,5 +159,41 @@ class DetecteurCollisionsTest {
 
         // J1 regarde à droite : J2 est repoussé vers la droite
         assertTrue(j2.x() > 680);
+    }
+
+    // --- Toute l'étape 4 du tick ---
+
+    @Test
+    void resoudreAppliqueLesTouchesPuisSepareEtTourneLesCombattants() {
+        // J2 recouvre J1 et lui tourne le dos (il regarde à droite, comme J1)
+        j1 = new Combattant(1000, 600, () -> EnumSet.copyOf(touchesJ1));
+        j2 = new Combattant(1000, 660, () -> EnumSet.copyOf(touchesJ2));
+        assertTrue(j2.regardeVersDroite());
+
+        int gel = DetecteurCollisions.resoudre(j1, j2);
+
+        assertEquals(0, gel, "personne n'attaque");
+        assertEquals(590, j1.x(), "séparés : chacun recule de 10");
+        assertEquals(670, j2.x());
+        assertTrue(j1.regardeVersDroite(), "J1 regarde J2, à sa droite");
+        assertFalse(j2.regardeVersDroite(), "J2 s'est retourné vers J1");
+    }
+
+    @Test
+    void resoudreRenvoieLeHitstopDuCoupQuiTouche() {
+        placer(600, 680);
+        touchesJ1.add(EntreeJeu.POING_LEGER);
+        for (int i = 0; i < 4; i++) {
+            jouerUnTick();
+        }
+        j1.lireEntrees();
+        j2.lireEntrees();
+        j1.tick();
+        j2.tick();
+
+        int gel = DetecteurCollisions.resoudre(j1, j2); // tick 5 du coup
+
+        assertEquals(POING.frameData().hitstop(), gel);
+        assertEquals(1000 - POING.degats(), j2.vie());
     }
 }
