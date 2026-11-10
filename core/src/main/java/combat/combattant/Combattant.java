@@ -3,6 +3,8 @@
 // Rôle : un combattant : position, vie, état courant, coups
 package combat.combattant;
 
+import combat.coup.Coup;
+import combat.coup.CoupsNormaux;
 import combat.inputs.EntreeJeu;
 import combat.inputs.EntreeRelative;
 import combat.inputs.InputTranslator;
@@ -23,8 +25,10 @@ public class Combattant implements Participant {
     private final int vieMax;
     private final float xDepart;
     private final SourceEntrees source;
+    private final CoupsNormaux coups;
     private Set<EntreeJeu> touches = EnumSet.noneOf(EntreeJeu.class);
     private Set<EntreeJeu> touchesPrecedentes = EnumSet.noneOf(EntreeJeu.class);
+    private final Set<EntreeJeu> appuisEnAttente = EnumSet.noneOf(EntreeJeu.class);
     private int vie;
     private float x;
     private float y;
@@ -33,31 +37,55 @@ public class Combattant implements Participant {
     private EtatCombattant etat;
 
     /**
-     * Crée un combattant debout, avec toute sa vie, à sa position de départ.
+     * Crée un combattant avec les coups de référence de Poséidon ({@link CoupsNormaux#POSEIDON}).
      *
      * @param vieMax vie maximale du combattant
      * @param xDepart position de départ ({@link Physique#X_DEPART_J1} ou {@link Physique#X_DEPART_J2})
      * @param source d'où viennent les touches appuyées (clavier, manette, IA ou test)
      */
     public Combattant(int vieMax, float xDepart, SourceEntrees source) {
+        this(vieMax, xDepart, source, CoupsNormaux.POSEIDON);
+    }
+
+    /**
+     * Crée un combattant debout, avec toute sa vie, à sa position de départ.
+     *
+     * @param vieMax vie maximale du combattant
+     * @param xDepart position de départ ({@link Physique#X_DEPART_J1} ou {@link Physique#X_DEPART_J2})
+     * @param source d'où viennent les touches appuyées (clavier, manette, IA ou test)
+     * @param coups ses coups normaux (poing, pied ; debout, accroupi, sauté)
+     */
+    public Combattant(int vieMax, float xDepart, SourceEntrees source, CoupsNormaux coups) {
         this.vieMax = vieMax;
         this.xDepart = xDepart;
         this.source = source;
+        this.coups = coups;
         nouveauRound();
     }
 
     // --- Participant : ce que le Match appelle ---
 
+    /**
+     * Lit les touches tenues. Les touches qui viennent d'être appuyées sont gardées jusqu'au
+     * prochain tick joué : un bouton appuyé pendant le gel (hitstop) n'est donc pas perdu.
+     */
     @Override
     public void lireEntrees() {
         touchesPrecedentes = touches;
         touches = EnumSet.noneOf(EntreeJeu.class);
         touches.addAll(source.touchesAppuyees());
+        for (EntreeJeu touche : touches) {
+            if (!touchesPrecedentes.contains(touche)) {
+                appuisEnAttente.add(touche);
+            }
+        }
     }
 
+    /** Joue un tick : l'état décide de la suite, puis les appuis en attente sont consommés. */
     @Override
     public void tick() {
         etat = etat.tick(this);
+        appuisEnAttente.clear();
     }
 
     @Override
@@ -69,6 +97,7 @@ public class Combattant implements Participant {
         regardeVersDroite = xDepart <= Physique.CENTRE_ARENE;
         touches = EnumSet.noneOf(EntreeJeu.class);
         touchesPrecedentes = EnumSet.noneOf(EntreeJeu.class);
+        appuisEnAttente.clear();
         etat = new Debout();
     }
 
@@ -120,14 +149,14 @@ public class Combattant implements Participant {
     }
 
     /**
-     * Indique si une touche vient d'être appuyée : tenue à ce tick, pas au tick précédent.
-     * Compté en ticks du modèle, pas en images affichées.
+     * Indique si une touche a été appuyée depuis le dernier tick joué (même si elle a été
+     * relâchée entre-temps, pendant un gel). Compté en ticks du modèle, pas en images affichées.
      *
      * @param touche la touche abstraite
      * @return vrai si elle vient d'être appuyée
      */
     public boolean vientDAppuyer(EntreeJeu touche) {
-        return touches.contains(touche) && !touchesPrecedentes.contains(touche);
+        return appuisEnAttente.contains(touche);
     }
 
     /**
@@ -207,27 +236,34 @@ public class Combattant implements Participant {
     // --- Coups reçus ---
 
     /**
-     * Reçoit un coup : garde si le combattant le peut et tient arrière, sinon dégâts.
+     * Reçoit un coup : repoussé dans le sens où regarde l'attaquant, puis garde si le combattant
+     * le peut, tient arrière et que la hauteur du coup le permet ; sinon dégâts et hitstun.
      * Pas de garde en l'air, ni pendant un coup ou un hitstun (GDD § 5.4).
      *
-     * <p>La règle des hauteurs (haut, milieu, bas) viendra avec #13.</p>
-     *
-     * @param degats points de vie retirés si le coup touche
-     * @param hitstun ticks sans pouvoir agir si le coup touche
-     * @param blockstun ticks sans pouvoir agir si le coup est bloqué
+     * @param coup le coup reçu (dégâts, hitstun, blockstun, recul, hauteur)
+     * @param attaquant celui qui frappe (son sens du regard donne le sens du recul)
      * @return vrai si le coup est bloqué
      */
-    public boolean subirCoup(int degats, int hitstun, int blockstun) {
+    public boolean subirCoup(Coup coup, Combattant attaquant) {
+        // 1. Déjà K.O. : il ne reçoit plus de coups
         if (vie == 0) {
             return false;
         }
-        if (etat.peutSeGarder() && appuie(EntreeRelative.ARRIERE)) {
-            etat = new Garde(blockstun, appuie(EntreeJeu.BAS));
+
+        // 2. Le coup le repousse dans le sens où regarde l'attaquant (sans traverser le mur)
+        deplacer(attaquant.regardeVersDroite() ? coup.recul() : -coup.recul());
+
+        // 3. Garde : il le peut, il tient arrière, et la hauteur du coup le permet
+        boolean accroupi = appuie(EntreeJeu.BAS);
+        if (etat.peutSeGarder() && appuie(EntreeRelative.ARRIERE) && coup.estBloque(accroupi)) {
+            etat = new Garde(coup.frameData().blockstun(), accroupi);
             return true;
         }
-        subirDegats(degats);
+
+        // 4. Sinon : dégâts, puis hitstun (ou K.O., géré par subirDegats)
+        subirDegats(coup.degats());
         if (vie > 0) {
-            etat = new Touche(hitstun);
+            etat = new Touche(coup.frameData().hitstun());
         }
         return false;
     }
@@ -258,6 +294,15 @@ public class Combattant implements Participant {
      */
     public EtatCombattant etat() {
         return etat;
+    }
+
+    /**
+     * Ses coups normaux (ce que les états d'attaque vont jouer).
+     *
+     * @return poing, pied ; debout, accroupi, sauté
+     */
+    public CoupsNormaux coups() {
+        return coups;
     }
 
     /**

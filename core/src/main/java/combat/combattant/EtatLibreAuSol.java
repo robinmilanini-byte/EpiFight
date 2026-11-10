@@ -3,6 +3,7 @@
 // Rôle : ce qui est commun à Debout, Marche et Accroupi (le combattant est libre et au sol)
 package combat.combattant;
 
+import combat.coup.CoupsNormaux;
 import combat.inputs.EntreeJeu;
 
 /**
@@ -24,13 +25,11 @@ public abstract class EtatLibreAuSol implements EtatCombattant {
      */
     protected static EtatCombattant attaqueOuSaut(Combattant combattant) {
         boolean accroupi = combattant.appuie(EntreeJeu.BAS);
-        if (combattant.vientDAppuyer(EntreeJeu.POING_LEGER)) {
-            return new Attaque(EntreeJeu.POING_LEGER, accroupi);
+        for (EntreeJeu bouton : CoupsNormaux.BOUTONS) {
+            if (combattant.vientDAppuyer(bouton)) {
+                return new Attaque(combattant.coups().auSol(bouton, accroupi), accroupi);
+            }
         }
-        if (combattant.vientDAppuyer(EntreeJeu.PIED_LEGER)) {
-            return new Attaque(EntreeJeu.PIED_LEGER, accroupi);
-        }
-        // (Ajouter si besoin les autres types de poings/pieds pour les rendre accessibles)
         if (combattant.appuie(EntreeJeu.HAUT)) {
             return Saut.depuis(combattant);
         }
