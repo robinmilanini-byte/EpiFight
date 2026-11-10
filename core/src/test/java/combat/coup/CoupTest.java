@@ -6,6 +6,7 @@ package combat.coup;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import combat.collision.Boite;
 import org.junit.jupiter.api.Test;
 
 class CoupTest {
@@ -15,7 +16,7 @@ class CoupTest {
 
     @Test
     void unCoupMilieuEstBloqueParLesDeuxGardes() {
-        Coup coup = new Coup(POING, 40, 20, Hauteur.MILIEU);
+        Coup coup = new Coup(POING, 40, 20, Hauteur.MILIEU, new Boite(30, 140, 50, 20));
 
         assertTrue(coup.estBloque(false)); // garde debout
         assertTrue(coup.estBloque(true));  // garde accroupie
@@ -23,7 +24,7 @@ class CoupTest {
 
     @Test
     void unCoupBasNEstBloqueQuAccroupi() {
-        Coup coup = new Coup(POING, 40, 20, Hauteur.BAS);
+        Coup coup = new Coup(POING, 40, 20, Hauteur.BAS, new Boite(30, 140, 50, 20));
 
         assertFalse(coup.estBloque(false)); // garde debout : touché
         assertTrue(coup.estBloque(true));   // garde accroupie : bloqué
@@ -31,7 +32,7 @@ class CoupTest {
 
     @Test
     void unCoupHautNEstBloqueQueDebout() {
-        Coup coup = new Coup(POING, 40, 20, Hauteur.HAUT);
+        Coup coup = new Coup(POING, 40, 20, Hauteur.HAUT, new Boite(30, 140, 50, 20));
 
         assertTrue(coup.estBloque(false)); // garde debout : bloqué
         assertFalse(coup.estBloque(true)); // garde accroupie : touché

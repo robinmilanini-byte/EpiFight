@@ -20,7 +20,7 @@ import java.util.Objects;
  *   <li>les combattants lisent leurs touches (aussi pendant le gel) ;</li>
  *   <li>si le jeu est gelé (hitstop), on décompte le gel et le tick s'arrête là ;</li>
  *   <li>les combattants jouent leur tick ;</li>
- *   <li>collisions (#15) ;</li>
+ *   <li>collisions ({@link EtapeCollisions}) : coups qui touchent, hitstop, pushbox ;</li>
  *   <li>projectiles (#28) ;</li>
  *   <li>l'arbitre vérifie les règles et prévient les écouteurs.</li>
  * </ol>
@@ -52,6 +52,7 @@ public class Match {
 
     private final Participant j1;
     private final Participant j2;
+    private final EtapeCollisions collisions;
     private final List<EcouteurMatch> ecouteurs = new ArrayList<>();
     private final List<ResultatRound> resultats = new ArrayList<>();
 
@@ -67,14 +68,27 @@ public class Match {
     private Camp vainqueur;
 
     /**
-     * Crée un match prêt à commencer le round 1.
+     * Crée un match sans collisions (les coups ne touchent jamais). Pratique pour les tests.
      *
      * @param j1 le joueur 1
      * @param j2 le joueur 2
      */
     public Match(Participant j1, Participant j2) {
+        this(j1, j2, EtapeCollisions.AUCUNE);
+    }
+
+    /**
+     * Crée un match prêt à commencer le round 1.
+     *
+     * @param j1 le joueur 1
+     * @param j2 le joueur 2
+     * @param collisions l'étape 4 du tick, en général
+     *     {@code () -> DetecteurCollisions.resoudre(j1, j2)}
+     */
+    public Match(Participant j1, Participant j2, EtapeCollisions collisions) {
         this.j1 = Objects.requireNonNull(j1, "j1");
         this.j2 = Objects.requireNonNull(j2, "j2");
+        this.collisions = Objects.requireNonNull(collisions, "collisions");
         j1.nouveauRound();
         j2.nouveauRound();
     }
@@ -129,10 +143,11 @@ public class Match {
     }
 
     private void tickCombat() {
-        j1.tick();
+        j1.tick();                         // 3. états
         j2.tick();
-        // 4. Collisions (#15) et 5. projectiles (#28) viendront ici.
-        arbitrer();
+        geler(collisions.resoudre());      // 4. collisions : un coup qui touche gèle le jeu
+        // 5. projectiles (#28) viendront ici.
+        arbitrer();                        // 6. arbitre
     }
 
     private void tickFinRound() {

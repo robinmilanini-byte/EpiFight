@@ -430,4 +430,99 @@ class MatchTest {
 
         assertEquals(Camp.J1, match.vainqueur());
     }
+
+    // --- L'étape des collisions (#15) ---
+
+    /** Combien de fois la fausse étape a été appelée, et ce qu'elle a vu. */
+    private int appelsEtape;
+    private int ticksJ1VusParLEtape;
+
+    /** Une fausse étape : elle compte ses appels et demande un gel de « gel » ticks au premier. */
+    private Match matchAvecEtape(int gel) {
+        return new Match(j1, j2, () -> {
+            appelsEtape++;
+            ticksJ1VusParLEtape = j1.ticks;
+            return appelsEtape == 1 ? gel : 0;
+        });
+    }
+
+    @Test
+    void pendantLIntroLEtapeCollisionsNEstPasAppelee() {
+        // 1. Préparer : un match avec une étape qui ne gèle pas
+        match = matchAvecEtape(0);
+
+        // 2. Agir : toute l'intro
+        passerIntro();
+
+        // 3. Vérifier : les combattants sont figés, pas de collisions
+        assertEquals(0, appelsEtape);
+    }
+
+    @Test
+    void lEtapeCollisionsEstAppeleeUneFoisParTickDeCombat() {
+        match = matchAvecEtape(0);
+        passerIntro();
+
+        avancer(10);
+
+        assertEquals(10, appelsEtape);
+    }
+
+    @Test
+    void lEtapeCollisionsVientApresLesEtats() {
+        // Ordre du tick (GDD § 5.1) : 3. états, puis 4. collisions
+        match = matchAvecEtape(0);
+        passerIntro();
+
+        avancer(1);
+
+        assertEquals(1, ticksJ1VusParLEtape, "l'étape voit les combattants qui viennent de bouger");
+    }
+
+    @Test
+    void lEtapeCollisionsVientAvantLArbitre() {
+        // Un coup fatal pendant l'étape doit être vu par l'arbitre au même tick
+        match = new Match(j1, j2, () -> {
+            j2.vie = 0;
+            return 0;
+        });
+        passerIntro();
+
+        avancer(1);
+
+        assertEquals(Match.Phase.FIN_ROUND, match.phase());
+        assertEquals(1, match.points(Camp.J1));
+    }
+
+    @Test
+    void siUnCoupToucheLeMatchGeleDuHitstop() {
+        // La fausse étape renvoie 6 au premier tick de combat, comme un poing léger qui touche
+        match = matchAvecEtape(6);
+        passerIntro();
+        avancer(1);
+        assertTrue(match.estGele());
+        int ticksAvantGel = j1.ticks;
+
+        // 6 ticks de gel : personne ne bouge, pas de collisions
+        avancer(6);
+        assertEquals(ticksAvantGel, j1.ticks);
+        assertEquals(1, appelsEtape);
+        assertFalse(match.estGele());
+
+        // Le tick suivant, tout repart
+        avancer(1);
+        assertEquals(ticksAvantGel + 1, j1.ticks);
+        assertEquals(2, appelsEtape);
+    }
+
+    @Test
+    void sansEtapeLeMatchMarcheCommeAvant() {
+        // new Match(j1, j2) : une étape qui ne fait rien
+        passerIntro();
+
+        avancer(10);
+
+        assertFalse(match.estGele());
+        assertEquals(10, j1.ticks);
+    }
 }

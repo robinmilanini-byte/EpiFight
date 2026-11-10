@@ -3,6 +3,7 @@
 // Rôle : les coups normaux d'un combattant : 6 boutons × (debout, accroupi, sauté)
 package combat.coup;
 
+import combat.collision.Boite;
 import combat.inputs.EntreeJeu;
 import java.util.EnumMap;
 import java.util.List;
@@ -98,37 +99,37 @@ public record CoupsNormaux(Map<EntreeJeu, CoupsDUnBouton> parBouton) {
 
     private static CoupsNormaux poseidon() {
         Map<EntreeJeu, CoupsDUnBouton> coups = new EnumMap<>(EntreeJeu.class);
-        //                                    dém act réc dégâts hitstun blockstun hitstop recul
+        //            dém act réc dégâts hitstun blockstun hitstop recul hauteur  hitbox (devant, au-dessus des pieds, largeur, hauteur)
         coups.put(EntreeJeu.POING_LEGER, new CoupsDUnBouton(
-                coup(4, 3, 8, 40, 14, 10, 6, 15, Hauteur.MILIEU),      // GDD : poing debout
-                coup(5, 3, 9, 35, 13, 9, 6, 15, Hauteur.BAS),          // GDD : poing accroupi
-                coup(5, 6, 0, 50, 15, 11, 7, 15, Hauteur.HAUT)));      // GDD : poing sauté
+                coup(4, 3, 8, 40, 14, 10, 6, 15, Hauteur.MILIEU, new Boite(30, 140, 50, 20)),      // GDD : poing debout
+                coup(5, 3, 9, 35, 13, 9, 6, 15, Hauteur.BAS, new Boite(30, 80, 50, 20)),          // GDD : poing accroupi
+                coup(5, 6, 0, 50, 15, 11, 7, 15, Hauteur.HAUT, new Boite(20, 70, 50, 25))));      // GDD : poing sauté
         coups.put(EntreeJeu.POING_MOYEN, new CoupsDUnBouton(
-                coup(6, 3, 12, 60, 16, 12, 7, 25, Hauteur.MILIEU),
-                coup(7, 3, 13, 55, 15, 11, 7, 25, Hauteur.BAS),
-                coup(6, 6, 0, 65, 16, 12, 8, 25, Hauteur.HAUT)));
+                coup(6, 3, 12, 60, 16, 12, 7, 25, Hauteur.MILIEU, new Boite(30, 140, 60, 20)),
+                coup(7, 3, 13, 55, 15, 11, 7, 25, Hauteur.BAS, new Boite(30, 80, 60, 20)),
+                coup(6, 6, 0, 65, 16, 12, 8, 25, Hauteur.HAUT, new Boite(20, 60, 60, 30))));
         coups.put(EntreeJeu.POING_FORT, new CoupsDUnBouton(
-                coup(9, 4, 18, 90, 19, 15, 9, 35, Hauteur.MILIEU),
-                coup(10, 4, 20, 85, 18, 14, 9, 35, Hauteur.BAS),
-                coup(8, 6, 0, 85, 18, 14, 9, 35, Hauteur.HAUT)));
+                coup(9, 4, 18, 90, 19, 15, 9, 35, Hauteur.MILIEU, new Boite(30, 130, 75, 30)),
+                coup(10, 4, 20, 85, 18, 14, 9, 35, Hauteur.BAS, new Boite(30, 70, 70, 30)),
+                coup(8, 6, 0, 85, 18, 14, 9, 35, Hauteur.HAUT, new Boite(20, 50, 70, 40))));
         coups.put(EntreeJeu.PIED_LEGER, new CoupsDUnBouton(
-                coup(5, 3, 10, 45, 15, 11, 6, 15, Hauteur.MILIEU),
-                coup(5, 3, 11, 40, 14, 10, 6, 15, Hauteur.BAS),
-                coup(5, 6, 0, 55, 15, 11, 7, 15, Hauteur.HAUT)));
+                coup(5, 3, 10, 45, 15, 11, 6, 15, Hauteur.MILIEU, new Boite(30, 70, 60, 20)),
+                coup(5, 3, 11, 40, 14, 10, 6, 15, Hauteur.BAS, new Boite(30, 5, 65, 20)),
+                coup(5, 6, 0, 55, 15, 11, 7, 15, Hauteur.HAUT, new Boite(20, 10, 60, 30))));
         coups.put(EntreeJeu.PIED_MOYEN, new CoupsDUnBouton(
-                coup(8, 4, 16, 80, 18, 14, 9, 25, Hauteur.MILIEU),     // GDD : pied debout
-                coup(9, 4, 20, 70, 17, 13, 8, 25, Hauteur.BAS),        // GDD : pied accroupi
-                coup(7, 6, 0, 75, 17, 13, 8, 25, Hauteur.HAUT)));      // GDD : pied sauté
+                coup(8, 4, 16, 80, 18, 14, 9, 25, Hauteur.MILIEU, new Boite(30, 90, 75, 25)),     // GDD : pied debout
+                coup(9, 4, 20, 70, 17, 13, 8, 25, Hauteur.BAS, new Boite(30, 5, 80, 20)),        // GDD : pied accroupi
+                coup(7, 6, 0, 75, 17, 13, 8, 25, Hauteur.HAUT, new Boite(20, 0, 70, 35))));      // GDD : pied sauté
         coups.put(EntreeJeu.PIED_FORT, new CoupsDUnBouton(
-                coup(11, 5, 22, 110, 21, 16, 10, 35, Hauteur.MILIEU),
-                coup(12, 5, 25, 100, 20, 15, 10, 35, Hauteur.BAS),
-                coup(9, 6, 0, 95, 19, 15, 10, 35, Hauteur.HAUT)));
+                coup(11, 5, 22, 110, 21, 16, 10, 35, Hauteur.MILIEU, new Boite(30, 100, 90, 30)),
+                coup(12, 5, 25, 100, 20, 15, 10, 35, Hauteur.BAS, new Boite(30, 5, 95, 25)),
+                coup(9, 6, 0, 95, 19, 15, 10, 35, Hauteur.HAUT, new Boite(20, -10, 80, 40))));
         return new CoupsNormaux(coups);
     }
 
     private static Coup coup(int demarrage, int actif, int recuperation, int degats, int hitstun,
-            int blockstun, int hitstop, int recul, Hauteur hauteur) {
+            int blockstun, int hitstop, int recul, Hauteur hauteur, Boite hitbox) {
         return new Coup(new FrameData(demarrage, actif, recuperation, hitstun, blockstun, hitstop),
-                degats, recul, hauteur);
+                degats, recul, hauteur, hitbox);
     }
 }

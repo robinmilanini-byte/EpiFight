@@ -10,7 +10,7 @@ import combat.coup.Coup;
  * jusqu'à l'atterrissage (GDD § 5.3) : un seul coup par saut. Après son actif, le coup n'est
  * plus dangereux, mais le combattant ne peut plus rien faire avant le sol.
  */
-public class AttaqueSautee implements EtatCombattant {
+public class AttaqueSautee implements EtatAttaque {
 
     private final Coup coup;
     private final float vitesseX;
@@ -42,6 +42,7 @@ public class AttaqueSautee implements EtatCombattant {
      *
      * @return le coup
      */
+    @Override
     public Coup coup() {
         return coup;
     }
@@ -70,11 +71,13 @@ public class AttaqueSautee implements EtatCombattant {
      *
      * @return vrai si les collisions peuvent l'appliquer à ce tick
      */
+    @Override
     public boolean peutToucher() {
         return estActive() && !aTouche;
     }
 
     /** Note que le coup a touché (ou a été bloqué) : il ne pourra plus toucher. */
+    @Override
     public void marquerTouche() {
         aTouche = true;
     }

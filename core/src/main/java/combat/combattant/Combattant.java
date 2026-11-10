@@ -3,6 +3,7 @@
 // Rôle : un combattant : position, vie, état courant, coups
 package combat.combattant;
 
+import combat.collision.Boite;
 import combat.coup.Coup;
 import combat.coup.CoupsNormaux;
 import combat.inputs.EntreeJeu;
@@ -294,6 +295,39 @@ public class Combattant implements Participant {
      */
     public EtatCombattant etat() {
         return etat;
+    }
+
+    /**
+     * Le corps dans le monde, là où il peut être touché (hurtbox). Centré sur x, des pieds
+     * jusqu'en haut ; sa hauteur dépend de l'état (debout, accroupi, en l'air, allongé).
+     *
+     * @return la hurtbox en pixels du monde
+     */
+    public Boite hurtbox() {
+        return new Boite(x - largeurCorps() / 2, y, largeurCorps(), hauteurCorps());
+    }
+
+    /**
+     * La boîte qui empêche de traverser l'adversaire (pushbox). Pour l'instant, c'est le corps,
+     * comme la hurtbox ; elle pourra devenir plus étroite si le réglage (#21) le demande.
+     *
+     * @return la pushbox en pixels du monde
+     */
+    public Boite pushbox() {
+        return hurtbox();
+    }
+
+    /**
+     * La hitbox du coup en cours, placée dans le monde selon la position et le sens du regard.
+     *
+     * @return la hitbox, ou {@code null} s'il ne joue pas de coup ou si le coup ne peut pas
+     *     toucher à ce tick (démarrage, récupération, ou il a déjà touché)
+     */
+    public Boite hitboxActive() {
+        if (etat instanceof EtatAttaque attaque && attaque.peutToucher()) {
+            return attaque.coup().hitbox().enMonde(x, y, regardeVersDroite);
+        }
+        return null;
     }
 
     /**
