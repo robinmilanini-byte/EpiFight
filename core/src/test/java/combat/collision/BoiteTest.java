@@ -62,5 +62,36 @@ class BoiteTest {
         // 3. Vérifier : l'ordre ne compte pas, si A chevauche B alors B chevauche A
         assertEquals(a.chevauche(b), b.chevauche(a));
     }
-}
 
+    // --- Boîte relative au combattant ---
+
+    // Un poing : 30 px devant le milieu du corps, 150 px au-dessus des pieds, 50 × 20
+    private final Boite poing = new Boite(30, 150, 50, 20);
+
+    @Test
+    void enRegardantADroiteLaBoiteEstDevantADroite() {
+        // 2. Agir : le combattant est en (500, 0) et regarde à droite
+        Boite dansLeMonde = poing.enMonde(500, 0, true);
+
+        // 3. Vérifier : elle commence 30 px à droite du milieu
+        assertEquals(new Boite(530, 150, 50, 20), dansLeMonde);
+    }
+
+    @Test
+    void enRegardantAGaucheLaBoiteEstEnMiroir() {
+        // 2. Agir : même combattant, il regarde à gauche
+        Boite dansLeMonde = poing.enMonde(500, 0, false);
+
+        // 3. Vérifier : elle va de 420 à 470
+        assertEquals(new Boite(420, 150, 50, 20), dansLeMonde);
+    }
+
+    @Test
+    void enLAirLaBoiteMonteAvecLeCombattant() {
+        // 2. Agir : le combattant saute, ses pieds sont à 100 px du sol
+        Boite dansLeMonde = poing.enMonde(500, 100, true);
+
+        // 3. Vérifier : la boîte monte de 100 aussi
+        assertEquals(new Boite(530, 250, 50, 20), dansLeMonde);
+    }
+}
