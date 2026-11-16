@@ -1,4 +1,4 @@
-// Combattant.java — issue #12
+// Combattant.java — issues #12, #27
 // Package : combat.combattant
 // Rôle : un combattant : position, vie, état courant, coups
 package combat.combattant;
@@ -23,7 +23,7 @@ import java.util.Set;
  */
 public class Combattant implements Participant {
 
-    private final int vieMax;
+    private final Statistiques statistiques;
     private final float xDepart;
     private final SourceEntrees source;
     private final CoupsNormaux coups;
@@ -49,7 +49,9 @@ public class Combattant implements Participant {
     }
 
     /**
-     * Crée un combattant debout, avec toute sa vie, à sa position de départ.
+     * Crée un combattant avec les statistiques de Poséidon ({@link Physique#VITESSE_AVANT},
+     * {@link Physique#VITESSE_ARRIERE}) et la vie donnée. Gardé pour le code et les tests écrits
+     * avant les statistiques (#27).
      *
      * @param vieMax vie maximale du combattant
      * @param xDepart position de départ ({@link Physique#X_DEPART_J1} ou {@link Physique#X_DEPART_J2})
@@ -57,12 +59,26 @@ public class Combattant implements Participant {
      * @param coups ses coups normaux (poing, pied ; debout, accroupi, sauté)
      */
     public Combattant(int vieMax, float xDepart, SourceEntrees source, CoupsNormaux coups) {
-        this.vieMax = vieMax;
+        this(new Statistiques("Poséidon", vieMax, Physique.VITESSE_AVANT, Physique.VITESSE_ARRIERE),
+                xDepart, source, coups);
+    }
+
+    /**
+     * Crée un combattant debout, avec toute sa vie, à sa position de départ.
+     *
+     * @param statistiques ce qui lui est propre : nom, vie, vitesses
+     * @param xDepart position de départ ({@link Physique#X_DEPART_J1} ou {@link Physique#X_DEPART_J2})
+     * @param source d'où viennent les touches appuyées (clavier, manette, IA ou test)
+     * @param coups ses coups normaux (poing, pied ; debout, accroupi, sauté)
+     */
+    public Combattant(Statistiques statistiques, float xDepart, SourceEntrees source, CoupsNormaux coups) {
+        this.statistiques = statistiques;
         this.xDepart = xDepart;
         this.source = source;
         this.coups = coups;
         nouveauRound();
     }
+
 
     // --- Participant : ce que le Match appelle ---
 
@@ -84,14 +100,14 @@ public class Combattant implements Participant {
 
     /** Joue un tick : l'état décide de la suite, puis les appuis en attente sont consommés. */
     @Override
-    public void tick() {
+    public void tick() { 
         etat = etat.tick(this);
         appuisEnAttente.clear();
     }
 
     @Override
     public void nouveauRound() {
-        vie = vieMax;
+        vie = statistiques.vieMax();
         x = xDepart;
         y = 0;
         vitesseY = 0;
@@ -109,7 +125,16 @@ public class Combattant implements Participant {
 
     @Override
     public int vieMax() {
-        return vieMax;
+        return statistiques.vieMax();
+    }
+
+    /**
+     * Ses statistiques : nom, vie, vitesses (#27).
+     *
+     * @return les statistiques de ce combattant
+     */
+    public Statistiques statistiques() {
+        return statistiques;
     }
 
     @Override

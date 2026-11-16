@@ -1,12 +1,14 @@
 // DeplacementTest.java — issue #12
 // Package : combat.combattant
-// Rôle : tests des transitions au sol : debout, marche, accroupi, murs de l'arène
+// Rôle : tests des transitions au sol : debout, marche, accroupi, murs de l'arène ;
+//        vitesses et vie propres à chaque dieu (#27)
 package combat.combattant;
 
 import static combat.combattant.SourceModifiable.jouerTicks;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
+import combat.coup.CoupsNormaux;
 import combat.inputs.EntreeJeu;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -60,6 +62,48 @@ class DeplacementTest {
         jouerTicks(combattant, 3);
 
         assertEquals(X1 - 2 * Physique.VITESSE_ARRIERE, combattant.x());
+    }
+
+    // --- #27 : chaque dieu a ses propres statistiques ---
+
+    /** Un dieu plus lent que Poséidon (chiffres du GDD pour Zeus : vie 900, marche avant 3,5). */
+    private static final Statistiques ZEUS = new Statistiques("Zeus", 900, 3.5f, 2.5f);
+
+    @Test
+    void unDieuAvanceASaPropreVitesse() {
+        Combattant zeus = new Combattant(ZEUS, X1, source, CoupsNormaux.POSEIDON);
+        source.appuyer(EntreeJeu.DROITE);
+
+        // tick 1 = Debout → Marche (sans bouger), puis 2 ticks de marche à 3,5
+        jouerTicks(zeus, 3);
+
+        assertEquals(X1 + 2 * 3.5f, zeus.x());
+    }
+
+    @Test
+    void unDieuReculeASaPropreVitesse() {
+        Combattant zeus = new Combattant(ZEUS, X1, source, CoupsNormaux.POSEIDON);
+        source.appuyer(EntreeJeu.GAUCHE);
+
+        jouerTicks(zeus, 3);
+
+        assertEquals(X1 - 2 * 2.5f, zeus.x());
+    }
+
+    @Test
+    void unDieuCommenceAvecLaVieDeSesStatistiques() {
+        Combattant zeus = new Combattant(ZEUS, X1, source, CoupsNormaux.POSEIDON);
+
+        assertEquals(ZEUS, zeus.statistiques());
+        assertEquals(900, zeus.vieMax());
+        assertEquals(900, zeus.vie());
+    }
+
+    @Test
+    void lAncienConstructeurDonneLesStatistiquesDePoseidon() {
+        // new Combattant(1000, X1, source) : les vitesses par défaut sont celles de Physique
+        assertEquals(new Statistiques("Poséidon", 1000, Physique.VITESSE_AVANT, Physique.VITESSE_ARRIERE),
+                combattant.statistiques());
     }
 
     @Test
