@@ -1,0 +1,17 @@
+// essai-sprites.gradle — essai de l'issue #23 (sprites de Poséidon)
+// Script d'initialisation : ajoute la tâche lwjgl3:essaiSprites sans modifier les build.gradle.
+// Lancer : ./gradlew --init-script essai-sprites.gradle lwjgl3:essaiSprites
+
+gradle.projectsEvaluated {
+    def lanceur = rootProject.project(':lwjgl3')
+    lanceur.tasks.register('essaiSprites', JavaExec) {
+        group = 'essai'
+        description = "Lance l'essai des sprites de Poséidon (#23)."
+        mainClass = 'combat.lwjgl3.LanceurEssaiSprites'
+        classpath = lanceur.sourceSets.main.runtimeClasspath
+        workingDir = rootProject.file('assets')
+        if (System.getProperty('os.name').toLowerCase().contains('mac')) {
+            jvmArgs '-XstartOnFirstThread'
+        }
+    }
+}
