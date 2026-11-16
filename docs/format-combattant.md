@@ -87,6 +87,7 @@ dont le message dit **où** est le problème :
 | valeur absurde | celui de `Statistiques`, par exemple `vieMax doit être > 0 : 0` |
 | coup absent | `coups.properties : il manque le coup pied_fort.saute` |
 | mauvais nombre de valeurs | `coups.properties : poing_leger.debout a 12 valeurs au lieu de 13` |
+| nombre illisible dans un coup | `coups.properties : poing_leger.debout (valeur n° 4) n'est pas un entier : quarante` |
 | hauteur inconnue | `coups.properties : poing_leger.debout, hauteur inconnue : MILIEUX` |
 
 ## Qui lit quoi
