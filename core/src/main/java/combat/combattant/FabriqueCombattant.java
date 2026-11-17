@@ -40,6 +40,21 @@ public final class FabriqueCombattant {
     }
 
     /**
+     * Crée un combattant prêt à jouer à partir du texte de ses deux fichiers.
+     *
+     * @param fiche le contenu de {@code fiche.properties}
+     * @param coups le contenu de {@code coups.properties}
+     * @param xDepart la position de départ du combattant, en unités du monde
+     * @param source d'où viennent ses touches (clavier, manette ou IA)
+     * @return le combattant, avec ses statistiques et ses 18 coups
+     * @throws IllegalArgumentException si l'un des deux fichiers est mal écrit (le message
+     *         dit lequel et où)
+     */
+    public static Combattant creer(String fiche, String coups, float xDepart, SourceEntrees source) {
+        return new Combattant(lireStatistiques(fiche), xDepart, source, lireCoups(coups));
+    }
+
+    /**
      * Lit le contenu de {@code fiche.properties} : nom, vie et vitesses.
      *
      * @param texte le contenu du fichier

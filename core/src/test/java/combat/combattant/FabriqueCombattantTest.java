@@ -146,6 +146,30 @@ class FabriqueCombattantTest {
         assertTrue(erreur.getMessage().contains("MILIEUX"), erreur.getMessage());
     }
 
+    // --- creer : les deux fichiers → un Combattant ---
+
+    @Test
+    void creerDonneUnCombattantPretAJouer() {
+        Combattant poseidon = FabriqueCombattant.creer(FICHE_POSEIDON, COUPS_POSEIDON,
+                Physique.X_DEPART_J1, new SourceModifiable());
+
+        assertEquals(new Statistiques("Poséidon", 1000, 4f, 3f), poseidon.statistiques());
+        assertEquals(CoupsNormaux.POSEIDON, poseidon.coups());
+        assertEquals(1000, poseidon.vie());
+        assertEquals(Physique.X_DEPART_J1, poseidon.x());
+    }
+
+    @Test
+    void creerSignaleUnFichierDeCoupsMalEcrit() {
+        String coups = COUPS_POSEIDON.replace("6, 15, MILIEU, 30, 140, 50", "6, 15, MILIEUX, 30, 140, 50");
+
+        IllegalArgumentException erreur = assertThrows(IllegalArgumentException.class,
+                () -> FabriqueCombattant.creer(FICHE_POSEIDON, coups, Physique.X_DEPART_J1,
+                        new SourceModifiable()));
+
+        assertTrue(erreur.getMessage().contains("coups.properties"), erreur.getMessage());
+    }
+
     @Test
     void lesErreursDeLaFicheNommentLeBonFichier() {
         String fiche = FICHE_POSEIDON.replace("vie = 1000\n", "");
