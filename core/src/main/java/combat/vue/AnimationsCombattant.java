@@ -18,27 +18,6 @@ public class AnimationsCombattant implements Disposable {
     public static final float ANCRE_X = 125;
     public static final float ANCRE_Y = 14;
     public static final float HAUTEUR_DESSIN = 222;
-
-    private static final Map<String, Integer> PLANCHES = Map.ofEntries(
-            Map.entry("attente", 1),     
-            Map.entry("marche_avant", 9),
-            Map.entry("poing", 9),
-            Map.entry("poing_moyen", 9),
-            Map.entry("poing_fort", 9),
-            Map.entry("pied_leger", 9),
-            Map.entry("pied_moyen", 9),
-            Map.entry("pied_fort", 9),
-            Map.entry("saut", 9),
-            Map.entry("accroupi", 9),
-            Map.entry("touche_bas", 9),
-            Map.entry("touche_poing", 9),
-            Map.entry("touche_pied", 9),
-            Map.entry("ko", 9),
-            Map.entry("victoire", 9),
-            Map.entry("provocation", 9),
-            Map.entry("special", 9),
-            Map.entry("touche_special", 9));
-
     private static final int PREMIERE_IMAGE_TOUCHE_SPECIAL = 2;
 
     private static final int TICKS_PAR_IMAGE_SPECIAL = 6;
@@ -72,26 +51,56 @@ public class AnimationsCombattant implements Disposable {
     public record ChocRecu(Coup coup, EntreeJeu bouton, boolean special) {
     }
 
-    private record PlancheDuCoup(String nom, int imageImpact) {
+    /** Les planches d'images d'un combattant : nom du fichier PNG et nombre d'images. */
+    private enum Planche {
+        ATTENTE("attente", 1),
+        MARCHE_AVANT("marche_avant", 9),
+        POING_LEGER("poing", 9),
+        POING_MOYEN("poing_moyen", 9),
+        POING_FORT("poing_fort", 9),
+        PIED_LEGER("pied_leger", 9),
+        PIED_MOYEN("pied_moyen", 9),
+        PIED_FORT("pied_fort", 9),
+        SAUT("saut", 9),
+        ACCROUPI("accroupi", 9),
+        TOUCHE_BAS("touche_bas", 9),
+        TOUCHE_POING("touche_poing", 9),
+        TOUCHE_PIED("touche_pied", 9),
+        KO("ko", 9),
+        VICTOIRE("victoire", 9),
+        PROVOCATION("provocation", 9),
+        SPECIAL("special", 9),
+        TOUCHE_SPECIAL("touche_special", 9);
+
+        private final String fichier;
+        private final int nombreImages;
+
+        Planche(String fichier, int nombreImages) {
+            this.fichier = fichier;
+            this.nombreImages = nombreImages;
+        }
+    }
+
+    private record PlancheDuCoup(Planche planche, int imageImpact) {
     }
 
     private final Map<EntreeJeu, PlancheDuCoup> parBouton = new EnumMap<>(EntreeJeu.class);
-    private final Map<String, TextureRegion[]> images = new HashMap<>();
+    private final Map<Planche, TextureRegion[]> images = new EnumMap<>(Planche.class);
     private final List<Texture> textures = new ArrayList<>();
 
     public AnimationsCombattant(String nomDossier) {
-        for (Map.Entry<String, Integer> planche : PLANCHES.entrySet()) {
-            Texture texture = new Texture("combattants/" + nomDossier + "/" + planche.getKey() + ".png");
+        for (Planche planche : Planche.values()) {
+            Texture texture = new Texture("combattants/" + nomDossier + "/" + planche.fichier + ".png");
             texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
             textures.add(texture);
-            images.put(planche.getKey(), decouper(texture, planche.getValue()));
+            images.put(planche, decouper(texture, planche.nombreImages));
         }
-        parBouton.put(EntreeJeu.POING_LEGER, new PlancheDuCoup("poing", 8));
-        parBouton.put(EntreeJeu.POING_MOYEN, new PlancheDuCoup("poing_moyen", 7));
-        parBouton.put(EntreeJeu.POING_FORT, new PlancheDuCoup("poing_fort", 6));
-        parBouton.put(EntreeJeu.PIED_LEGER, new PlancheDuCoup("pied_leger", 6));
-        parBouton.put(EntreeJeu.PIED_MOYEN, new PlancheDuCoup("pied_moyen", 6));
-        parBouton.put(EntreeJeu.PIED_FORT, new PlancheDuCoup("pied_fort", 5));
+        parBouton.put(EntreeJeu.POING_LEGER, new PlancheDuCoup(Planche.POING_LEGER, 8));
+        parBouton.put(EntreeJeu.POING_MOYEN, new PlancheDuCoup(Planche.POING_MOYEN, 7));
+        parBouton.put(EntreeJeu.POING_FORT, new PlancheDuCoup(Planche.POING_FORT, 6));
+        parBouton.put(EntreeJeu.PIED_LEGER, new PlancheDuCoup(Planche.PIED_LEGER, 6));
+        parBouton.put(EntreeJeu.PIED_MOYEN, new PlancheDuCoup(Planche.PIED_MOYEN, 6));
+        parBouton.put(EntreeJeu.PIED_FORT, new PlancheDuCoup(Planche.PIED_FORT, 5));
     }
 
     private static TextureRegion[] decouper(Texture texture, int nombre) {
@@ -121,33 +130,33 @@ public class AnimationsCombattant implements Disposable {
             case ACCROUPI -> imageAccroupi(ticksDansLEtat);
             case VICTOIRE -> imageVictoire(ticksDansLEtat, gagneLeMatch);
             case KO -> imageKO(ticksDansLEtat);
-            case DEBOUT, GARDE -> images.get("attente")[0];
+            case DEBOUT, GARDE -> images.get(Planche.ATTENTE)[0];
         };
     }
 
     private TextureRegion imageTouche(int ticksDansLEtat, ChocRecu choc) {
         if (choc == null) {
-            return images.get("attente")[0];
+            return images.get(Planche.ATTENTE)[0];
         }
         Coup coupRecu = choc.coup();
         EntreeJeu boutonRecu = choc.bouton();
         if (choc.special()) {
-            return imageDuTouche("touche_special", PREMIERE_IMAGE_TOUCHE_SPECIAL, ticksDansLEtat, coupRecu);
+            return imageDuTouche(Planche.TOUCHE_SPECIAL, PREMIERE_IMAGE_TOUCHE_SPECIAL, ticksDansLEtat, coupRecu);
         }
         if (coupRecu.hauteur() == Hauteur.BAS || boutonRecu == EntreeJeu.PIED_LEGER) {
-            return imageDuTouche("touche_bas", PREMIERE_IMAGE_TOUCHE_BAS, ticksDansLEtat, coupRecu);
+            return imageDuTouche(Planche.TOUCHE_BAS, PREMIERE_IMAGE_TOUCHE_BAS, ticksDansLEtat, coupRecu);
         }
         if (EST_UN_POING.contains(boutonRecu)) {
-            return imageDuTouche("touche_poing", PREMIERE_IMAGE_TOUCHE_POING, ticksDansLEtat, coupRecu);
+            return imageDuTouche(Planche.TOUCHE_POING, PREMIERE_IMAGE_TOUCHE_POING, ticksDansLEtat, coupRecu);
         }
         if (EST_UN_GROS_PIED.contains(boutonRecu)) {
-            return imageDuTouche("touche_pied", PREMIERE_IMAGE_TOUCHE_PIED, ticksDansLEtat, coupRecu);
+            return imageDuTouche(Planche.TOUCHE_PIED, PREMIERE_IMAGE_TOUCHE_PIED, ticksDansLEtat, coupRecu);
         }
-        return images.get("attente")[0];
+        return images.get(Planche.ATTENTE)[0];
     }
 
     private TextureRegion imageMarche(Combattant combattant, int ticksDansLEtat) {
-        TextureRegion[] marche = images.get("marche_avant");
+        TextureRegion[] marche = images.get(Planche.MARCHE_AVANT);
         if (combattant.directionRelative() >= 0) {
             return marche[(ticksDansLEtat / 3) % marche.length];
         }
@@ -156,42 +165,42 @@ public class AnimationsCombattant implements Disposable {
     }
 
     private TextureRegion imageSaut(int ticksDansLEtat) {
-        TextureRegion[] saut = images.get("saut");
+        TextureRegion[] saut = images.get(Planche.SAUT);
         int enLAir = saut.length - PREMIERE_IMAGE_SAUT;
         int numero = PREMIERE_IMAGE_SAUT + ticksDansLEtat * enLAir / DUREE_SAUT;
         return saut[Math.min(saut.length - 1, numero)];
     }
 
     private TextureRegion imageAccroupi(int ticksDansLEtat) {
-        TextureRegion[] accroupi = images.get("accroupi");
+        TextureRegion[] accroupi = images.get(Planche.ACCROUPI);
         return accroupi[entreePuisAllerRetour(ticksDansLEtat, 1, DERNIERE_IMAGE_DESCENTE,
                 accroupi.length - 1, TICKS_PAR_IMAGE_DESCENTE, TICKS_PAR_IMAGE_ACCROUPI)];
     }
 
     private TextureRegion imageVictoire(int ticksDansLEtat, boolean gagneLeMatch) {
         if (gagneLeMatch && ticksDansLEtat >= DELAI_PROVOCATION) {
-            TextureRegion[] provocation = images.get("provocation");
+            TextureRegion[] provocation = images.get(Planche.PROVOCATION);
             return provocation[entreePuisAllerRetour(ticksDansLEtat - DELAI_PROVOCATION, 1,
                     DERNIERE_IMAGE_ENTREE_PROVOCATION, provocation.length - 1,
                     TICKS_PAR_IMAGE_ENTREE_PROVOCATION, TICKS_PAR_IMAGE_PROVOCATION)];
         }
-        TextureRegion[] victoire = images.get("victoire");
+        TextureRegion[] victoire = images.get(Planche.VICTOIRE);
         return victoire[entreePuisAllerRetour(ticksDansLEtat, 1, DERNIERE_IMAGE_ENTREE_VICTOIRE,
                 victoire.length - 1, TICKS_PAR_IMAGE_ENTREE_VICTOIRE, TICKS_PAR_IMAGE_VICTOIRE)];
     }
 
     private TextureRegion imageKO(int ticksDansLEtat) {
-        TextureRegion[] ko = images.get("ko");
+        TextureRegion[] ko = images.get(Planche.KO);
         int numero = PREMIERE_IMAGE_KO + ticksDansLEtat / TICKS_PAR_IMAGE_KO;
         return ko[Math.min(ko.length - 1, numero)];
     }
 
     public TextureRegion imageSpecial(int ticks) {
-        TextureRegion[] special = images.get("special");
+        TextureRegion[] special = images.get(Planche.SPECIAL);
         return special[Math.min(special.length - 1, 1 + ticks / TICKS_PAR_IMAGE_SPECIAL)];
     }
 
-    private TextureRegion imageDuTouche(String planche, int premiere, int ticks, Coup coupRecu) {
+    private TextureRegion imageDuTouche(Planche planche, int premiere, int ticks, Coup coupRecu) {
         TextureRegion[] touche = images.get(planche);
         int nombre = touche.length - premiere;
         int hitstun = Math.max(1, coupRecu.frameData().hitstun());
@@ -223,11 +232,11 @@ public class AnimationsCombattant implements Disposable {
     private TextureRegion imageDuCoup(Combattant combattant, Coup coup, int tick) {
         EntreeJeu bouton = boutonDuCoup(combattant, coup);
         if (bouton == null) {
-            return images.get("attente")[0];
+            return images.get(Planche.ATTENTE)[0];
         }
-        PlancheDuCoup planche = parBouton.get(bouton);
-        TextureRegion[] suite = images.get(planche.nom());
-        return suite[numeroImageDuCoup(coup.frameData(), tick, planche.imageImpact(), suite.length)];
+        PlancheDuCoup duCoup = parBouton.get(bouton);
+        TextureRegion[] suite = images.get(duCoup.planche());
+        return suite[numeroImageDuCoup(coup.frameData(), tick, duCoup.imageImpact(), suite.length)];
     }
 
     static int numeroImageDuCoup(FrameData frameData, int tick, int impact, int nombre) {
