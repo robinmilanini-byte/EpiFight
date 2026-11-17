@@ -4,9 +4,9 @@ import com.badlogic.gdx.Input;
 
 public class PlayerControls {
     // Joueur 1
-    public static final int P1_UP = Input.Keys.Z;
+    public static final int P1_UP = Input.Keys.W;
     public static final int P1_DOWN = Input.Keys.S;
-    public static final int P1_LEFT = Input.Keys.Q;
+    public static final int P1_LEFT = Input.Keys.A;
     public static final int P1_RIGHT = Input.Keys.D;
 
     public static final int P1_LP = Input.Keys.R; // Poing Léger
