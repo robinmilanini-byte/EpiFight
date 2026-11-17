@@ -44,6 +44,22 @@ public class FightScreen implements Screen {
     private static final float DECOR_HAUTEUR = WORLD_WIDTH * 360f / 640f;
     private static final float DECOR_Y = -120;
 
+    // --- Rendu : couleurs, HUD (positions par rapport au bord de l'écran) ---
+    private static final Color COULEUR_FOND = new Color(0.15f, 0.15f, 0.2f, 1f);
+    private static final Color COULEUR_SOL = new Color(0.3f, 0.3f, 0.3f, 1f);
+    private static final float HAUTEUR_SOL = 20f;
+    private static final Color TEINTE_J2 = new Color(0.6f, 0.95f, 1f, 1f);
+    private static final Color COULEUR_VIE = new Color(0.2f, 0.8f, 0.2f, 1f);
+    private static final Color COULEUR_HURTBOX = new Color(0.2f, 1f, 0.2f, 1f);
+    private static final Color COULEUR_HITBOX = new Color(1f, 0.9f, 0.1f, 1f);
+    private static final float HUD_MARGE = 50f;
+    private static final float HUD_Y = 640f;
+    private static final float BARRE_VIE_LARGEUR = 400f;
+    private static final float BARRE_VIE_HAUTEUR = 25f;
+    private static final float CHRONO_Y = 675f;
+    private static final float ANNONCE_Y = 420f;
+    private static final float ECHELLE_TEXTE = 2.5f;
+
     private final Combattant combattant1;
     private final Combattant combattant2;
     private Match match;
@@ -287,7 +303,7 @@ public class FightScreen implements Screen {
 
         spriteBatch = new SpriteBatch();
         font = new BitmapFont();
-        font.getData().setScale(2.5f);
+        font.getData().setScale(ECHELLE_TEXTE);
     }
 
     private static FileHandle imageCinematique(int numero) {
@@ -351,7 +367,7 @@ public class FightScreen implements Screen {
         }
         bouclePasFixe.avancer(delta);
 
-        Gdx.gl.glClearColor(0.15f, 0.15f, 0.2f, 1f);
+        Gdx.gl.glClearColor(COULEUR_FOND.r, COULEUR_FOND.g, COULEUR_FOND.b, COULEUR_FOND.a);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         Combattant j1 = combattant1;
@@ -378,16 +394,15 @@ public class FightScreen implements Screen {
         shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         if (decor == null) {
-            shapeRenderer.setColor(0.3f, 0.3f, 0.3f, 1f);
-            shapeRenderer.rect(0, 0, WORLD_WIDTH, 20);
+            shapeRenderer.setColor(COULEUR_SOL);
+            shapeRenderer.rect(0, 0, WORLD_WIDTH, HAUTEUR_SOL);
         }
-        float barreMaxWidth = 400f;
-        shapeRenderer.setColor(0.2f, 0.8f, 0.2f, 1f);
-        float vieJ1Width = barreMaxWidth * Math.max(0, (float) j1.vie() / j1.vieMax());
-        shapeRenderer.rect(gaucheEcran + 50, 640, vieJ1Width, 25);
+        shapeRenderer.setColor(COULEUR_VIE);
+        float vieJ1Width = BARRE_VIE_LARGEUR * Math.max(0, (float) j1.vie() / j1.vieMax());
+        shapeRenderer.rect(gaucheEcran + HUD_MARGE, HUD_Y, vieJ1Width, BARRE_VIE_HAUTEUR);
 
-        float vieJ2Width = barreMaxWidth * Math.max(0, (float) j2.vie() / j2.vieMax());
-        shapeRenderer.rect(gaucheEcran + WORLD_WIDTH - 50 - vieJ2Width, 640, vieJ2Width, 25);
+        float vieJ2Width = BARRE_VIE_LARGEUR * Math.max(0, (float) j2.vie() / j2.vieMax());
+        shapeRenderer.rect(gaucheEcran + WORLD_WIDTH - HUD_MARGE - vieJ2Width, HUD_Y, vieJ2Width, BARRE_VIE_HAUTEUR);
         shapeRenderer.end();
 
         spriteBatch.setProjectionMatrix(camera.combined);
@@ -414,7 +429,7 @@ public class FightScreen implements Screen {
         float ancreX2 = AnimationsCombattant.ANCRE_X * ECHELLE;
         float y2 = j2.y() - AnimationsCombattant.ANCRE_Y * ECHELLE;
 
-        spriteBatch.setColor(0.6f, 0.95f, 1f, 1f);
+        spriteBatch.setColor(TEINTE_J2);
         if (j2.regardeVersDroite()) {
             spriteBatch.draw(reg2, j2.x() - ancreX2, y2, taille2, taille2);
         } else {
@@ -424,10 +439,10 @@ public class FightScreen implements Screen {
 
         String texteChrono = String.valueOf(match.secondesRestantes());
         mesureTexte.setText(font, texteChrono);
-        font.draw(spriteBatch, texteChrono, camera.position.x - mesureTexte.width / 2f, 675f);
+        font.draw(spriteBatch, texteChrono, camera.position.x - mesureTexte.width / 2f, CHRONO_Y);
 
         mesureTexte.setText(font, annonce);
-        font.draw(spriteBatch, annonce, camera.position.x - mesureTexte.width / 2f, 420f);
+        font.draw(spriteBatch, annonce, camera.position.x - mesureTexte.width / 2f, ANNONCE_Y);
 
         spriteBatch.end();
 
@@ -436,7 +451,7 @@ public class FightScreen implements Screen {
             afficherImageCinematique(Math.min(imagesCinematique - 1, ecoule / TICKS_PAR_IMAGE_CINEMATIQUE));
             Texture imageCin = ecranCinematique;
             shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-            shapeRenderer.setColor(0f, 0f, 0f, 1f);
+            shapeRenderer.setColor(Color.BLACK);
             shapeRenderer.rect(gaucheEcran, 0, WORLD_WIDTH, WORLD_HEIGHT);
             shapeRenderer.end();
             spriteBatch.begin();
@@ -449,11 +464,11 @@ public class FightScreen implements Screen {
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
             for (Combattant c : new Combattant[] {j1, j2}) {
                 Boite corps = c.hurtbox();
-                shapeRenderer.setColor(0.2f, 1f, 0.2f, 1f);
+                shapeRenderer.setColor(COULEUR_HURTBOX);
                 shapeRenderer.rect(corps.x(), corps.y(), corps.largeur(), corps.hauteur());
                 Boite hitbox = c.hitboxActive();
                 if (hitbox != null) {
-                    shapeRenderer.setColor(1f, 0.9f, 0.1f, 1f);
+                    shapeRenderer.setColor(COULEUR_HITBOX);
                     shapeRenderer.rect(hitbox.x(), hitbox.y(), hitbox.largeur(), hitbox.hauteur());
                 }
             }
