@@ -26,4 +26,9 @@ public class Touche implements EtatCombattant {
         ticksRestants--;
         return ticksRestants <= 0 && auSol ? new Debout() : this;
     }
+
+    @Override
+    public Pose pose() {
+        return Pose.TOUCHE;
+    }
 }

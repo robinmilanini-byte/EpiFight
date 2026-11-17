@@ -29,4 +29,9 @@ public class Accroupi extends EtatLibreAuSol {
     public boolean estAccroupi() {
         return true;
     }
+
+    @Override
+    public Pose pose() {
+        return Pose.ACCROUPI;
+    }
 }

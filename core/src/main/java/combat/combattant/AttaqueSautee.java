@@ -52,6 +52,7 @@ public class AttaqueSautee implements EtatAttaque {
      *
      * @return 1 au tick où le bouton est appuyé, puis +1 à chaque tick
      */
+    @Override
     public int tickCourant() {
         return tickCourant;
     }
@@ -85,5 +86,10 @@ public class AttaqueSautee implements EtatAttaque {
     @Override
     public float hauteurCorps() {
         return Physique.HAUTEUR_SAUT;
+    }
+
+    @Override
+    public Pose pose() {
+        return Pose.ATTAQUE;
     }
 }

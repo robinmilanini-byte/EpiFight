@@ -35,4 +35,9 @@ public class Marche extends EtatLibreAuSol {
         combattant.deplacer(combattant.versLeMonde(vitesse));
         return this;
     }
+
+    @Override
+    public Pose pose() {
+        return Pose.MARCHE;
+    }
 }

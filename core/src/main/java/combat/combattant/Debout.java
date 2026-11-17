@@ -27,4 +27,9 @@ public class Debout extends EtatLibreAuSol {
         }
         return this;
     }
+
+    @Override
+    public Pose pose() {
+        return Pose.DEBOUT;
+    }
 }

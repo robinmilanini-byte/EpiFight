@@ -13,6 +13,14 @@ package combat.combattant;
 public interface EtatCombattant {
 
     /**
+     * La pose que représente cet état (pour la vue et les sons). Chaque état doit la donner :
+     * il n'y a pas de valeur par défaut, pour qu'un nouvel état ne puisse pas l'oublier.
+     *
+     * @return la pose
+     */
+    Pose pose();
+
+    /**
      * Joue un tick dans cet état et choisit l'état suivant.
      *
      * @param combattant le combattant qui est dans cet état

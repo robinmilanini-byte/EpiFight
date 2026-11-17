@@ -19,6 +19,13 @@ public interface EtatAttaque extends EtatCombattant {
     Coup coup();
 
     /**
+     * Numéro du tick en cours dans le coup.
+     *
+     * @return 1 au tick où le bouton est appuyé, puis +1 à chaque tick
+     */
+    int tickCourant();
+
+    /**
      * Indique si le coup peut encore toucher : il est actif et n'a pas déjà touché.
      *
      * @return vrai si les collisions peuvent l'appliquer à ce tick

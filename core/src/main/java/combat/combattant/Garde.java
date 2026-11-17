@@ -45,4 +45,9 @@ public class Garde implements EtatCombattant {
     public boolean estAccroupi() {
         return accroupie;
     }
+
+    @Override
+    public Pose pose() {
+        return Pose.GARDE;
+    }
 }
