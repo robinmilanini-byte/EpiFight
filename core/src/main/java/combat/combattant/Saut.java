@@ -73,4 +73,9 @@ public class Saut implements EtatCombattant {
     public float hauteurCorps() {
         return Physique.HAUTEUR_SAUT;
     }
+
+    @Override
+    public Pose pose() {
+        return Pose.SAUT;
+    }
 }

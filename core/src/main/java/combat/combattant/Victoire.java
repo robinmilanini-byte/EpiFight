@@ -16,4 +16,9 @@ public class Victoire implements EtatCombattant {
         combattant.appliquerGravite();
         return this;
     }
+
+    @Override
+    public Pose pose() {
+        return Pose.VICTOIRE;
+    }
 }

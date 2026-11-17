@@ -1,0 +1,478 @@
+diff --git a/core/src/main/java/combat/combattant/Accroupi.java b/core/src/main/java/combat/combattant/Accroupi.java
+index 03e53cf..a95c549 100644
+--- a/core/src/main/java/combat/combattant/Accroupi.java
++++ b/core/src/main/java/combat/combattant/Accroupi.java
+@@ -29,4 +29,9 @@ public class Accroupi extends EtatLibreAuSol {
+     public boolean estAccroupi() {
+         return true;
+     }
++
++    @Override
++    public Pose pose() {
++        return Pose.ACCROUPI;
++    }
+ }
+diff --git a/core/src/main/java/combat/combattant/Attaque.java b/core/src/main/java/combat/combattant/Attaque.java
+index 772850f..195c665 100644
+--- a/core/src/main/java/combat/combattant/Attaque.java
++++ b/core/src/main/java/combat/combattant/Attaque.java
+@@ -55,6 +55,7 @@ public class Attaque implements EtatAttaque {
+      *
+      * @return de 1 à la durée totale du coup
+      */
++    @Override
+     public int tickCourant() {
+         return tickCourant;
+     }
+@@ -89,4 +90,9 @@ public class Attaque implements EtatAttaque {
+     public boolean estAccroupi() {
+         return accroupie;
+     }
++
++    @Override
++    public Pose pose() {
++        return Pose.ATTAQUE;
++    }
+ }
+diff --git a/core/src/main/java/combat/combattant/AttaqueSautee.java b/core/src/main/java/combat/combattant/AttaqueSautee.java
+index eccb897..ee6b977 100644
+--- a/core/src/main/java/combat/combattant/AttaqueSautee.java
++++ b/core/src/main/java/combat/combattant/AttaqueSautee.java
+@@ -52,6 +52,7 @@ public class AttaqueSautee implements EtatAttaque {
+      *
+      * @return 1 au tick où le bouton est appuyé, puis +1 à chaque tick
+      */
++    @Override
+     public int tickCourant() {
+         return tickCourant;
+     }
+@@ -86,4 +87,9 @@ public class AttaqueSautee implements EtatAttaque {
+     public float hauteurCorps() {
+         return Physique.HAUTEUR_SAUT;
+     }
++
++    @Override
++    public Pose pose() {
++        return Pose.ATTAQUE;
++    }
+ }
+diff --git a/core/src/main/java/combat/combattant/Debout.java b/core/src/main/java/combat/combattant/Debout.java
+index 803ab8a..d2da88c 100644
+--- a/core/src/main/java/combat/combattant/Debout.java
++++ b/core/src/main/java/combat/combattant/Debout.java
+@@ -27,4 +27,9 @@ public class Debout extends EtatLibreAuSol {
+         }
+         return this;
+     }
++
++    @Override
++    public Pose pose() {
++        return Pose.DEBOUT;
++    }
+ }
+diff --git a/core/src/main/java/combat/combattant/EtatAttaque.java b/core/src/main/java/combat/combattant/EtatAttaque.java
+index 94de6a6..8e69d27 100644
+--- a/core/src/main/java/combat/combattant/EtatAttaque.java
++++ b/core/src/main/java/combat/combattant/EtatAttaque.java
+@@ -18,6 +18,13 @@ public interface EtatAttaque extends EtatCombattant {
+      */
+     Coup coup();
+ 
++    /**
++     * Numéro du tick en cours dans le coup.
++     *
++     * @return 1 au tick où le bouton est appuyé, puis +1 à chaque tick
++     */
++    int tickCourant();
++
+     /**
+      * Indique si le coup peut encore toucher : il est actif et n'a pas déjà touché.
+      *
+diff --git a/core/src/main/java/combat/combattant/EtatCombattant.java b/core/src/main/java/combat/combattant/EtatCombattant.java
+index fd16231..86876c0 100644
+--- a/core/src/main/java/combat/combattant/EtatCombattant.java
++++ b/core/src/main/java/combat/combattant/EtatCombattant.java
+@@ -12,6 +12,14 @@ package combat.combattant;
+  */
+ public interface EtatCombattant {
+ 
++    /**
++     * La pose que représente cet état (pour la vue et les sons). Chaque état doit la donner :
++     * il n'y a pas de valeur par défaut, pour qu'un nouvel état ne puisse pas l'oublier.
++     *
++     * @return la pose
++     */
++    Pose pose();
++
+     /**
+      * Joue un tick dans cet état et choisit l'état suivant.
+      *
+diff --git a/core/src/main/java/combat/combattant/Garde.java b/core/src/main/java/combat/combattant/Garde.java
+index 33a2baa..cd04ca6 100644
+--- a/core/src/main/java/combat/combattant/Garde.java
++++ b/core/src/main/java/combat/combattant/Garde.java
+@@ -45,4 +45,9 @@ public class Garde implements EtatCombattant {
+     public boolean estAccroupi() {
+         return accroupie;
+     }
++
++    @Override
++    public Pose pose() {
++        return Pose.GARDE;
++    }
+ }
+diff --git a/core/src/main/java/combat/combattant/KO.java b/core/src/main/java/combat/combattant/KO.java
+index f0f3f12..34a4aa5 100644
+--- a/core/src/main/java/combat/combattant/KO.java
++++ b/core/src/main/java/combat/combattant/KO.java
+@@ -21,4 +21,9 @@ public class KO implements EtatCombattant {
+     public float hauteurCorps() {
+         return Physique.HAUTEUR_ALLONGE;
+     }
++
++    @Override
++    public Pose pose() {
++        return Pose.KO;
++    }
+ }
+diff --git a/core/src/main/java/combat/combattant/Marche.java b/core/src/main/java/combat/combattant/Marche.java
+index ebca068..d08f939 100644
+--- a/core/src/main/java/combat/combattant/Marche.java
++++ b/core/src/main/java/combat/combattant/Marche.java
+@@ -35,4 +35,9 @@ public class Marche extends EtatLibreAuSol {
+         combattant.deplacer(combattant.versLeMonde(vitesse));
+         return this;
+     }
++
++    @Override
++    public Pose pose() {
++        return Pose.MARCHE;
++    }
+ }
+diff --git a/core/src/main/java/combat/combattant/Pose.java b/core/src/main/java/combat/combattant/Pose.java
+new file mode 100644
+index 0000000..4946722
+--- /dev/null
++++ b/core/src/main/java/combat/combattant/Pose.java
+@@ -0,0 +1,34 @@
++// Pose.java — refactor : poses des états
++// Package : combat.combattant
++// Rôle : la pose d'un état, pour que la vue n'ait plus à tester les classes d'états
++package combat.combattant;
++
++/**
++ * La pose d'un combattant, telle que la vue et les sons la voient. Chaque
++ * {@link EtatCombattant} dit lui-même quelle pose il représente
++ * ({@link EtatCombattant#pose()}), ce qui évite de tester les classes d'états avec
++ * {@code instanceof} en dehors du modèle.
++ *
++ * <p>Ajouter une pose ici fait échouer la compilation de tout {@code switch} qui retourne une
++ * valeur sur une pose : on est obligé de traiter le nouveau cas.</p>
++ */
++public enum Pose {
++    /** Debout, au repos. */
++    DEBOUT,
++    /** Marche (avant ou arrière). */
++    MARCHE,
++    /** Accroupi. */
++    ACCROUPI,
++    /** En l'air, sans coup. */
++    SAUT,
++    /** Un coup en cours, au sol ou en l'air. L'état est alors un {@link EtatAttaque}. */
++    ATTAQUE,
++    /** Blockstun après un coup bloqué. */
++    GARDE,
++    /** Hitstun après un coup reçu. */
++    TOUCHE,
++    /** K.O. */
++    KO,
++    /** Pose du gagnant à la fin du match. */
++    VICTOIRE
++}
+diff --git a/core/src/main/java/combat/combattant/Saut.java b/core/src/main/java/combat/combattant/Saut.java
+index 4b0ff01..62acf3b 100644
+--- a/core/src/main/java/combat/combattant/Saut.java
++++ b/core/src/main/java/combat/combattant/Saut.java
+@@ -73,4 +73,9 @@ public class Saut implements EtatCombattant {
+     public float hauteurCorps() {
+         return Physique.HAUTEUR_SAUT;
+     }
++
++    @Override
++    public Pose pose() {
++        return Pose.SAUT;
++    }
+ }
+diff --git a/core/src/main/java/combat/combattant/Touche.java b/core/src/main/java/combat/combattant/Touche.java
+index 6c1bebe..d4768fe 100644
+--- a/core/src/main/java/combat/combattant/Touche.java
++++ b/core/src/main/java/combat/combattant/Touche.java
+@@ -26,4 +26,9 @@ public class Touche implements EtatCombattant {
+         ticksRestants--;
+         return ticksRestants <= 0 && auSol ? new Debout() : this;
+     }
++
++    @Override
++    public Pose pose() {
++        return Pose.TOUCHE;
++    }
+ }
+diff --git a/core/src/main/java/combat/combattant/Victoire.java b/core/src/main/java/combat/combattant/Victoire.java
+index 83c093a..a50a0dc 100644
+--- a/core/src/main/java/combat/combattant/Victoire.java
++++ b/core/src/main/java/combat/combattant/Victoire.java
+@@ -16,4 +16,9 @@ public class Victoire implements EtatCombattant {
+         combattant.appliquerGravite();
+         return this;
+     }
++
++    @Override
++    public Pose pose() {
++        return Pose.VICTOIRE;
++    }
+ }
+diff --git a/core/src/main/java/combat/vue/AnimationsCombattant.java b/core/src/main/java/combat/vue/AnimationsCombattant.java
+index bdc62e5..4320736 100644
+--- a/core/src/main/java/combat/vue/AnimationsCombattant.java
++++ b/core/src/main/java/combat/vue/AnimationsCombattant.java
+@@ -110,64 +110,80 @@ public class AnimationsCombattant implements Disposable {
+ 
+     public TextureRegion image(Combattant combattant, int ticksDansLEtat, ChocRecu choc, boolean gagneLeMatch) {
+         EtatCombattant etat = combattant.etat();
+-        if (etat instanceof Touche && choc != null) {
+-            Coup coupRecu = choc.coup();
+-            EntreeJeu boutonRecu = choc.bouton();
+-            if (choc.special()) {
+-                return imageDuTouche("touche_special", PREMIERE_IMAGE_TOUCHE_SPECIAL, ticksDansLEtat, coupRecu);
+-            }
+-            if (coupRecu.hauteur() == Hauteur.BAS || boutonRecu == EntreeJeu.PIED_LEGER) {
+-                return imageDuTouche("touche_bas", PREMIERE_IMAGE_TOUCHE_BAS, ticksDansLEtat, coupRecu);
+-            }
+-            if (EST_UN_POING.contains(boutonRecu)) {
+-                return imageDuTouche("touche_poing", PREMIERE_IMAGE_TOUCHE_POING, ticksDansLEtat, coupRecu);
+-            }
+-            if (EST_UN_GROS_PIED.contains(boutonRecu)) {
+-                return imageDuTouche("touche_pied", PREMIERE_IMAGE_TOUCHE_PIED, ticksDansLEtat, coupRecu);
++        return switch (etat.pose()) {
++            case TOUCHE -> imageTouche(ticksDansLEtat, choc);
++            case ATTAQUE -> {
++                EtatAttaque attaque = (EtatAttaque) etat;   // la pose ATTAQUE garantit un EtatAttaque
++                yield imageDuCoup(combattant, attaque.coup(), attaque.tickCourant());
+             }
++            case MARCHE -> imageMarche(combattant, ticksDansLEtat);
++            case SAUT -> imageSaut(ticksDansLEtat);
++            case ACCROUPI -> imageAccroupi(ticksDansLEtat);
++            case VICTOIRE -> imageVictoire(ticksDansLEtat, gagneLeMatch);
++            case KO -> imageKO(ticksDansLEtat);
++            case DEBOUT, GARDE -> images.get("attente")[0];
++        };
++    }
++
++    private TextureRegion imageTouche(int ticksDansLEtat, ChocRecu choc) {
++        if (choc == null) {
++            return images.get("attente")[0];
+         }
+-        if (etat instanceof Attaque attaque) {
+-            return imageDuCoup(combattant, attaque.coup(), attaque.tickCourant());
++        Coup coupRecu = choc.coup();
++        EntreeJeu boutonRecu = choc.bouton();
++        if (choc.special()) {
++            return imageDuTouche("touche_special", PREMIERE_IMAGE_TOUCHE_SPECIAL, ticksDansLEtat, coupRecu);
+         }
+-        if (etat instanceof AttaqueSautee attaque) {
+-            return imageDuCoup(combattant, attaque.coup(), attaque.tickCourant());
++        if (coupRecu.hauteur() == Hauteur.BAS || boutonRecu == EntreeJeu.PIED_LEGER) {
++            return imageDuTouche("touche_bas", PREMIERE_IMAGE_TOUCHE_BAS, ticksDansLEtat, coupRecu);
+         }
+-        if (etat instanceof Marche) {
+-            TextureRegion[] marche = images.get("marche_avant");
+-            if (combattant.directionRelative() >= 0) {
+-                return marche[(ticksDansLEtat / 3) % marche.length];
+-            }
+-            int numero = (ticksDansLEtat / 4) % marche.length;
+-            return marche[marche.length - 1 - numero];
++        if (EST_UN_POING.contains(boutonRecu)) {
++            return imageDuTouche("touche_poing", PREMIERE_IMAGE_TOUCHE_POING, ticksDansLEtat, coupRecu);
+         }
+-        if (etat instanceof Saut) {
+-            TextureRegion[] saut = images.get("saut");
+-            int enLAir = saut.length - PREMIERE_IMAGE_SAUT;
+-            int numero = PREMIERE_IMAGE_SAUT + ticksDansLEtat * enLAir / DUREE_SAUT;
+-            return saut[Math.min(saut.length - 1, numero)];
++        if (EST_UN_GROS_PIED.contains(boutonRecu)) {
++            return imageDuTouche("touche_pied", PREMIERE_IMAGE_TOUCHE_PIED, ticksDansLEtat, coupRecu);
+         }
+-        if (etat instanceof Accroupi) {
+-            TextureRegion[] accroupi = images.get("accroupi");
+-            return accroupi[entreePuisAllerRetour(ticksDansLEtat, 1, DERNIERE_IMAGE_DESCENTE,
+-                    accroupi.length - 1, TICKS_PAR_IMAGE_DESCENTE, TICKS_PAR_IMAGE_ACCROUPI)];
++        return images.get("attente")[0];
++    }
++
++    private TextureRegion imageMarche(Combattant combattant, int ticksDansLEtat) {
++        TextureRegion[] marche = images.get("marche_avant");
++        if (combattant.directionRelative() >= 0) {
++            return marche[(ticksDansLEtat / 3) % marche.length];
+         }
+-        if (etat instanceof Victoire && gagneLeMatch && ticksDansLEtat >= DELAI_PROVOCATION) {
++        int numero = (ticksDansLEtat / 4) % marche.length;
++        return marche[marche.length - 1 - numero];
++    }
++
++    private TextureRegion imageSaut(int ticksDansLEtat) {
++        TextureRegion[] saut = images.get("saut");
++        int enLAir = saut.length - PREMIERE_IMAGE_SAUT;
++        int numero = PREMIERE_IMAGE_SAUT + ticksDansLEtat * enLAir / DUREE_SAUT;
++        return saut[Math.min(saut.length - 1, numero)];
++    }
++
++    private TextureRegion imageAccroupi(int ticksDansLEtat) {
++        TextureRegion[] accroupi = images.get("accroupi");
++        return accroupi[entreePuisAllerRetour(ticksDansLEtat, 1, DERNIERE_IMAGE_DESCENTE,
++                accroupi.length - 1, TICKS_PAR_IMAGE_DESCENTE, TICKS_PAR_IMAGE_ACCROUPI)];
++    }
++
++    private TextureRegion imageVictoire(int ticksDansLEtat, boolean gagneLeMatch) {
++        if (gagneLeMatch && ticksDansLEtat >= DELAI_PROVOCATION) {
+             TextureRegion[] provocation = images.get("provocation");
+             return provocation[entreePuisAllerRetour(ticksDansLEtat - DELAI_PROVOCATION, 1,
+                     DERNIERE_IMAGE_ENTREE_PROVOCATION, provocation.length - 1,
+                     TICKS_PAR_IMAGE_ENTREE_PROVOCATION, TICKS_PAR_IMAGE_PROVOCATION)];
+         }
+-        if (etat instanceof Victoire) {
+-            TextureRegion[] victoire = images.get("victoire");
+-            return victoire[entreePuisAllerRetour(ticksDansLEtat, 1, DERNIERE_IMAGE_ENTREE_VICTOIRE,
+-                    victoire.length - 1, TICKS_PAR_IMAGE_ENTREE_VICTOIRE, TICKS_PAR_IMAGE_VICTOIRE)];
+-        }
+-        if (etat instanceof KO) {
+-            TextureRegion[] ko = images.get("ko");
+-            int numero = PREMIERE_IMAGE_KO + ticksDansLEtat / TICKS_PAR_IMAGE_KO;
+-            return ko[Math.min(ko.length - 1, numero)];
+-        }
+-        return images.get("attente")[0];
++        TextureRegion[] victoire = images.get("victoire");
++        return victoire[entreePuisAllerRetour(ticksDansLEtat, 1, DERNIERE_IMAGE_ENTREE_VICTOIRE,
++                victoire.length - 1, TICKS_PAR_IMAGE_ENTREE_VICTOIRE, TICKS_PAR_IMAGE_VICTOIRE)];
++    }
++
++    private TextureRegion imageKO(int ticksDansLEtat) {
++        TextureRegion[] ko = images.get("ko");
++        int numero = PREMIERE_IMAGE_KO + ticksDansLEtat / TICKS_PAR_IMAGE_KO;
++        return ko[Math.min(ko.length - 1, numero)];
+     }
+ 
+     public TextureRegion imageSpecial(int ticks) {
+diff --git a/core/src/main/java/combat/vue/FightScreen.java b/core/src/main/java/combat/vue/FightScreen.java
+index faf5569..b10c379 100644
+--- a/core/src/main/java/combat/vue/FightScreen.java
++++ b/core/src/main/java/combat/vue/FightScreen.java
+@@ -185,7 +185,7 @@ public class FightScreen implements Screen {
+             EtatCombattant avant = etatPrecedent[i];
+             etatPrecedent[i] = c.etat();
+             ticksDansLEtat[i] = 0;
+-            boolean vientDEtreTouche = c.etat() instanceof Touche;
++            boolean vientDEtreTouche = c.etat().pose() == Pose.TOUCHE;
+             chocRecu[i] = vientDEtreTouche && adversaire.etat() instanceof EtatAttaque attaque
+                     ? new AnimationsCombattant.ChocRecu(attaque.coup(), AnimationsCombattant.boutonDuCoup(adversaire, attaque.coup()), false)
+                     : null;
+@@ -198,18 +198,25 @@ public class FightScreen implements Screen {
+     private void jouerSonDuChangement(Combattant c, EtatCombattant avant, AnimationsCombattant.ChocRecu choc) {
+         if (sons == null) return;
+         EtatCombattant etat = c.etat();
+-        if (etat instanceof EtatAttaque attaque) {
+-            sons.coupLance(SonsEtEffets.force(AnimationsCombattant.boutonDuCoup(c, attaque.coup())));
+-        } else if (etat instanceof Touche && choc != null) {
+-            sons.impact(SonsEtEffets.force(choc.bouton()));
+-        } else if (etat instanceof KO) {
+-            sons.impact(SonsEtEffets.Force.FORT);
+-        } else if (etat instanceof Garde) {
+-            sons.garde();
+-        } else if (etat instanceof Saut) {
+-            sons.saut();
+-        } else if (etat instanceof Accroupi && (avant instanceof Debout || avant instanceof Marche)) {
+-            sons.accroupi();
++        switch (etat.pose()) {
++            case ATTAQUE -> {
++                EtatAttaque attaque = (EtatAttaque) etat;   // la pose ATTAQUE garantit un EtatAttaque
++                sons.coupLance(SonsEtEffets.force(AnimationsCombattant.boutonDuCoup(c, attaque.coup())));
++            }
++            case TOUCHE -> {
++                if (choc != null) {
++                    sons.impact(SonsEtEffets.force(choc.bouton()));
++                }
++            }
++            case KO -> sons.impact(SonsEtEffets.Force.FORT);
++            case GARDE -> sons.garde();
++            case SAUT -> sons.saut();
++            case ACCROUPI -> {
++                if (avant != null && (avant.pose() == Pose.DEBOUT || avant.pose() == Pose.MARCHE)) {
++                    sons.accroupi();
++                }
++            }
++            case DEBOUT, MARCHE, VICTOIRE -> { }
+         }
+     }
+ 
+diff --git a/core/src/test/java/combat/combattant/PoseTest.java b/core/src/test/java/combat/combattant/PoseTest.java
+new file mode 100644
+index 0000000..df79475
+--- /dev/null
++++ b/core/src/test/java/combat/combattant/PoseTest.java
+@@ -0,0 +1,57 @@
++// PoseTest.java — refactor : poses des états
++// Package : combat.combattant
++// Rôle : chaque état donne la bonne pose ; la pose suit l'état réel du combattant
++package combat.combattant;
++
++import static combat.combattant.SourceModifiable.jouerTicks;
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertInstanceOf;
++
++import combat.coup.Coup;
++import combat.coup.CoupsNormaux;
++import combat.inputs.EntreeJeu;
++import org.junit.jupiter.api.Test;
++
++class PoseTest {
++
++    @Test
++    void chaqueEtatDonneSaPose() {
++        assertEquals(Pose.DEBOUT, new Debout().pose());
++        assertEquals(Pose.MARCHE, new Marche().pose());
++        assertEquals(Pose.ACCROUPI, new Accroupi().pose());
++        assertEquals(Pose.SAUT, new Saut(0f).pose());
++        assertEquals(Pose.GARDE, new Garde(10, false).pose());
++        assertEquals(Pose.TOUCHE, new Touche(10).pose());
++        assertEquals(Pose.KO, new KO().pose());
++        assertEquals(Pose.VICTOIRE, new Victoire().pose());
++    }
++
++    @Test
++    void lesAttaquesAuSolEtEnLAirOntLaPoseAttaqueEtUnTickCourant() {
++        Coup coup = CoupsNormaux.POSEIDON.auSol(EntreeJeu.POING_LEGER, false);
++        EtatAttaque sol = new Attaque(coup, false);
++        EtatAttaque air = new AttaqueSautee(coup, 0f);
++
++        assertEquals(Pose.ATTAQUE, sol.pose());
++        assertEquals(Pose.ATTAQUE, air.pose());
++        assertEquals(1, sol.tickCourant());
++        assertEquals(1, air.tickCourant());
++    }
++
++    @Test
++    void laPoseSuitLEtatDuCombattant() {
++        SourceModifiable source = new SourceModifiable();
++        Combattant combattant = new Combattant(1000, Physique.X_DEPART_J1, source);
++        assertEquals(Pose.DEBOUT, combattant.etat().pose());
++
++        source.appuyer(EntreeJeu.BAS);
++        jouerTicks(combattant, 1);
++        assertEquals(Pose.ACCROUPI, combattant.etat().pose());
++
++        source.toutRelacher();
++        source.appuyer(EntreeJeu.POING_LEGER);
++        jouerTicks(combattant, 1);
++        assertInstanceOf(EtatAttaque.class, combattant.etat());
++        assertEquals(Pose.ATTAQUE, combattant.etat().pose());
++    }
++}

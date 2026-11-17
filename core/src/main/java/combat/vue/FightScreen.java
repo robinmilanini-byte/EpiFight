@@ -185,7 +185,7 @@ public class FightScreen implements Screen {
             EtatCombattant avant = etatPrecedent[i];
             etatPrecedent[i] = c.etat();
             ticksDansLEtat[i] = 0;
-            boolean vientDEtreTouche = c.etat() instanceof Touche;
+            boolean vientDEtreTouche = c.etat().pose() == Pose.TOUCHE;
             chocRecu[i] = vientDEtreTouche && adversaire.etat() instanceof EtatAttaque attaque
                     ? new AnimationsCombattant.ChocRecu(attaque.coup(), AnimationsCombattant.boutonDuCoup(adversaire, attaque.coup()), false)
                     : null;
@@ -198,18 +198,25 @@ public class FightScreen implements Screen {
     private void jouerSonDuChangement(Combattant c, EtatCombattant avant, AnimationsCombattant.ChocRecu choc) {
         if (sons == null) return;
         EtatCombattant etat = c.etat();
-        if (etat instanceof EtatAttaque attaque) {
-            sons.coupLance(SonsEtEffets.force(AnimationsCombattant.boutonDuCoup(c, attaque.coup())));
-        } else if (etat instanceof Touche && choc != null) {
-            sons.impact(SonsEtEffets.force(choc.bouton()));
-        } else if (etat instanceof KO) {
-            sons.impact(SonsEtEffets.Force.FORT);
-        } else if (etat instanceof Garde) {
-            sons.garde();
-        } else if (etat instanceof Saut) {
-            sons.saut();
-        } else if (etat instanceof Accroupi && (avant instanceof Debout || avant instanceof Marche)) {
-            sons.accroupi();
+        switch (etat.pose()) {
+            case ATTAQUE -> {
+                EtatAttaque attaque = (EtatAttaque) etat; 
+                sons.coupLance(SonsEtEffets.force(AnimationsCombattant.boutonDuCoup(c, attaque.coup())));
+            }
+            case TOUCHE -> {
+                if (choc != null) {
+                    sons.impact(SonsEtEffets.force(choc.bouton()));
+                }
+            }
+            case KO -> sons.impact(SonsEtEffets.Force.FORT);
+            case GARDE -> sons.garde();
+            case SAUT -> sons.saut();
+            case ACCROUPI -> {
+                if (avant != null && (avant.pose() == Pose.DEBOUT || avant.pose() == Pose.MARCHE)) {
+                    sons.accroupi();
+                }
+            }
+            case DEBOUT, MARCHE, VICTOIRE -> { }
         }
     }
 

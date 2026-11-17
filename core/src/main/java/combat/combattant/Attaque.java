@@ -55,6 +55,7 @@ public class Attaque implements EtatAttaque {
      *
      * @return de 1 à la durée totale du coup
      */
+    @Override
     public int tickCourant() {
         return tickCourant;
     }
@@ -88,5 +89,10 @@ public class Attaque implements EtatAttaque {
     @Override
     public boolean estAccroupi() {
         return accroupie;
+    }
+
+    @Override
+    public Pose pose() {
+        return Pose.ATTAQUE;
     }
 }

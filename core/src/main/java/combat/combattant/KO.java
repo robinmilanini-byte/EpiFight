@@ -21,4 +21,9 @@ public class KO implements EtatCombattant {
     public float hauteurCorps() {
         return Physique.HAUTEUR_ALLONGE;
     }
+
+    @Override
+    public Pose pose() {
+        return Pose.KO;
+    }
 }

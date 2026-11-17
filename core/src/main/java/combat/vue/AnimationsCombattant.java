@@ -110,64 +110,80 @@ public class AnimationsCombattant implements Disposable {
 
     public TextureRegion image(Combattant combattant, int ticksDansLEtat, ChocRecu choc, boolean gagneLeMatch) {
         EtatCombattant etat = combattant.etat();
-        if (etat instanceof Touche && choc != null) {
-            Coup coupRecu = choc.coup();
-            EntreeJeu boutonRecu = choc.bouton();
-            if (choc.special()) {
-                return imageDuTouche("touche_special", PREMIERE_IMAGE_TOUCHE_SPECIAL, ticksDansLEtat, coupRecu);
+        return switch (etat.pose()) {
+            case TOUCHE -> imageTouche(ticksDansLEtat, choc);
+            case ATTAQUE -> {
+                EtatAttaque attaque = (EtatAttaque) etat;   // la pose ATTAQUE garantit un EtatAttaque
+                yield imageDuCoup(combattant, attaque.coup(), attaque.tickCourant());
             }
-            if (coupRecu.hauteur() == Hauteur.BAS || boutonRecu == EntreeJeu.PIED_LEGER) {
-                return imageDuTouche("touche_bas", PREMIERE_IMAGE_TOUCHE_BAS, ticksDansLEtat, coupRecu);
-            }
-            if (EST_UN_POING.contains(boutonRecu)) {
-                return imageDuTouche("touche_poing", PREMIERE_IMAGE_TOUCHE_POING, ticksDansLEtat, coupRecu);
-            }
-            if (EST_UN_GROS_PIED.contains(boutonRecu)) {
-                return imageDuTouche("touche_pied", PREMIERE_IMAGE_TOUCHE_PIED, ticksDansLEtat, coupRecu);
-            }
+            case MARCHE -> imageMarche(combattant, ticksDansLEtat);
+            case SAUT -> imageSaut(ticksDansLEtat);
+            case ACCROUPI -> imageAccroupi(ticksDansLEtat);
+            case VICTOIRE -> imageVictoire(ticksDansLEtat, gagneLeMatch);
+            case KO -> imageKO(ticksDansLEtat);
+            case DEBOUT, GARDE -> images.get("attente")[0];
+        };
+    }
+
+    private TextureRegion imageTouche(int ticksDansLEtat, ChocRecu choc) {
+        if (choc == null) {
+            return images.get("attente")[0];
         }
-        if (etat instanceof Attaque attaque) {
-            return imageDuCoup(combattant, attaque.coup(), attaque.tickCourant());
+        Coup coupRecu = choc.coup();
+        EntreeJeu boutonRecu = choc.bouton();
+        if (choc.special()) {
+            return imageDuTouche("touche_special", PREMIERE_IMAGE_TOUCHE_SPECIAL, ticksDansLEtat, coupRecu);
         }
-        if (etat instanceof AttaqueSautee attaque) {
-            return imageDuCoup(combattant, attaque.coup(), attaque.tickCourant());
+        if (coupRecu.hauteur() == Hauteur.BAS || boutonRecu == EntreeJeu.PIED_LEGER) {
+            return imageDuTouche("touche_bas", PREMIERE_IMAGE_TOUCHE_BAS, ticksDansLEtat, coupRecu);
         }
-        if (etat instanceof Marche) {
-            TextureRegion[] marche = images.get("marche_avant");
-            if (combattant.directionRelative() >= 0) {
-                return marche[(ticksDansLEtat / 3) % marche.length];
-            }
-            int numero = (ticksDansLEtat / 4) % marche.length;
-            return marche[marche.length - 1 - numero];
+        if (EST_UN_POING.contains(boutonRecu)) {
+            return imageDuTouche("touche_poing", PREMIERE_IMAGE_TOUCHE_POING, ticksDansLEtat, coupRecu);
         }
-        if (etat instanceof Saut) {
-            TextureRegion[] saut = images.get("saut");
-            int enLAir = saut.length - PREMIERE_IMAGE_SAUT;
-            int numero = PREMIERE_IMAGE_SAUT + ticksDansLEtat * enLAir / DUREE_SAUT;
-            return saut[Math.min(saut.length - 1, numero)];
+        if (EST_UN_GROS_PIED.contains(boutonRecu)) {
+            return imageDuTouche("touche_pied", PREMIERE_IMAGE_TOUCHE_PIED, ticksDansLEtat, coupRecu);
         }
-        if (etat instanceof Accroupi) {
-            TextureRegion[] accroupi = images.get("accroupi");
-            return accroupi[entreePuisAllerRetour(ticksDansLEtat, 1, DERNIERE_IMAGE_DESCENTE,
-                    accroupi.length - 1, TICKS_PAR_IMAGE_DESCENTE, TICKS_PAR_IMAGE_ACCROUPI)];
+        return images.get("attente")[0];
+    }
+
+    private TextureRegion imageMarche(Combattant combattant, int ticksDansLEtat) {
+        TextureRegion[] marche = images.get("marche_avant");
+        if (combattant.directionRelative() >= 0) {
+            return marche[(ticksDansLEtat / 3) % marche.length];
         }
-        if (etat instanceof Victoire && gagneLeMatch && ticksDansLEtat >= DELAI_PROVOCATION) {
+        int numero = (ticksDansLEtat / 4) % marche.length;
+        return marche[marche.length - 1 - numero];
+    }
+
+    private TextureRegion imageSaut(int ticksDansLEtat) {
+        TextureRegion[] saut = images.get("saut");
+        int enLAir = saut.length - PREMIERE_IMAGE_SAUT;
+        int numero = PREMIERE_IMAGE_SAUT + ticksDansLEtat * enLAir / DUREE_SAUT;
+        return saut[Math.min(saut.length - 1, numero)];
+    }
+
+    private TextureRegion imageAccroupi(int ticksDansLEtat) {
+        TextureRegion[] accroupi = images.get("accroupi");
+        return accroupi[entreePuisAllerRetour(ticksDansLEtat, 1, DERNIERE_IMAGE_DESCENTE,
+                accroupi.length - 1, TICKS_PAR_IMAGE_DESCENTE, TICKS_PAR_IMAGE_ACCROUPI)];
+    }
+
+    private TextureRegion imageVictoire(int ticksDansLEtat, boolean gagneLeMatch) {
+        if (gagneLeMatch && ticksDansLEtat >= DELAI_PROVOCATION) {
             TextureRegion[] provocation = images.get("provocation");
             return provocation[entreePuisAllerRetour(ticksDansLEtat - DELAI_PROVOCATION, 1,
                     DERNIERE_IMAGE_ENTREE_PROVOCATION, provocation.length - 1,
                     TICKS_PAR_IMAGE_ENTREE_PROVOCATION, TICKS_PAR_IMAGE_PROVOCATION)];
         }
-        if (etat instanceof Victoire) {
-            TextureRegion[] victoire = images.get("victoire");
-            return victoire[entreePuisAllerRetour(ticksDansLEtat, 1, DERNIERE_IMAGE_ENTREE_VICTOIRE,
-                    victoire.length - 1, TICKS_PAR_IMAGE_ENTREE_VICTOIRE, TICKS_PAR_IMAGE_VICTOIRE)];
-        }
-        if (etat instanceof KO) {
-            TextureRegion[] ko = images.get("ko");
-            int numero = PREMIERE_IMAGE_KO + ticksDansLEtat / TICKS_PAR_IMAGE_KO;
-            return ko[Math.min(ko.length - 1, numero)];
-        }
-        return images.get("attente")[0];
+        TextureRegion[] victoire = images.get("victoire");
+        return victoire[entreePuisAllerRetour(ticksDansLEtat, 1, DERNIERE_IMAGE_ENTREE_VICTOIRE,
+                victoire.length - 1, TICKS_PAR_IMAGE_ENTREE_VICTOIRE, TICKS_PAR_IMAGE_VICTOIRE)];
+    }
+
+    private TextureRegion imageKO(int ticksDansLEtat) {
+        TextureRegion[] ko = images.get("ko");
+        int numero = PREMIERE_IMAGE_KO + ticksDansLEtat / TICKS_PAR_IMAGE_KO;
+        return ko[Math.min(ko.length - 1, numero)];
     }
 
     public TextureRegion imageSpecial(int ticks) {
