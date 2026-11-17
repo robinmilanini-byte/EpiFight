@@ -1,13 +1,14 @@
-// Marche.java — issue #12
+// Marche.java — issues #12, #27
 // Package : combat.combattant
-// Rôle : état « marche » (avance ou recule)
+// Rôle : état « marche » (avance ou recule, à la vitesse de ses statistiques)
 package combat.combattant;
 
 import combat.inputs.EntreeJeu;
 
 /**
- * Le combattant marche : vers l'avant à {@link Physique#VITESSE_AVANT}, vers l'arrière à
- * {@link Physique#VITESSE_ARRIERE}. Avant et arrière dépendent du sens où il regarde.
+ * Le combattant marche : vers l'avant à la vitesse avant de ses {@link Statistiques}, vers
+ * l'arrière à sa vitesse arrière. Chaque dieu a donc sa propre vitesse. Avant et arrière
+ * dépendent du sens où il regarde.
  */
 public class Marche extends EtatLibreAuSol {
 
@@ -29,7 +30,8 @@ public class Marche extends EtatLibreAuSol {
         if (direction == 0) {
             return new Debout();
         }
-        float vitesse = direction > 0 ? Physique.VITESSE_AVANT : -Physique.VITESSE_ARRIERE;
+        Statistiques stats = combattant.statistiques();
+        float vitesse = direction > 0 ? stats.vitesseAvant() : -stats.vitesseArriere();
         combattant.deplacer(combattant.versLeMonde(vitesse));
         return this;
     }
