@@ -61,6 +61,7 @@ public class Match {
     private int numeroRound = 1;
     private Chrono chrono = new Chrono(DUREE_ROUND_SECONDES);
     private int gel;
+    private int ticksRound;
     private int pointsJ1;
     private int pointsJ2;
     private boolean roundDecisif;
@@ -117,6 +118,7 @@ public class Match {
         if (phase == Phase.FIN_MATCH) {
             return;
         }
+        ticksRound++;                      // avant le gel : un tick gelé compte quand même
         j1.lireEntrees();
         j2.lireEntrees();
         if (gel > 0) {
@@ -155,6 +157,7 @@ public class Match {
         if (ticksPhase == 0) {
             numeroRound++;
             chrono = new Chrono(DUREE_ROUND_SECONDES);
+            ticksRound = 0;
             j1.nouveauRound();
             j2.nouveauRound();
             phase = Phase.INTRO;
@@ -295,6 +298,25 @@ public class Match {
      */
     public boolean estGele() {
         return gel > 0;
+    }
+
+    /**
+     * Nombre de ticks joués depuis le début du round en cours, gel compris.
+     * Repart à 0 au début de chaque round. Sert au mode debug (#18).
+     *
+     * @return les ticks joués dans ce round
+     */
+    public int ticksRound() {
+        return ticksRound;
+    }
+
+    /**
+     * Ticks de gel (hitstop) qu'il reste avant que le jeu reparte.
+     *
+     * @return 0 si le jeu n'est pas gelé
+     */
+    public int gelRestant() {
+        return gel;
     }
 
     /**

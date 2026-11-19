@@ -525,4 +525,30 @@ class MatchTest {
         assertFalse(match.estGele());
         assertEquals(10, j1.ticks);
     }
+
+    // --- Debug (#18) : numéro du tick et gel restant ---
+
+    @Test
+    void leCompteurDeTicksAvanceDeUnParTick() {
+        avancer(10);
+
+        assertEquals(10, match.ticksRound());
+    }
+
+    @Test
+    void pendantLeGelLeGelDescendMaisLeCompteurAvanceQuandMeme() {
+        match.geler(5);
+        avancer(2);
+
+        assertEquals(3, match.gelRestant(), "5 - 2 = 3");
+        assertEquals(2, match.ticksRound(), "les ticks gelés comptent aussi");
+    }
+
+    @Test
+    void leCompteurDeTicksRepartAZeroAuRoundSuivant() {
+        jouerRound("J1");
+
+        assertEquals(2, match.numeroRound());
+        assertEquals(0, match.ticksRound());
+    }
 }
