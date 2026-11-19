@@ -96,10 +96,25 @@ public class AnimationsCombattant implements Disposable {
     private final int premiereTouchePoing;
     private final int premiereTouchePied;
 
-    public AnimationsCombattant(String nomDossier) {
+    /**
+     * Charge les planches d'un dieu.
+     *
+     * @param nomDossier le dossier du dieu dans {@code assets/combattants/}
+     * @param dossierAdversaire le dossier de son adversaire : s'il existe une planche
+     *     {@code touche_special_<adversaire>.png}, elle remplace {@code touche_special.png}
+     *     (être touché par l'éclair de Zeus ne ressemble pas à être touché par la vague de Poséidon)
+     */
+    public AnimationsCombattant(String nomDossier, String dossierAdversaire) {
         String chemin = "combattants/" + nomDossier + "/";
         for (Planche planche : Planche.values()) {
-            Texture texture = new Texture(chemin + planche.fichier + ".png");
+            String fichier = chemin + planche.fichier + ".png";
+            if (planche == Planche.TOUCHE_SPECIAL) {
+                String parAdversaire = chemin + planche.fichier + "_" + dossierAdversaire + ".png";
+                if (Gdx.files.internal(parAdversaire).exists()) {
+                    fichier = parAdversaire;
+                }
+            }
+            Texture texture = new Texture(fichier);
             texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
             textures.add(texture);
             images.put(planche, decouper(texture, planche.nombreImages));

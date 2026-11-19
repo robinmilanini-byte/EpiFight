@@ -14,6 +14,7 @@ Un dossier par dieu : `assets/combattants/<dieu>/` (exemple : `assets/combattant
 | `coups.properties` | les 18 coups normaux (le record `CoupsNormaux`) |
 | `animations.properties` | facultatif : les images clés des planches (lu par la vue, voir plus bas) |
 | les 18 planches `.png` | 768×768 (3×3 images de 256×256), sauf `attente.png` en 256×256 |
+| `touche_special_<adversaire>.png` | facultatif : remplace `touche_special.png` quand l'adversaire est ce dieu (exemple : `poseidon/touche_special_zeus.png`, Poséidon touché par l'éclair de Zeus) |
 
 Format `java.util.Properties` : une ligne `cle = valeur`, `#` pour un commentaire.
 Les nombres à virgule s'écrivent avec un **point** (`3.5`, pas `3,5`).
