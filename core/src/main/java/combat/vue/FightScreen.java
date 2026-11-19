@@ -71,6 +71,8 @@ public class FightScreen implements Screen {
     private int ticksDePause;
 
     private static final float PART_DE_VIE_SPECIAL = 0.4f;
+    /** Hitstun du spécial : 1 s de chute (AnimationsCombattant.DUREE_CHUTE), puis 1 s à terre. */
+    private static final int HITSTUN_SPECIAL = 120;
     private static final int TICKS_ANNONCE_SPECIAL = 60;
     private final boolean[] specialTenu = new boolean[2];
     private int ticksAnnonceSpecial;
@@ -266,7 +268,7 @@ public class FightScreen implements Screen {
 
     private void appliquerSpecial(int i, Combattant lanceur, Combattant cible) {
         Coup special = coupSpecial(cible);
-        boolean bloque = cible.subirCoup(special, lanceur);
+        boolean bloque = cible.subirCoup(special, lanceur, true);   // le spécial met à terre
         match.geler(special.frameData().hitstop());
 
         annonceSpecial = (i == 0 ? "J1" : "J2") + (bloque ? " : spécial bloqué !" : " : coup spécial !");
@@ -285,7 +287,7 @@ public class FightScreen implements Screen {
 
     private static Coup coupSpecial(Combattant cible) {
         int degats = Math.round(PART_DE_VIE_SPECIAL * cible.vieMax());
-        FrameData frameData = new FrameData(1, 1, 1, 60, 20, 20);
+        FrameData frameData = new FrameData(1, 1, 1, HITSTUN_SPECIAL, 20, 20);
         return new Coup(frameData, degats, 60, Hauteur.MILIEU, new Boite(0, 0, 1, 1));
     }
 

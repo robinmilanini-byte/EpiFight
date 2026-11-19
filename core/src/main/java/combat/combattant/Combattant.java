@@ -305,17 +305,30 @@ public class Combattant implements Participant {
     // --- Coups reçus ---
 
     /**
-     * Reçoit un coup : repoussé dans le sens où regarde l'attaquant, puis garde si le combattant
-     * le peut, tient arrière et que la hauteur du coup le permet ; sinon dégâts et hitstun.
-     * Pas de garde en l'air, ni pendant un coup ou un hitstun (GDD § 5.4).
+     * Reçoit un coup qui ne fait pas tomber. Voir {@link #subirCoup(Coup, Combattant, boolean)}.
      *
      * @param coup le coup reçu (dégâts, hitstun, blockstun, recul, hauteur)
      * @param attaquant celui qui frappe (son sens du regard donne le sens du recul)
      * @return vrai si le coup est bloqué
      */
     public boolean subirCoup(Coup coup, Combattant attaquant) {
-        // 1. Déjà K.O. : il ne reçoit plus de coups
-        if (vie == 0) {
+        return subirCoup(coup, attaquant, false);
+    }
+
+    /**
+     * Reçoit un coup : repoussé dans le sens où regarde l'attaquant, puis garde si le combattant
+     * le peut, tient arrière et que la hauteur du coup le permet ; sinon dégâts et hitstun.
+     * Pas de garde en l'air, ni pendant un coup ou un hitstun (GDD § 5.4).
+     * Un combattant à terre ({@link EtatCombattant#estInvulnerable()}) ne reçoit rien.
+     *
+     * @param coup le coup reçu (dégâts, hitstun, blockstun, recul, hauteur)
+     * @param attaquant celui qui frappe (son sens du regard donne le sens du recul)
+     * @param faitTomber vrai si le coup le met à terre (le spécial) : invulnérable pendant le hitstun
+     * @return vrai si le coup est bloqué
+     */
+    public boolean subirCoup(Coup coup, Combattant attaquant, boolean faitTomber) {
+        // 1. Déjà K.O. ou à terre : il ne reçoit plus de coups
+        if (vie == 0 || estInvulnerable()) {
             return false;
         }
 
@@ -329,12 +342,21 @@ public class Combattant implements Participant {
             return true;
         }
 
-        // 4. Sinon : dégâts, puis hitstun (ou K.O., géré par subirDegats)
+        // 4. Sinon : dégâts, puis hitstun, à terre ou non (ou K.O., géré par subirDegats)
         subirDegats(coup.degats());
         if (vie > 0) {
-            etat = new Touche(coup.frameData().hitstun());
+            etat = new Touche(coup.frameData().hitstun(), faitTomber);
         }
         return false;
+    }
+
+    /**
+     * Indique s'il ne peut pas être touché en ce moment (à terre).
+     *
+     * @return vrai s'il est invulnérable
+     */
+    public boolean estInvulnerable() {
+        return etat.estInvulnerable();
     }
 
     /**

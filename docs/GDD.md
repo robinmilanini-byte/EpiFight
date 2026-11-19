@@ -72,7 +72,7 @@ Les touches sont données par leur **position physique** : LibGDX lit la positio
 | Durée d'un round | 99 s, soit 5940 ticks. Le chrono affiché perd 1 toutes les 60 ticks |
 | Rounds gagnants | 2 (premier à 2 points) |
 | Intro de round (« Round 1… Combattez ! ») | 90 ticks : les combattants sont figés et le chrono est arrêté |
-| Fin de round (après K.O. ou temps écoulé) | 120 ticks avant le round suivant. La vie revient au maximum et les combattants retournent à leur place |
+| Fin de round (après K.O. ou temps écoulé) | 240 ticks (4 s, réglage du 19/11) avant le round suivant : le gagnant fait sa victoire, puis sa provocation de round s'il en a une. La vie revient au maximum et les combattants retournent à leur place |
 | Position de départ | Chacun à 150 px du centre de l'arène, face à face |
 
 ### Fin d'un round
@@ -170,6 +170,8 @@ Frame data de référence de **Poséidon**, le polyvalent (*provisoire*, à remp
 
 Un coup rapide fait moins mal qu'un coup lent. Un coup qui touche laisse un avantage (hitstun > actif restant + récupération) : c'est ce qui permet les combos.
 
+**Réglage du 19/11 (#21, décision de Maxim)** : démarrage et récupération de tous les coups des deux dieux **25 % plus courts** (arrondis, minimum 1), et **dégâts 20 % plus faibles**. Les chiffres de référence sont ceux des fichiers `assets/combattants/<dieu>/coups.properties` ; le tableau ci-dessus garde les valeurs d'origine.
+
 ### 5.4 Garde
 
 - Un combattant **se met en garde** quand il tient **arrière** au moment où une hitbox le touche, s'il est au sol et libre (debout, en marche ou accroupi : ni en coup, ni en hitstun).
@@ -188,6 +190,7 @@ Un coup rapide fait moins mal qu'un coup lent. Un coup qui touche laisse un avan
 ### 5.6 Coups spéciaux, projections, projectiles
 
 - **Spécial seul** : le coup spécial du dieu (ruée, projection, projectile…). Les personnes peuvent le sortir sans connaître les manipulations.
+- **Le spécial met à terre** (#21, décision de Maxim du 19/11) : 120 ticks de hitstun, 60 de chute puis 60 au sol. À terre, le combattant est **invulnérable** : les coups passent sans le toucher.
 - **Quart de cercle avant + Spécial** (bas, bas-avant, avant, Spécial) : le **coup signature**. Il coûte la **jauge divine pleine**.
 - **Poséidon**, le polyvalent, a en plus les manipulations classiques sur Poing (quart de cercle + Poing, avant-bas-bas-avant + Poing). C'est le combattant de référence pour le tampon.
 - **Projection** (le costaud, #29) : très courte portée (60 px), **ignore la garde**. Elle ne marche pas sur un adversaire en l'air, en hitstun ou en blockstun. Ratée, elle laisse une longue récupération.

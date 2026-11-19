@@ -64,7 +64,8 @@ public final class DetecteurCollisions {
      */
     private static EtatAttaque attaqueQuiTouche(Combattant attaquant, Combattant defenseur) {
         Boite hitbox = attaquant.hitboxActive(); // null hors actif ou si le coup a déjà touché
-        if (hitbox != null && hitbox.chevauche(defenseur.hurtbox())) {
+        // un défenseur à terre est invulnérable : le coup passe sans toucher (et reste actif)
+        if (hitbox != null && !defenseur.estInvulnerable() && hitbox.chevauche(defenseur.hurtbox())) {
             return (EtatAttaque) attaquant.etat();
         }
         return null;

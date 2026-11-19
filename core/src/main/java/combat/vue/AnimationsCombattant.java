@@ -24,11 +24,19 @@ public class AnimationsCombattant implements Disposable {
 
     private static final int TICKS_PAR_IMAGE_SPECIAL = 6;
     public static final int DUREE_SPECIAL = 60;
+    /** Durée de la chute après le spécial ; le reste du hitstun, il est à terre. */
+    public static final int DUREE_CHUTE = 60;
 
     private static final int DELAI_PROVOCATION = 60;
     private static final int DERNIERE_IMAGE_ENTREE_PROVOCATION = 6;
     private static final int TICKS_PAR_IMAGE_ENTREE_PROVOCATION = 6;
     private static final int TICKS_PAR_IMAGE_PROVOCATION = 10;
+
+    // Round gagné : la victoire, puis la provocation de round (si le dieu en a une)
+    private static final int DELAI_PROVOCATION_ROUND = 60;
+    private static final int DERNIERE_IMAGE_ENTREE_PROVOCATION_ROUND = 3;
+    private static final int TICKS_PAR_IMAGE_ENTREE_PROVOCATION_ROUND = 6;
+    private static final int TICKS_PAR_IMAGE_PROVOCATION_ROUND = 8;
 
     private static final int DERNIERE_IMAGE_ENTREE_VICTOIRE = 3;
     private static final int TICKS_PAR_IMAGE_ENTREE_VICTOIRE = 5;
@@ -79,7 +87,8 @@ public class AnimationsCombattant implements Disposable {
         SPECIAL("special", 9),
         TOUCHE_SPECIAL("touche_special", 9),
         DASH_AVANT("dash_avant", 9, true),     // facultatives : sans elles, la marche accélérée
-        DASH_ARRIERE("dash_arriere", 9, true);
+        DASH_ARRIERE("dash_arriere", 9, true),
+        PROVOCATION_ROUND("provocation_round", 9, true);   // facultative : sans elle, la victoire continue
 
         private final String fichier;
         private final int nombreImages;
@@ -193,16 +202,17 @@ public class AnimationsCombattant implements Disposable {
         Coup coupRecu = choc.coup();
         EntreeJeu boutonRecu = choc.bouton();
         if (choc.special()) {
-            return imageDuTouche(Planche.TOUCHE_SPECIAL, premiereToucheSpecial, ticksDansLEtat, coupRecu);
+            // la chute se joue sur DUREE_CHUTE ticks, puis il reste sur la dernière image (à terre)
+            return imageDuTouche(Planche.TOUCHE_SPECIAL, premiereToucheSpecial, ticksDansLEtat, DUREE_CHUTE);
         }
         if (coupRecu.hauteur() == Hauteur.BAS || boutonRecu == EntreeJeu.PIED_LEGER) {
-            return imageDuTouche(Planche.TOUCHE_BAS, premiereToucheBas, ticksDansLEtat, coupRecu);
+            return imageDuTouche(Planche.TOUCHE_BAS, premiereToucheBas, ticksDansLEtat, coupRecu.frameData().hitstun());
         }
         if (EST_UN_POING.contains(boutonRecu)) {
-            return imageDuTouche(Planche.TOUCHE_POING, premiereTouchePoing, ticksDansLEtat, coupRecu);
+            return imageDuTouche(Planche.TOUCHE_POING, premiereTouchePoing, ticksDansLEtat, coupRecu.frameData().hitstun());
         }
         if (EST_UN_GROS_PIED.contains(boutonRecu)) {
-            return imageDuTouche(Planche.TOUCHE_PIED, premiereTouchePied, ticksDansLEtat, coupRecu);
+            return imageDuTouche(Planche.TOUCHE_PIED, premiereTouchePied, ticksDansLEtat, coupRecu.frameData().hitstun());
         }
         return images.get(Planche.ATTENTE)[0];
     }
@@ -253,6 +263,12 @@ public class AnimationsCombattant implements Disposable {
                     DERNIERE_IMAGE_ENTREE_PROVOCATION, provocation.length - 1,
                     TICKS_PAR_IMAGE_ENTREE_PROVOCATION, TICKS_PAR_IMAGE_PROVOCATION)];
         }
+        TextureRegion[] provocationRound = images.get(Planche.PROVOCATION_ROUND);
+        if (!gagneLeMatch && provocationRound != null && ticksDansLEtat >= DELAI_PROVOCATION_ROUND) {
+            return provocationRound[entreePuisAllerRetour(ticksDansLEtat - DELAI_PROVOCATION_ROUND, 1,
+                    DERNIERE_IMAGE_ENTREE_PROVOCATION_ROUND, provocationRound.length - 1,
+                    TICKS_PAR_IMAGE_ENTREE_PROVOCATION_ROUND, TICKS_PAR_IMAGE_PROVOCATION_ROUND)];
+        }
         TextureRegion[] victoire = images.get(Planche.VICTOIRE);
         return victoire[entreePuisAllerRetour(ticksDansLEtat, 1, DERNIERE_IMAGE_ENTREE_VICTOIRE,
                 victoire.length - 1, TICKS_PAR_IMAGE_ENTREE_VICTOIRE, TICKS_PAR_IMAGE_VICTOIRE)];
@@ -269,11 +285,10 @@ public class AnimationsCombattant implements Disposable {
         return special[Math.min(special.length - 1, 1 + ticks / TICKS_PAR_IMAGE_SPECIAL)];
     }
 
-    private TextureRegion imageDuTouche(Planche planche, int premiere, int ticks, Coup coupRecu) {
+    private TextureRegion imageDuTouche(Planche planche, int premiere, int ticks, int duree) {
         TextureRegion[] touche = images.get(planche);
         int nombre = touche.length - premiere;
-        int hitstun = Math.max(1, coupRecu.frameData().hitstun());
-        int numero = premiere + ticks * nombre / hitstun;
+        int numero = premiere + ticks * nombre / Math.max(1, duree);
         return touche[Math.min(touche.length - 1, numero)];
     }
 

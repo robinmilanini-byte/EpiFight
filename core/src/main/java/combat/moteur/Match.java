@@ -31,8 +31,8 @@ public class Match {
     public static final int DUREE_ROUND_SECONDES = 99;
     /** Durée de l'intro d'un round (« Round 1… Combattez ! »), en ticks. */
     public static final int TICKS_INTRO = 90;
-    /** Pause entre la fin d'un round et le round suivant, en ticks. */
-    public static final int TICKS_FIN_ROUND = 120;
+    /** Pause entre la fin d'un round et le round suivant, en ticks (4 s : le gagnant a le temps de se montrer, #21). */
+    public static final int TICKS_FIN_ROUND = 240;
     /** Points à atteindre pour gagner le match. */
     public static final int POINTS_POUR_GAGNER = 2;
     /** Nombre de rounds décisifs nuls après lequel le match est déclaré nul. */
