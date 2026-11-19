@@ -45,6 +45,7 @@ class ImagesClesTest {
         ImagesCles cles = ImagesCles.lire(texte);
         assertEquals(4, cles.indice("impact.poing_leger", 8));
         assertEquals(5, cles.indice("impact.poing_fort", 6));
+        assertEquals(4, cles.indice("impact.pied_fort", 5));
         assertEquals(1, cles.indice("touche.poing", 2));
     }
 }
