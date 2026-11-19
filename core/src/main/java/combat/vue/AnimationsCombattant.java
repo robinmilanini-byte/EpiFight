@@ -78,7 +78,8 @@ public class AnimationsCombattant implements Disposable {
         PROVOCATION("provocation", 9),
         SPECIAL("special", 9),
         TOUCHE_SPECIAL("touche_special", 9),
-        DASH_AVANT("dash_avant", 9, true);   // facultative : sans elle, la marche accélérée
+        DASH_AVANT("dash_avant", 9, true),     // facultatives : sans elles, la marche accélérée
+        DASH_ARRIERE("dash_arriere", 9, true);
 
         private final String fichier;
         private final int nombreImages;
@@ -216,14 +217,15 @@ public class AnimationsCombattant implements Disposable {
     }
 
     /**
-     * Dash avant avec sa planche (dash_avant.png) : elle est jouée une seule fois sur toute la
-     * durée du dash. Sans planche, et pour le dash arrière : la marche avant, deux fois plus vite
-     * (à l'envers en arrière).
+     * Dash avec sa planche (dash_avant.png ou dash_arriere.png) : elle est jouée une seule fois
+     * sur toute la durée du dash. Sans planche : la marche avant, deux fois plus vite (à l'envers
+     * en arrière).
      */
     private TextureRegion imageDash(Dash dash, int ticksDansLEtat) {
-        TextureRegion[] planche = images.get(Planche.DASH_AVANT);
-        if (dash.estAvant() && planche != null) {
-            int numero = ticksDansLEtat * planche.length / Physique.DUREE_DASH_AVANT;
+        TextureRegion[] planche = images.get(dash.estAvant() ? Planche.DASH_AVANT : Planche.DASH_ARRIERE);
+        if (planche != null) {
+            int duree = dash.estAvant() ? Physique.DUREE_DASH_AVANT : Physique.DUREE_DASH_ARRIERE;
+            int numero = ticksDansLEtat * planche.length / duree;
             return planche[Math.min(planche.length - 1, numero)];
         }
         TextureRegion[] marche = images.get(Planche.MARCHE_AVANT);
