@@ -56,6 +56,16 @@ public interface EtatCombattant {
     }
 
     /**
+     * Indique si le combattant ne peut pas être touché dans cet état (à terre après un coup
+     * qui fait tomber : on ne frappe pas un adversaire au sol).
+     *
+     * @return vrai s'il est invulnérable
+     */
+    default boolean estInvulnerable() {
+        return false;
+    }
+
+    /**
      * Hauteur de la boîte de corps dans cet état, en pixels du monde.
      *
      * @return la hauteur (accroupi ou debout par défaut)

@@ -170,6 +170,8 @@ Frame data de référence de **Poséidon**, le polyvalent (*provisoire*, à remp
 
 Un coup rapide fait moins mal qu'un coup lent. Un coup qui touche laisse un avantage (hitstun > actif restant + récupération) : c'est ce qui permet les combos.
 
+**Réglage du 19/11 (#21, décision de Maxim)** : démarrage et récupération de tous les coups des deux dieux **25 % plus courts** (arrondis, minimum 1). Les chiffres de référence sont ceux des fichiers `assets/combattants/<dieu>/coups.properties` ; le tableau ci-dessus garde les valeurs d'origine.
+
 ### 5.4 Garde
 
 - Un combattant **se met en garde** quand il tient **arrière** au moment où une hitbox le touche, s'il est au sol et libre (debout, en marche ou accroupi : ni en coup, ni en hitstun).
@@ -188,6 +190,7 @@ Un coup rapide fait moins mal qu'un coup lent. Un coup qui touche laisse un avan
 ### 5.6 Coups spéciaux, projections, projectiles
 
 - **Spécial seul** : le coup spécial du dieu (ruée, projection, projectile…). Les personnes peuvent le sortir sans connaître les manipulations.
+- **Le spécial met à terre** (#21, décision de Maxim du 19/11) : 120 ticks de hitstun, 60 de chute puis 60 au sol. À terre, le combattant est **invulnérable** : les coups passent sans le toucher.
 - **Quart de cercle avant + Spécial** (bas, bas-avant, avant, Spécial) : le **coup signature**. Il coûte la **jauge divine pleine**.
 - **Poséidon**, le polyvalent, a en plus les manipulations classiques sur Poing (quart de cercle + Poing, avant-bas-bas-avant + Poing). C'est le combattant de référence pour le tampon.
 - **Projection** (le costaud, #29) : très courte portée (60 px), **ignore la garde**. Elle ne marche pas sur un adversaire en l'air, en hitstun ou en blockstun. Ratée, elle laisse une longue récupération.

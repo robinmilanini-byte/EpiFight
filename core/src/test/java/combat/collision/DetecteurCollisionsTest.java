@@ -196,4 +196,19 @@ class DetecteurCollisionsTest {
         assertEquals(POING.frameData().hitstop(), gel);
         assertEquals(1000 - POING.degats(), j2.vie());
     }
+
+    @Test
+    void unDefenseurATerreNEstPasTouche() {
+        // J2 vient d'être mis à terre (par un spécial) : il est invulnérable
+        placer(600, 680);
+        Coup special = new Coup(new combat.coup.FrameData(1, 1, 1, 120, 20, 20), 100, 0,
+                combat.coup.Hauteur.MILIEU, new combat.collision.Boite(0, 0, 1, 1));
+        j2.subirCoup(special, j1, true);
+        touchesJ1.add(EntreeJeu.POING_LEGER);
+
+        int gel = jouerTicks(10);   // tout l'actif du poing passe
+
+        assertEquals(0, gel);
+        assertEquals(900, j2.vie());
+    }
 }
