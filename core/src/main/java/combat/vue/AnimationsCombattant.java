@@ -1,5 +1,7 @@
 package combat.vue;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Disposable;
@@ -88,19 +90,52 @@ public class AnimationsCombattant implements Disposable {
     private final Map<Planche, TextureRegion[]> images = new EnumMap<>(Planche.class);
     private final List<Texture> textures = new ArrayList<>();
 
-    public AnimationsCombattant(String nomDossier) {
+    // Première image de chaque touché : propre à chaque dieu (animations.properties)
+    private final int premiereToucheSpecial;
+    private final int premiereToucheBas;
+    private final int premiereTouchePoing;
+    private final int premiereTouchePied;
+
+    /**
+     * Charge les planches d'un dieu.
+     *
+     * @param nomDossier le dossier du dieu dans {@code assets/combattants/}
+     * @param dossierAdversaire le dossier de son adversaire : s'il existe une planche
+     *     {@code touche_special_<adversaire>.png}, elle remplace {@code touche_special.png}
+     *     (être touché par l'éclair de Zeus ne ressemble pas à être touché par la vague de Poséidon)
+     */
+    public AnimationsCombattant(String nomDossier, String dossierAdversaire) {
+        String chemin = "combattants/" + nomDossier + "/";
         for (Planche planche : Planche.values()) {
-            Texture texture = new Texture("combattants/" + nomDossier + "/" + planche.fichier + ".png");
+            String fichier = chemin + planche.fichier + ".png";
+            if (planche == Planche.TOUCHE_SPECIAL) {
+                String parAdversaire = chemin + planche.fichier + "_" + dossierAdversaire + ".png";
+                if (Gdx.files.internal(parAdversaire).exists()) {
+                    fichier = parAdversaire;
+                }
+            }
+            Texture texture = new Texture(fichier);
             texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
             textures.add(texture);
             images.put(planche, decouper(texture, planche.nombreImages));
         }
-        parBouton.put(EntreeJeu.POING_LEGER, new PlancheDuCoup(Planche.POING_LEGER, 8));
-        parBouton.put(EntreeJeu.POING_MOYEN, new PlancheDuCoup(Planche.POING_MOYEN, 7));
-        parBouton.put(EntreeJeu.POING_FORT, new PlancheDuCoup(Planche.POING_FORT, 6));
-        parBouton.put(EntreeJeu.PIED_LEGER, new PlancheDuCoup(Planche.PIED_LEGER, 6));
-        parBouton.put(EntreeJeu.PIED_MOYEN, new PlancheDuCoup(Planche.PIED_MOYEN, 6));
-        parBouton.put(EntreeJeu.PIED_FORT, new PlancheDuCoup(Planche.PIED_FORT, 5));
+        ImagesCles cles = lireImagesCles(chemin);
+        parBouton.put(EntreeJeu.POING_LEGER, new PlancheDuCoup(Planche.POING_LEGER, cles.indice("impact.poing_leger", 8)));
+        parBouton.put(EntreeJeu.POING_MOYEN, new PlancheDuCoup(Planche.POING_MOYEN, cles.indice("impact.poing_moyen", 7)));
+        parBouton.put(EntreeJeu.POING_FORT, new PlancheDuCoup(Planche.POING_FORT, cles.indice("impact.poing_fort", 6)));
+        parBouton.put(EntreeJeu.PIED_LEGER, new PlancheDuCoup(Planche.PIED_LEGER, cles.indice("impact.pied_leger", 6)));
+        parBouton.put(EntreeJeu.PIED_MOYEN, new PlancheDuCoup(Planche.PIED_MOYEN, cles.indice("impact.pied_moyen", 6)));
+        parBouton.put(EntreeJeu.PIED_FORT, new PlancheDuCoup(Planche.PIED_FORT, cles.indice("impact.pied_fort", 5)));
+        premiereToucheSpecial = cles.indice("touche.special", PREMIERE_IMAGE_TOUCHE_SPECIAL);
+        premiereToucheBas = cles.indice("touche.bas", PREMIERE_IMAGE_TOUCHE_BAS);
+        premiereTouchePoing = cles.indice("touche.poing", PREMIERE_IMAGE_TOUCHE_POING);
+        premiereTouchePied = cles.indice("touche.pied", PREMIERE_IMAGE_TOUCHE_PIED);
+    }
+
+    /** Le fichier animations.properties est facultatif : sans lui, les valeurs de Poséidon. */
+    private static ImagesCles lireImagesCles(String chemin) {
+        FileHandle fichier = Gdx.files.internal(chemin + "animations.properties");
+        return fichier.exists() ? ImagesCles.lire(fichier.readString("UTF-8")) : ImagesCles.parDefaut();
     }
 
     private static TextureRegion[] decouper(Texture texture, int nombre) {
@@ -141,16 +176,16 @@ public class AnimationsCombattant implements Disposable {
         Coup coupRecu = choc.coup();
         EntreeJeu boutonRecu = choc.bouton();
         if (choc.special()) {
-            return imageDuTouche(Planche.TOUCHE_SPECIAL, PREMIERE_IMAGE_TOUCHE_SPECIAL, ticksDansLEtat, coupRecu);
+            return imageDuTouche(Planche.TOUCHE_SPECIAL, premiereToucheSpecial, ticksDansLEtat, coupRecu);
         }
         if (coupRecu.hauteur() == Hauteur.BAS || boutonRecu == EntreeJeu.PIED_LEGER) {
-            return imageDuTouche(Planche.TOUCHE_BAS, PREMIERE_IMAGE_TOUCHE_BAS, ticksDansLEtat, coupRecu);
+            return imageDuTouche(Planche.TOUCHE_BAS, premiereToucheBas, ticksDansLEtat, coupRecu);
         }
         if (EST_UN_POING.contains(boutonRecu)) {
-            return imageDuTouche(Planche.TOUCHE_POING, PREMIERE_IMAGE_TOUCHE_POING, ticksDansLEtat, coupRecu);
+            return imageDuTouche(Planche.TOUCHE_POING, premiereTouchePoing, ticksDansLEtat, coupRecu);
         }
         if (EST_UN_GROS_PIED.contains(boutonRecu)) {
-            return imageDuTouche(Planche.TOUCHE_PIED, PREMIERE_IMAGE_TOUCHE_PIED, ticksDansLEtat, coupRecu);
+            return imageDuTouche(Planche.TOUCHE_PIED, premiereTouchePied, ticksDansLEtat, coupRecu);
         }
         return images.get(Planche.ATTENTE)[0];
     }

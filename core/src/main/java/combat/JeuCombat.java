@@ -19,7 +19,7 @@ public class JeuCombat extends Game {
     public void create() {
         // Chaque combattant lit ses touches au clavier : ZQSD + R T Y F G H, et flèches + I O P J K L
         Combattant p1 = chargerDieu("poseidon", Physique.X_DEPART_J1, ClavierDeuxJoueurs.joueur1());
-        Combattant p2 = chargerDieu("poseidon", Physique.X_DEPART_J2, ClavierDeuxJoueurs.joueur2());
+        Combattant p2 = chargerDieu("zeus", Physique.X_DEPART_J2, ClavierDeuxJoueurs.joueur2());
 
         setScreen(new FightScreen(p1, p2));
     }

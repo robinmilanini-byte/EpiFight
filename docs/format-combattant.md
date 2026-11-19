@@ -12,6 +12,9 @@ Un dossier par dieu : `assets/combattants/<dieu>/` (exemple : `assets/combattant
 |---|---|
 | `fiche.properties` | le nom, la vie et les vitesses (le record `Statistiques`) |
 | `coups.properties` | les 18 coups normaux (le record `CoupsNormaux`) |
+| `animations.properties` | facultatif : les images clés des planches (lu par la vue, voir plus bas) |
+| les 18 planches `.png` | 768×768 (3×3 images de 256×256), sauf `attente.png` en 256×256 |
+| `touche_special_<adversaire>.png` | facultatif : remplace `touche_special.png` quand l'adversaire est ce dieu (exemple : `poseidon/touche_special_zeus.png`, Poséidon touché par l'éclair de Zeus) |
 
 Format `java.util.Properties` : une ligne `cle = valeur`, `#` pour un commentaire.
 Les nombres à virgule s'écrivent avec un **point** (`3.5`, pas `3,5`).
@@ -75,6 +78,39 @@ poing_leger.saute    = 5, 6, 0,  50, 15, 11, 7, 15, HAUT,   20, 70,  50, 25
 
 Les espaces autour des virgules sont ignorés.
 
+## animations.properties (facultatif)
+
+Chaque dieu n'est pas dessiné pareil : l'image où le coup touche, ou celle où le
+choc est reçu, change de place d'une planche à l'autre. Ce fichier donne ces numéros.
+Il est lu par la vue (`ImagesCles`, dans `AnimationsCombattant`), pas par la Fabrique.
+
+Les numéros comptent **à partir de 1** : 1 = la première image, 9 = la dernière
+(3 × 3, lues ligne par ligne). Une clé absente, ou le fichier absent, garde la valeur
+de Poséidon.
+
+| Clé | Ce que c'est | Planche | Poséidon |
+|---|---|---|---|
+| `impact.poing_leger` | image où le coup touche (début de la phase active) | `poing.png` | 9 |
+| `impact.poing_moyen` | idem | `poing_moyen.png` | 8 |
+| `impact.poing_fort` | idem | `poing_fort.png` | 7 |
+| `impact.pied_leger` | idem | `pied_leger.png` | 7 |
+| `impact.pied_moyen` | idem | `pied_moyen.png` | 7 |
+| `impact.pied_fort` | idem | `pied_fort.png` | 6 |
+| `touche.bas` | première image du touché (le choc) | `touche_bas.png` | 4 |
+| `touche.poing` | idem | `touche_poing.png` | 3 |
+| `touche.pied` | idem | `touche_pied.png` | 4 |
+| `touche.special` | idem | `touche_special.png` | 3 |
+
+Exemple (Zeus) :
+
+```properties
+impact.poing_leger = 5
+touche.poing = 2
+```
+
+Un numéro qui n'est pas un entier entre 1 et 9 lance une `IllegalArgumentException`,
+par exemple `animations.properties : touche.bas doit être entre 1 et 9 : 0`.
+
 ## Erreurs
 
 La Fabrique refuse un dieu mal écrit et lance une `IllegalArgumentException`
@@ -95,3 +131,16 @@ dont le message dit **où** est le problème :
 - **La vue** (`Gdx.files.internal`) ouvre les fichiers et passe leur texte à la Fabrique.
 - **La Fabrique** (modèle, sans LibGDX) transforme ce texte en `Statistiques` et en
   `CoupsNormaux`, puis en `Combattant`. On peut donc la tester sans fenêtre.
+
+## Cinématique du spécial (facultative)
+
+Le coup spécial d'un dieu lance sa cinématique en plein écran, puis le coup touche.
+Elle est rangée hors du dossier du combattant : `assets/cinematiques/<dieu>/`
+(exemple : `assets/cinematiques/zeus/`). Sans ce dossier, on prend `assets/cinematiques/special/`.
+
+| Fichier | Contenu |
+|---|---|
+| `000.jpg`, `001.jpg`… | les images, en 960×540, numérotées sans trou ; 1 image tous les 3 ticks (20 images par seconde) |
+| `son.wav` | facultatif : le son, en WAV PCM 16 bits (pas le WAV « étendu ») |
+
+Pour tirer les images d'une vidéo : 20 images par seconde, 960×540. 10 s de vidéo donnent 200 images.
