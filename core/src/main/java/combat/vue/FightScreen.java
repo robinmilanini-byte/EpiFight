@@ -234,7 +234,7 @@ public class FightScreen implements Screen {
                     sons.accroupi();
                 }
             }
-            case DEBOUT, MARCHE, VICTOIRE -> { }
+            case DEBOUT, MARCHE, DASH, VICTOIRE -> { }
         }
     }
 

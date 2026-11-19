@@ -22,6 +22,10 @@ public class Debout extends EtatLibreAuSol {
         if (combattant.appuie(EntreeJeu.BAS)) {
             return new Accroupi();
         }
+        EtatCombattant dash = dash(combattant);
+        if (dash != null) {
+            return dash;
+        }
         if (combattant.directionRelative() != 0) {
             return new Marche();
         }

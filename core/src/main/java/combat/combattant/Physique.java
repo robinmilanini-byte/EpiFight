@@ -34,6 +34,17 @@ public final class Physique {
     /** Ce que la vitesse verticale perd à chaque tick. */
     public static final float GRAVITE = 0.8f;
 
+    /** Écart maximum entre les deux appuis d'un dash, en ticks (0,2 s). */
+    public static final int DELAI_DOUBLE_APPUI = 12;
+    /** Vitesse du dash avant, en pixels par tick. */
+    public static final float VITESSE_DASH_AVANT = 9;
+    /** Durée du dash avant, en ticks (environ 160 px parcourus). */
+    public static final int DUREE_DASH_AVANT = 18;
+    /** Vitesse du dash arrière, en pixels par tick. */
+    public static final float VITESSE_DASH_ARRIERE = 8;
+    /** Durée du dash arrière, en ticks (120 px parcourus). */
+    public static final int DUREE_DASH_ARRIERE = 15;
+
     /** Largeur de la boîte de corps. */
     public static final float LARGEUR_CORPS = 80;
     /** Hauteur de la boîte de corps debout (debout, marche, attaque debout…). */

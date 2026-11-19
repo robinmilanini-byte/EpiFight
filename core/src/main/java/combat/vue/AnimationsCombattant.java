@@ -47,6 +47,8 @@ public class AnimationsCombattant implements Disposable {
     private static final int TICKS_PAR_IMAGE_DESCENTE = 2;
     private static final int TICKS_PAR_IMAGE_ACCROUPI = 6;
 
+    private static final int TICKS_PAR_IMAGE_DASH = 2;
+
     private static final int PREMIERE_IMAGE_SAUT = 4;
     private static final int DUREE_SAUT = Math.round(2 * Physique.VITESSE_SAUT / Physique.GRAVITE);
 
@@ -161,6 +163,7 @@ public class AnimationsCombattant implements Disposable {
                 yield imageDuCoup(combattant, attaque.coup(), attaque.tickCourant());
             }
             case MARCHE -> imageMarche(combattant, ticksDansLEtat);
+            case DASH -> imageDash((Dash) etat, ticksDansLEtat);   // la pose DASH garantit un Dash
             case SAUT -> imageSaut(ticksDansLEtat);
             case ACCROUPI -> imageAccroupi(ticksDansLEtat);
             case VICTOIRE -> imageVictoire(ticksDansLEtat, gagneLeMatch);
@@ -197,6 +200,13 @@ public class AnimationsCombattant implements Disposable {
         }
         int numero = (ticksDansLEtat / 4) % marche.length;
         return marche[marche.length - 1 - numero];
+    }
+
+    /** Pas encore de planche de dash : la marche avant, deux fois plus vite (à l'envers en arrière). */
+    private TextureRegion imageDash(Dash dash, int ticksDansLEtat) {
+        TextureRegion[] marche = images.get(Planche.MARCHE_AVANT);
+        int numero = (ticksDansLEtat / TICKS_PAR_IMAGE_DASH) % marche.length;
+        return dash.estAvant() ? marche[numero] : marche[marche.length - 1 - numero];
     }
 
     private TextureRegion imageSaut(int ticksDansLEtat) {

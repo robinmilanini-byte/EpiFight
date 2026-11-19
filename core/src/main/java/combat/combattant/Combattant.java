@@ -30,6 +30,11 @@ public class Combattant implements Participant {
     private Set<EntreeJeu> touches = EnumSet.noneOf(EntreeJeu.class);
     private Set<EntreeJeu> touchesPrecedentes = EnumSet.noneOf(EntreeJeu.class);
     private final Set<EntreeJeu> appuisEnAttente = EnumSet.noneOf(EntreeJeu.class);
+    // Double appui (dash, #75) : le dernier appui sur gauche ou droite, et le tick où il a eu lieu
+    private long ticksLus;
+    private EntreeJeu dernierAppuiHorizontal;
+    private long tickDernierAppuiHorizontal;
+    private int dashEnAttente;
     private int vie;
     private float x;
     private float y;
@@ -88,21 +93,46 @@ public class Combattant implements Participant {
      */
     @Override
     public void lireEntrees() {
+        ticksLus++;
         touchesPrecedentes = touches;
         touches = EnumSet.noneOf(EntreeJeu.class);
         touches.addAll(source.touchesAppuyees());
         for (EntreeJeu touche : touches) {
             if (!touchesPrecedentes.contains(touche)) {
                 appuisEnAttente.add(touche);
+                if (touche == EntreeJeu.GAUCHE || touche == EntreeJeu.DROITE) {
+                    noterAppuiHorizontal(touche);
+                }
             }
         }
     }
 
-    /** Joue un tick : l'état décide de la suite, puis les appuis en attente sont consommés. */
+    /**
+     * Reconnaît le double appui d'un dash : la même direction appuyée deux fois en moins de
+     * {@link Physique#DELAI_DOUBLE_APPUI} ticks, sans autre direction horizontale entre les deux.
+     * Avant ou arrière se décide au second appui, selon le sens du regard.
+     */
+    private void noterAppuiHorizontal(EntreeJeu touche) {
+        boolean doubleAppui = touche == dernierAppuiHorizontal
+                && ticksLus - tickDernierAppuiHorizontal <= Physique.DELAI_DOUBLE_APPUI;
+        if (doubleAppui) {
+            dashEnAttente = InputTranslator.traduire(touche, regardeVersDroite) == EntreeRelative.AVANT ? 1 : -1;
+            dernierAppuiHorizontal = null;   // un troisième appui ne relance pas un dash tout seul
+        } else {
+            dernierAppuiHorizontal = touche;
+            tickDernierAppuiHorizontal = ticksLus;
+        }
+    }
+
+    /**
+     * Joue un tick : l'état décide de la suite, puis les appuis en attente (et un dash demandé)
+     * sont consommés.
+     */
     @Override
-    public void tick() { 
+    public void tick() {
         etat = etat.tick(this);
         appuisEnAttente.clear();
+        dashEnAttente = 0;
     }
 
     @Override
@@ -115,6 +145,9 @@ public class Combattant implements Participant {
         touches = EnumSet.noneOf(EntreeJeu.class);
         touchesPrecedentes = EnumSet.noneOf(EntreeJeu.class);
         appuisEnAttente.clear();
+        ticksLus = 0;
+        dernierAppuiHorizontal = null;
+        dashEnAttente = 0;
         etat = new Debout();
     }
 
@@ -183,6 +216,16 @@ public class Combattant implements Participant {
      */
     public boolean vientDAppuyer(EntreeJeu touche) {
         return appuisEnAttente.contains(touche);
+    }
+
+    /**
+     * Indique si un double appui (dash) vient d'être fait depuis le dernier tick joué. Comme
+     * {@link #vientDAppuyer(EntreeJeu)}, il n'est pas perdu s'il arrive pendant un gel.
+     *
+     * @return 1 pour un dash avant, -1 pour un dash arrière, 0 si aucun
+     */
+    public int dashDemande() {
+        return dashEnAttente;
     }
 
     /**
