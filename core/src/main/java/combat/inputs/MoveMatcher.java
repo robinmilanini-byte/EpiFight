@@ -2,16 +2,37 @@ package combat.inputs;
 
 import java.util.List;
 
+/**
+ * Reconnaît une manipulation (une suite de touches relatives, comme avant, avant) dans le
+ * {@link InputBuffer}.
+ *
+ * <p>Il remonte le tampon depuis l'appui le plus récent et cherche la suite à l'envers ;
+ * d'autres touches peuvent s'intercaler. La manipulation compte si elle tient dans le délai.</p>
+ */
 public class MoveMatcher {
 
     private final List<EntreeRelative> sequenceRequise;
     private final long delaiMaxFrames;
 
+    /**
+     * Crée un détecteur de manipulation.
+     *
+     * @param sequenceRequise les touches à enchaîner, dans l'ordre
+     * @param delaiMaxFrames écart maximum entre le premier et le dernier appui, en ticks
+     */
     public MoveMatcher(List<EntreeRelative> sequenceRequise, long delaiMaxFrames) {
         this.sequenceRequise = sequenceRequise;
         this.delaiMaxFrames = delaiMaxFrames;
     }
 
+    /**
+     * Cherche la manipulation dans le tampon. Si elle est trouvée, le tampon est vidé.
+     *
+     * @param inputBuffer le tampon du joueur
+     * @param regardeVersDroite sens du regard, pour traduire gauche / droite en avant / arrière
+     * @param tempsActuel le tick courant
+     * @return vrai si la suite est dans le tampon et tient dans le délai
+     */
     public boolean verifier(InputBuffer inputBuffer, boolean regardeVersDroite, long tempsActuel) {
         List<EntreeTimestamp> buffer = inputBuffer.getBuffer();
         if (buffer.isEmpty()) return false;

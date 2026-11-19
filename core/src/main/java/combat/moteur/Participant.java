@@ -34,8 +34,31 @@ public interface Participant {
     /** Prépare un nouveau round : vie au maximum, retour à la position de départ. */
     void nouveauRound();
 
+    /**
+     * Position horizontale : le milieu du corps.
+     *
+     * @return x en pixels du monde
+     */
     float x();
+
+    /**
+     * Position verticale : les pieds (0 au sol).
+     *
+     * @return y en pixels du monde
+     */
     float y();
+
+    /**
+     * Largeur du corps (la hurtbox).
+     *
+     * @return la largeur en pixels du monde
+     */
     float largeurCorps();
+
+    /**
+     * Hauteur du corps, qui dépend de l'état (debout, accroupi, allongé).
+     *
+     * @return la hauteur en pixels du monde
+     */
     float hauteurCorps();
 }
