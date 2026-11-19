@@ -1,7 +1,24 @@
 package combat.inputs;
 
+/**
+ * Traduit une touche absolue ({@link EntreeJeu}) en touche vue depuis le combattant
+ * ({@link EntreeRelative}).
+ */
 public class InputTranslator {
- 
+
+    /** Classe utilitaire : on ne l'instancie pas. */
+    private InputTranslator() {
+    }
+
+    /**
+     * Traduit une touche selon le sens du regard. Gauche et droite deviennent avant ou
+     * arrière ; les autres touches gardent leur nom.
+     *
+     * @param entree la touche appuyée
+     * @param regardeVersDroite vrai si le combattant regarde vers la droite de l'écran
+     * @return la touche relative
+     * @throws IllegalArgumentException si la touche n'est pas gérée
+     */
     public static EntreeRelative traduire(EntreeJeu entree, boolean regardeVersDroite) {
         switch (entree) {
             case GAUCHE:

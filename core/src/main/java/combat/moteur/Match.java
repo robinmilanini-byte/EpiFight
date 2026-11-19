@@ -355,10 +355,20 @@ public class Match {
         return Collections.unmodifiableList(resultats);
     }
 
+    /**
+     * Le joueur 1 du match.
+     *
+     * @return le participant du camp J1
+     */
     public Participant getParticipant1() {
         return j1;
     }
 
+    /**
+     * Le joueur 2 du match.
+     *
+     * @return le participant du camp J2
+     */
     public Participant getParticipant2() {
         return j2;
     }
