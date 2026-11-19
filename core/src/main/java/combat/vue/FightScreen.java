@@ -42,7 +42,7 @@ public class FightScreen implements Screen {
     private static final int IMAGES_DECOR = 64;
     private static final float IMAGES_DECOR_PAR_SECONDE = 8;
     private static final float DECOR_HAUTEUR = WORLD_WIDTH * 360f / 640f;
-    private static final float DECOR_Y = -120;
+    private static final float DECOR_Y = -80;
 
     // --- Rendu : couleurs, HUD (positions par rapport au bord de l'écran) ---
     private static final Color COULEUR_FOND = new Color(0.15f, 0.15f, 0.2f, 1f);
@@ -95,6 +95,9 @@ public class FightScreen implements Screen {
     /** Mode debug (#18) : éteint au démarrage, F1 l'allume ou l'éteint. */
     private boolean debugVisible = false;
     private final RenduDebug renduDebug = new RenduDebug();
+
+    /** Éditeur de boîtes (#32) : F2 dans le mode debug. Ouvert, il remplace le combat. */
+    private EditeurBoites editeurBoites;
 
     private OrthographicCamera camera;
     private Viewport viewport;
@@ -359,8 +362,16 @@ public class FightScreen implements Screen {
 
     @Override
     public void render(float delta) {
+        if (editeurBoites != null) {
+            rendreLEditeur();
+            return;                                  // le combat est en pause tant que l'éditeur est ouvert
+        }
         if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) {
             debugVisible = !debugVisible;
+        }
+        if (debugVisible && Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+            ouvrirLEditeur();
+            return;
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
             nouveauMatch();
@@ -471,6 +482,25 @@ public class FightScreen implements Screen {
         }
     }
 
+    /** Ouvre l'éditeur de boîtes sur les coups de Poséidon. Si son fichier est illisible, on reste en combat. */
+    private void ouvrirLEditeur() {
+        try {
+            editeurBoites = new EditeurBoites("poseidon");
+        } catch (RuntimeException erreur) {
+            Gdx.app.error("EditeurBoites", "impossible d'ouvrir l'éditeur : " + erreur.getMessage());
+        }
+    }
+
+    private void rendreLEditeur() {
+        editeurBoites.render();
+        if (editeurBoites.estTermine()) {
+            editeurBoites.dispose();
+            editeurBoites = null;
+            // l'éditeur a changé la zone d'affichage : on remet celle du combat
+            viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+        }
+    }
+
     @Override
     public void resize(int width, int height) {
         viewport.update(width, height, true);
@@ -488,6 +518,9 @@ public class FightScreen implements Screen {
 
     @Override
     public void dispose() {
+        if (editeurBoites != null) {
+            editeurBoites.dispose();
+        }
         if (animJ1 != null) {
             animJ1.dispose();
         } 
