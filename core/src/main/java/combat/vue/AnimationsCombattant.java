@@ -32,6 +32,12 @@ public class AnimationsCombattant implements Disposable {
     private static final int TICKS_PAR_IMAGE_ENTREE_PROVOCATION = 6;
     private static final int TICKS_PAR_IMAGE_PROVOCATION = 10;
 
+    // Round gagné : la victoire, puis la provocation de round (si le dieu en a une)
+    private static final int DELAI_PROVOCATION_ROUND = 60;
+    private static final int DERNIERE_IMAGE_ENTREE_PROVOCATION_ROUND = 3;
+    private static final int TICKS_PAR_IMAGE_ENTREE_PROVOCATION_ROUND = 6;
+    private static final int TICKS_PAR_IMAGE_PROVOCATION_ROUND = 8;
+
     private static final int DERNIERE_IMAGE_ENTREE_VICTOIRE = 3;
     private static final int TICKS_PAR_IMAGE_ENTREE_VICTOIRE = 5;
     private static final int TICKS_PAR_IMAGE_VICTOIRE = 6;
@@ -81,7 +87,8 @@ public class AnimationsCombattant implements Disposable {
         SPECIAL("special", 9),
         TOUCHE_SPECIAL("touche_special", 9),
         DASH_AVANT("dash_avant", 9, true),     // facultatives : sans elles, la marche accélérée
-        DASH_ARRIERE("dash_arriere", 9, true);
+        DASH_ARRIERE("dash_arriere", 9, true),
+        PROVOCATION_ROUND("provocation_round", 9, true);   // facultative : sans elle, la victoire continue
 
         private final String fichier;
         private final int nombreImages;
@@ -255,6 +262,12 @@ public class AnimationsCombattant implements Disposable {
             return provocation[entreePuisAllerRetour(ticksDansLEtat - DELAI_PROVOCATION, 1,
                     DERNIERE_IMAGE_ENTREE_PROVOCATION, provocation.length - 1,
                     TICKS_PAR_IMAGE_ENTREE_PROVOCATION, TICKS_PAR_IMAGE_PROVOCATION)];
+        }
+        TextureRegion[] provocationRound = images.get(Planche.PROVOCATION_ROUND);
+        if (!gagneLeMatch && provocationRound != null && ticksDansLEtat >= DELAI_PROVOCATION_ROUND) {
+            return provocationRound[entreePuisAllerRetour(ticksDansLEtat - DELAI_PROVOCATION_ROUND, 1,
+                    DERNIERE_IMAGE_ENTREE_PROVOCATION_ROUND, provocationRound.length - 1,
+                    TICKS_PAR_IMAGE_ENTREE_PROVOCATION_ROUND, TICKS_PAR_IMAGE_PROVOCATION_ROUND)];
         }
         TextureRegion[] victoire = images.get(Planche.VICTOIRE);
         return victoire[entreePuisAllerRetour(ticksDansLEtat, 1, DERNIERE_IMAGE_ENTREE_VICTOIRE,

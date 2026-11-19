@@ -16,6 +16,7 @@ Un dossier par dieu : `assets/combattants/<dieu>/` (exemple : `assets/combattant
 | les 18 planches `.png` | 768×768 (3×3 images de 256×256), sauf `attente.png` en 256×256 |
 | `touche_special_<adversaire>.png` | facultatif : remplace `touche_special.png` quand l'adversaire est ce dieu (exemple : `poseidon/touche_special_zeus.png`, Poséidon touché par l'éclair de Zeus) |
 | `dash_avant.png`, `dash_arriere.png` | facultatifs : 3×3 images jouées une fois pendant le dash (#75). Sans elles, la marche avant accélérée (à l'envers en arrière) |
+| `provocation_round.png` | facultatif : après 1 s de victoire, jouée quand le dieu gagne un **round** (`provocation.png` reste pour la fin du match). Sans elle, la victoire continue |
 
 Format `java.util.Properties` : une ligne `cle = valeur`, `#` pour un commentaire.
 Les nombres à virgule s'écrivent avec un **point** (`3.5`, pas `3,5`).

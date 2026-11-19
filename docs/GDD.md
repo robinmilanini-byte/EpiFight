@@ -72,7 +72,7 @@ Les touches sont données par leur **position physique** : LibGDX lit la positio
 | Durée d'un round | 99 s, soit 5940 ticks. Le chrono affiché perd 1 toutes les 60 ticks |
 | Rounds gagnants | 2 (premier à 2 points) |
 | Intro de round (« Round 1… Combattez ! ») | 90 ticks : les combattants sont figés et le chrono est arrêté |
-| Fin de round (après K.O. ou temps écoulé) | 120 ticks avant le round suivant. La vie revient au maximum et les combattants retournent à leur place |
+| Fin de round (après K.O. ou temps écoulé) | 240 ticks (4 s, réglage du 19/11) avant le round suivant : le gagnant fait sa victoire, puis sa provocation de round s'il en a une. La vie revient au maximum et les combattants retournent à leur place |
 | Position de départ | Chacun à 150 px du centre de l'arène, face à face |
 
 ### Fin d'un round
