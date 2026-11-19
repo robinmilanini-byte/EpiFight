@@ -50,8 +50,6 @@ public class FightScreen implements Screen {
     private static final float HAUTEUR_SOL = 20f;
     private static final Color TEINTE_J2 = new Color(0.6f, 0.95f, 1f, 1f);
     private static final Color COULEUR_VIE = new Color(0.2f, 0.8f, 0.2f, 1f);
-    private static final Color COULEUR_HURTBOX = new Color(0.2f, 1f, 0.2f, 1f);
-    private static final Color COULEUR_HITBOX = new Color(1f, 0.9f, 0.1f, 1f);
     private static final float HUD_MARGE = 50f;
     private static final float HUD_Y = 640f;
     private static final float BARRE_VIE_LARGEUR = 400f;
@@ -94,7 +92,9 @@ public class FightScreen implements Screen {
     private static final int TICKS_COMBATTEZ = 60;
     private String annonce = "";
     private int ticksAvantEffacer;
-    private boolean boitesVisibles = true;
+    /** Mode debug (#18) : éteint au démarrage, F1 l'allume ou l'éteint. */
+    private boolean debugVisible = false;
+    private final RenduDebug renduDebug = new RenduDebug();
 
     private OrthographicCamera camera;
     private Viewport viewport;
@@ -360,7 +360,7 @@ public class FightScreen implements Screen {
     @Override
     public void render(float delta) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) {
-            boitesVisibles = !boitesVisibles;
+            debugVisible = !debugVisible;
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
             nouveauMatch();
@@ -460,19 +460,14 @@ public class FightScreen implements Screen {
             return;
         }
 
-        if (boitesVisibles) {
+        if (debugVisible) {
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-            for (Combattant c : new Combattant[] {j1, j2}) {
-                Boite corps = c.hurtbox();
-                shapeRenderer.setColor(COULEUR_HURTBOX);
-                shapeRenderer.rect(corps.x(), corps.y(), corps.largeur(), corps.hauteur());
-                Boite hitbox = c.hitboxActive();
-                if (hitbox != null) {
-                    shapeRenderer.setColor(COULEUR_HITBOX);
-                    shapeRenderer.rect(hitbox.x(), hitbox.y(), hitbox.largeur(), hitbox.hauteur());
-                }
-            }
+            renduDebug.dessinerBoites(shapeRenderer, j1, j2);
             shapeRenderer.end();
+
+            spriteBatch.begin();
+            renduDebug.dessinerTexte(spriteBatch, font, match, gaucheEcran, j1, j2);
+            spriteBatch.end();
         }
     }
 
