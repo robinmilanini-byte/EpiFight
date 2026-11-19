@@ -131,3 +131,16 @@ dont le message dit **où** est le problème :
 - **La vue** (`Gdx.files.internal`) ouvre les fichiers et passe leur texte à la Fabrique.
 - **La Fabrique** (modèle, sans LibGDX) transforme ce texte en `Statistiques` et en
   `CoupsNormaux`, puis en `Combattant`. On peut donc la tester sans fenêtre.
+
+## Cinématique du spécial (facultative)
+
+Le coup spécial d'un dieu lance sa cinématique en plein écran, puis le coup touche.
+Elle est rangée hors du dossier du combattant : `assets/cinematiques/<dieu>/`
+(exemple : `assets/cinematiques/zeus/`). Sans ce dossier, on prend `assets/cinematiques/special/`.
+
+| Fichier | Contenu |
+|---|---|
+| `000.jpg`, `001.jpg`… | les images, en 960×540, numérotées sans trou ; 1 image tous les 3 ticks (20 images par seconde) |
+| `son.wav` | facultatif : le son, en WAV PCM 16 bits (pas le WAV « étendu ») |
+
+Pour tirer les images d'une vidéo : 20 images par seconde, 960×540. 10 s de vidéo donnent 200 images.

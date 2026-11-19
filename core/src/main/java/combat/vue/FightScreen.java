@@ -4,12 +4,10 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.audio.Music;
-import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
@@ -78,13 +76,12 @@ public class FightScreen implements Screen {
     private int ticksAnnonceSpecial;
     private String annonceSpecial = "";
 
-    private static final String DOSSIER_CINEMATIQUE = "cinematiques/special/";
+    /** Le dossier de chaque joueur dans assets/combattants/ (et assets/cinematiques/). */
+    private static final String[] DOSSIERS = {"poseidon", "zeus"};
+
     private static final int TICKS_PAR_IMAGE_CINEMATIQUE = 3;
-    private static final float VOLUME_SON_CINEMATIQUE = 0.8f;
-    private Sound sonCinematique;
-    private int imagesCinematique;
-    private Texture ecranCinematique;
-    private int imageCinematiqueAffichee = -1;
+    // La cinématique du spécial de chaque joueur (celle de son dieu)
+    private final Cinematique[] cinematiques = new Cinematique[2];
     private int ticksPreparation;
     private int ticksCinematique;
     private int lanceurCinematique;
@@ -161,8 +158,10 @@ public class FightScreen implements Screen {
         ticksAnnonceSpecial = 0;
         ticksPreparation = 0;
         ticksCinematique = 0;
-        if (sonCinematique != null) {
-            sonCinematique.stop();
+        for (Cinematique cinematique : cinematiques) {
+            if (cinematique != null) {
+                cinematique.arreterSon();
+            }
         }
         etatPrecedent[0] = null;
         etatPrecedent[1] = null;
@@ -251,11 +250,10 @@ public class FightScreen implements Screen {
     }
 
     private void apresAnimationSpecial() {
-        if (imagesCinematique > 0) {
-            ticksCinematique = imagesCinematique * TICKS_PAR_IMAGE_CINEMATIQUE;
-            if (sonCinematique != null) {
-                sonCinematique.play(VOLUME_SON_CINEMATIQUE);
-            }
+        Cinematique cinematique = cinematiques[lanceurCinematique];
+        if (cinematique != null && cinematique.nombreImages() > 0) {
+            ticksCinematique = cinematique.nombreImages() * TICKS_PAR_IMAGE_CINEMATIQUE;
+            cinematique.jouerSon();
             return;
         }
         appliquerSpecialDuLanceur();
@@ -293,11 +291,12 @@ public class FightScreen implements Screen {
 
     @Override
     public void show() {
-        animJ1 = new AnimationsCombattant("poseidon", "zeus");
-        animJ2 = new AnimationsCombattant("zeus", "poseidon");
+        animJ1 = new AnimationsCombattant(DOSSIERS[0], DOSSIERS[1]);
+        animJ2 = new AnimationsCombattant(DOSSIERS[1], DOSSIERS[0]);
         sons = new SonsEtEffets();
         chargerDecor();
-        chargerCinematique();
+        cinematiques[0] = Cinematique.pour(DOSSIERS[0]);
+        cinematiques[1] = Cinematique.pour(DOSSIERS[1]);
         lancerMusique();
 
         camera = new OrthographicCamera();
@@ -307,35 +306,6 @@ public class FightScreen implements Screen {
         spriteBatch = new SpriteBatch();
         font = new BitmapFont();
         font.getData().setScale(ECHELLE_TEXTE);
-    }
-
-    private static FileHandle imageCinematique(int numero) {
-        return Gdx.files.internal(DOSSIER_CINEMATIQUE + String.format("%03d.jpg", numero));
-    }
-
-    private void chargerCinematique() {
-        while (imageCinematique(imagesCinematique).exists()) {
-            imagesCinematique++;
-        }
-        if (imagesCinematique > 0) {
-            Pixmap premiere = new Pixmap(imageCinematique(0));
-            ecranCinematique = new Texture(premiere);
-            premiere.dispose();
-            ecranCinematique.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-            imageCinematiqueAffichee = 0;
-        }
-        FileHandle son = Gdx.files.internal(DOSSIER_CINEMATIQUE + "son.wav");
-        if (son.exists()) {
-            sonCinematique = Gdx.audio.newSound(son);
-        }
-    }
-
-    private void afficherImageCinematique(int numero) {
-        if (numero == imageCinematiqueAffichee) return;
-        Pixmap image = new Pixmap(imageCinematique(numero));
-        ecranCinematique.draw(image, 0, 0);
-        image.dispose();
-        imageCinematiqueAffichee = numero;
     }
 
     private void chargerDecor() {
@@ -458,9 +428,9 @@ public class FightScreen implements Screen {
         spriteBatch.end();
 
         if (ticksCinematique > 0) {
-            int ecoule = imagesCinematique * TICKS_PAR_IMAGE_CINEMATIQUE - ticksCinematique;
-            afficherImageCinematique(Math.min(imagesCinematique - 1, ecoule / TICKS_PAR_IMAGE_CINEMATIQUE));
-            Texture imageCin = ecranCinematique;
+            Cinematique cinematique = cinematiques[lanceurCinematique];
+            int ecoule = cinematique.nombreImages() * TICKS_PAR_IMAGE_CINEMATIQUE - ticksCinematique;
+            Texture imageCin = cinematique.image(ecoule / TICKS_PAR_IMAGE_CINEMATIQUE);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
             shapeRenderer.setColor(Color.BLACK);
             shapeRenderer.rect(gaucheEcran, 0, WORLD_WIDTH, WORLD_HEIGHT);
@@ -538,11 +508,10 @@ public class FightScreen implements Screen {
                 image.dispose();
             }
         }
-        if (ecranCinematique != null) {
-            ecranCinematique.dispose();
-        }
-        if (sonCinematique != null) {
-            sonCinematique.dispose();
+        for (Cinematique cinematique : cinematiques) {
+            if (cinematique != null) {
+                cinematique.dispose();
+            }
         }
         if (musique != null) {
             musique.dispose();
