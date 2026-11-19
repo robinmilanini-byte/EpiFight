@@ -47,13 +47,18 @@ public class AnimationsCombattant implements Disposable {
     private static final int TICKS_PAR_IMAGE_DESCENTE = 2;
     private static final int TICKS_PAR_IMAGE_ACCROUPI = 6;
 
+    private static final int TICKS_PAR_IMAGE_DASH = 2;
+
     private static final int PREMIERE_IMAGE_SAUT = 4;
     private static final int DUREE_SAUT = Math.round(2 * Physique.VITESSE_SAUT / Physique.GRAVITE);
 
     public record ChocRecu(Coup coup, EntreeJeu bouton, boolean special) {
     }
 
-    /** Les planches d'images d'un combattant : nom du fichier PNG et nombre d'images. */
+    /**
+     * Les planches d'images d'un combattant : nom du fichier PNG et nombre d'images.
+     * Une planche facultative peut manquer : la vue la remplace alors par une autre.
+     */
     private enum Planche {
         ATTENTE("attente", 1),
         MARCHE_AVANT("marche_avant", 9),
@@ -72,14 +77,22 @@ public class AnimationsCombattant implements Disposable {
         VICTOIRE("victoire", 9),
         PROVOCATION("provocation", 9),
         SPECIAL("special", 9),
-        TOUCHE_SPECIAL("touche_special", 9);
+        TOUCHE_SPECIAL("touche_special", 9),
+        DASH_AVANT("dash_avant", 9, true),     // facultatives : sans elles, la marche accélérée
+        DASH_ARRIERE("dash_arriere", 9, true);
 
         private final String fichier;
         private final int nombreImages;
+        private final boolean facultative;
 
         Planche(String fichier, int nombreImages) {
+            this(fichier, nombreImages, false);
+        }
+
+        Planche(String fichier, int nombreImages, boolean facultative) {
             this.fichier = fichier;
             this.nombreImages = nombreImages;
+            this.facultative = facultative;
         }
     }
 
@@ -113,6 +126,9 @@ public class AnimationsCombattant implements Disposable {
                 if (Gdx.files.internal(parAdversaire).exists()) {
                     fichier = parAdversaire;
                 }
+            }
+            if (planche.facultative && !Gdx.files.internal(fichier).exists()) {
+                continue;
             }
             Texture texture = new Texture(fichier);
             texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
@@ -161,6 +177,7 @@ public class AnimationsCombattant implements Disposable {
                 yield imageDuCoup(combattant, attaque.coup(), attaque.tickCourant());
             }
             case MARCHE -> imageMarche(combattant, ticksDansLEtat);
+            case DASH -> imageDash((Dash) etat, ticksDansLEtat);   // la pose DASH garantit un Dash
             case SAUT -> imageSaut(ticksDansLEtat);
             case ACCROUPI -> imageAccroupi(ticksDansLEtat);
             case VICTOIRE -> imageVictoire(ticksDansLEtat, gagneLeMatch);
@@ -197,6 +214,23 @@ public class AnimationsCombattant implements Disposable {
         }
         int numero = (ticksDansLEtat / 4) % marche.length;
         return marche[marche.length - 1 - numero];
+    }
+
+    /**
+     * Dash avec sa planche (dash_avant.png ou dash_arriere.png) : elle est jouée une seule fois
+     * sur toute la durée du dash. Sans planche : la marche avant, deux fois plus vite (à l'envers
+     * en arrière).
+     */
+    private TextureRegion imageDash(Dash dash, int ticksDansLEtat) {
+        TextureRegion[] planche = images.get(dash.estAvant() ? Planche.DASH_AVANT : Planche.DASH_ARRIERE);
+        if (planche != null) {
+            int duree = dash.estAvant() ? Physique.DUREE_DASH_AVANT : Physique.DUREE_DASH_ARRIERE;
+            int numero = ticksDansLEtat * planche.length / duree;
+            return planche[Math.min(planche.length - 1, numero)];
+        }
+        TextureRegion[] marche = images.get(Planche.MARCHE_AVANT);
+        int numero = (ticksDansLEtat / TICKS_PAR_IMAGE_DASH) % marche.length;
+        return dash.estAvant() ? marche[numero] : marche[marche.length - 1 - numero];
     }
 
     private TextureRegion imageSaut(int ticksDansLEtat) {

@@ -24,6 +24,7 @@ class PoseTest {
         assertEquals(Pose.TOUCHE, new Touche(10).pose());
         assertEquals(Pose.KO, new KO().pose());
         assertEquals(Pose.VICTOIRE, new Victoire().pose());
+        assertEquals(Pose.DASH, new Dash(1).pose());
     }
 
     @Test

@@ -17,6 +17,8 @@ public enum Pose {
     DEBOUT,
     /** Marche (avant ou arrière). */
     MARCHE,
+    /** Dash (avant ou arrière). L'état est alors un {@link Dash}. */
+    DASH,
     /** Accroupi. */
     ACCROUPI,
     /** En l'air, sans coup. */

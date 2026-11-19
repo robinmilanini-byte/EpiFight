@@ -36,6 +36,18 @@ public abstract class EtatLibreAuSol implements EtatCombattant {
         return null;
     }
 
+    /**
+     * Dash, si un double appui vient d'être fait (#75). Seulement depuis {@link Debout} et
+     * {@link Marche} : pas accroupi, pas en l'air.
+     *
+     * @param combattant le combattant
+     * @return l'état dash, ou {@code null} s'il n'y a pas de double appui
+     */
+    protected static EtatCombattant dash(Combattant combattant) {
+        int sens = combattant.dashDemande();
+        return sens != 0 ? new Dash(sens) : null;
+    }
+
     @Override
     public boolean peutSeGarder() {
         return true;
