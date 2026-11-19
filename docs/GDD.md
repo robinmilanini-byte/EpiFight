@@ -170,7 +170,7 @@ Frame data de référence de **Poséidon**, le polyvalent (*provisoire*, à remp
 
 Un coup rapide fait moins mal qu'un coup lent. Un coup qui touche laisse un avantage (hitstun > actif restant + récupération) : c'est ce qui permet les combos.
 
-**Réglage du 19/11 (#21, décision de Maxim)** : démarrage et récupération de tous les coups des deux dieux **25 % plus courts** (arrondis, minimum 1). Les chiffres de référence sont ceux des fichiers `assets/combattants/<dieu>/coups.properties` ; le tableau ci-dessus garde les valeurs d'origine.
+**Réglage du 19/11 (#21, décision de Maxim)** : démarrage et récupération de tous les coups des deux dieux **25 % plus courts** (arrondis, minimum 1), et **dégâts 20 % plus faibles**. Les chiffres de référence sont ceux des fichiers `assets/combattants/<dieu>/coups.properties` ; le tableau ci-dessus garde les valeurs d'origine.
 
 ### 5.4 Garde
 
