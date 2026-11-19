@@ -294,7 +294,7 @@ public class FightScreen implements Screen {
     @Override
     public void show() {
         animJ1 = new AnimationsCombattant("poseidon");
-        animJ2 = new AnimationsCombattant("poseidon");
+        animJ2 = new AnimationsCombattant("zeus");
         sons = new SonsEtEffets();
         chargerDecor();
         chargerCinematique();
