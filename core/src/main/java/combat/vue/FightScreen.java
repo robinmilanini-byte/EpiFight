@@ -40,18 +40,13 @@ public class FightScreen implements Screen {
     private static final int IMAGES_DECOR = 64;
     private static final float IMAGES_DECOR_PAR_SECONDE = 8;
     private static final float DECOR_HAUTEUR = WORLD_WIDTH * 360f / 640f;
-    private static final float DECOR_Y = -80;
+    private static final float DECOR_Y = -40;
 
     // --- Rendu : couleurs, HUD (positions par rapport au bord de l'écran) ---
     private static final Color COULEUR_FOND = new Color(0.15f, 0.15f, 0.2f, 1f);
     private static final Color COULEUR_SOL = new Color(0.3f, 0.3f, 0.3f, 1f);
     private static final float HAUTEUR_SOL = 20f;
     private static final Color TEINTE_J2 = new Color(0.6f, 0.95f, 1f, 1f);
-    private static final Color COULEUR_VIE = new Color(0.2f, 0.8f, 0.2f, 1f);
-    private static final float HUD_MARGE = 50f;
-    private static final float HUD_Y = 640f;
-    private static final float BARRE_VIE_LARGEUR = 400f;
-    private static final float BARRE_VIE_HAUTEUR = 25f;
     private static final float CHRONO_Y = 675f;
     private static final float ANNONCE_Y = 420f;
     private static final float ECHELLE_TEXTE = 2.5f;
@@ -106,6 +101,7 @@ public class FightScreen implements Screen {
     private final GlyphLayout mesureTexte = new GlyphLayout();
 
     private SonsEtEffets sons;
+    private Hud hud;
     private Music musique;
     private Texture[] decor;
     private float tempsDecor;
@@ -295,6 +291,7 @@ public class FightScreen implements Screen {
     public void show() {
         animJ1 = new AnimationsCombattant(DOSSIERS[0], DOSSIERS[1]);
         animJ2 = new AnimationsCombattant(DOSSIERS[1], DOSSIERS[0]);
+        hud = new Hud(DOSSIERS[0], DOSSIERS[1]);
         sons = new SonsEtEffets();
         chargerDecor();
         cinematiques[0] = Cinematique.pour(DOSSIERS[0]);
@@ -380,12 +377,6 @@ public class FightScreen implements Screen {
             shapeRenderer.setColor(COULEUR_SOL);
             shapeRenderer.rect(0, 0, WORLD_WIDTH, HAUTEUR_SOL);
         }
-        shapeRenderer.setColor(COULEUR_VIE);
-        float vieJ1Width = BARRE_VIE_LARGEUR * Math.max(0, (float) j1.vie() / j1.vieMax());
-        shapeRenderer.rect(gaucheEcran + HUD_MARGE, HUD_Y, vieJ1Width, BARRE_VIE_HAUTEUR);
-
-        float vieJ2Width = BARRE_VIE_LARGEUR * Math.max(0, (float) j2.vie() / j2.vieMax());
-        shapeRenderer.rect(gaucheEcran + WORLD_WIDTH - HUD_MARGE - vieJ2Width, HUD_Y, vieJ2Width, BARRE_VIE_HAUTEUR);
         shapeRenderer.end();
 
         spriteBatch.setProjectionMatrix(camera.combined);
@@ -412,13 +403,17 @@ public class FightScreen implements Screen {
         float ancreX2 = AnimationsCombattant.ANCRE_X * ECHELLE;
         float y2 = j2.y() - AnimationsCombattant.ANCRE_Y * ECHELLE;
 
-        spriteBatch.setColor(TEINTE_J2);
+        // Teinte seulement si les deux joueurs ont le même dieu (pour les distinguer)
+        spriteBatch.setColor(DOSSIERS[0].equals(DOSSIERS[1]) ? TEINTE_J2 : Color.WHITE);
         if (j2.regardeVersDroite()) {
             spriteBatch.draw(reg2, j2.x() - ancreX2, y2, taille2, taille2);
         } else {
             spriteBatch.draw(reg2, j2.x() + ancreX2, y2, -taille2, taille2);
         }
         spriteBatch.setColor(Color.WHITE);
+
+        hud.mettreAJour(delta, j1, j2);
+        hud.dessiner(spriteBatch, gaucheEcran, WORLD_WIDTH, WORLD_HEIGHT);
 
         String texteChrono = String.valueOf(match.secondesRestantes());
         mesureTexte.setText(font, texteChrono);
@@ -514,6 +509,9 @@ public class FightScreen implements Screen {
             if (cinematique != null) {
                 cinematique.dispose();
             }
+        }
+        if (hud != null) {
+            hud.dispose();
         }
         if (musique != null) {
             musique.dispose();
