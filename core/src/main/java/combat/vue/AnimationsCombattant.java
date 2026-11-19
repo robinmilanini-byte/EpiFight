@@ -55,7 +55,10 @@ public class AnimationsCombattant implements Disposable {
     public record ChocRecu(Coup coup, EntreeJeu bouton, boolean special) {
     }
 
-    /** Les planches d'images d'un combattant : nom du fichier PNG et nombre d'images. */
+    /**
+     * Les planches d'images d'un combattant : nom du fichier PNG et nombre d'images.
+     * Une planche facultative peut manquer : la vue la remplace alors par une autre.
+     */
     private enum Planche {
         ATTENTE("attente", 1),
         MARCHE_AVANT("marche_avant", 9),
@@ -74,14 +77,21 @@ public class AnimationsCombattant implements Disposable {
         VICTOIRE("victoire", 9),
         PROVOCATION("provocation", 9),
         SPECIAL("special", 9),
-        TOUCHE_SPECIAL("touche_special", 9);
+        TOUCHE_SPECIAL("touche_special", 9),
+        DASH_AVANT("dash_avant", 9, true);   // facultative : sans elle, la marche accélérée
 
         private final String fichier;
         private final int nombreImages;
+        private final boolean facultative;
 
         Planche(String fichier, int nombreImages) {
+            this(fichier, nombreImages, false);
+        }
+
+        Planche(String fichier, int nombreImages, boolean facultative) {
             this.fichier = fichier;
             this.nombreImages = nombreImages;
+            this.facultative = facultative;
         }
     }
 
@@ -115,6 +125,9 @@ public class AnimationsCombattant implements Disposable {
                 if (Gdx.files.internal(parAdversaire).exists()) {
                     fichier = parAdversaire;
                 }
+            }
+            if (planche.facultative && !Gdx.files.internal(fichier).exists()) {
+                continue;
             }
             Texture texture = new Texture(fichier);
             texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
@@ -202,8 +215,17 @@ public class AnimationsCombattant implements Disposable {
         return marche[marche.length - 1 - numero];
     }
 
-    /** Pas encore de planche de dash : la marche avant, deux fois plus vite (à l'envers en arrière). */
+    /**
+     * Dash avant avec sa planche (dash_avant.png) : elle est jouée une seule fois sur toute la
+     * durée du dash. Sans planche, et pour le dash arrière : la marche avant, deux fois plus vite
+     * (à l'envers en arrière).
+     */
     private TextureRegion imageDash(Dash dash, int ticksDansLEtat) {
+        TextureRegion[] planche = images.get(Planche.DASH_AVANT);
+        if (dash.estAvant() && planche != null) {
+            int numero = ticksDansLEtat * planche.length / Physique.DUREE_DASH_AVANT;
+            return planche[Math.min(planche.length - 1, numero)];
+        }
         TextureRegion[] marche = images.get(Planche.MARCHE_AVANT);
         int numero = (ticksDansLEtat / TICKS_PAR_IMAGE_DASH) % marche.length;
         return dash.estAvant() ? marche[numero] : marche[marche.length - 1 - numero];
