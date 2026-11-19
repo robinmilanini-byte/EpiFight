@@ -33,6 +33,7 @@ class FichiersDesDieuxTest {
     @ParameterizedTest(name = "{0} se charge")
     @CsvSource({
         "poseidon, Poséidon",
+        "zeus, Zeus",
     })
     void lesFichiersDuDieuSeChargent(String dossier, String nomAttendu) throws IOException {
         Combattant dieu = FabriqueCombattant.creer(
