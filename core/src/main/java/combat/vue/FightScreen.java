@@ -40,12 +40,12 @@ public class FightScreen implements Screen {
     private static final int IMAGES_DECOR = 64;
     private static final float IMAGES_DECOR_PAR_SECONDE = 8;
     private static final float DECOR_HAUTEUR = WORLD_WIDTH * 360f / 640f;
-    private static final float DECOR_Y = -40;
+    private static final float DECOR_Y = -80;
 
     // --- Rendu : couleurs, HUD (positions par rapport au bord de l'écran) ---
     private static final Color COULEUR_FOND = new Color(0.15f, 0.15f, 0.2f, 1f);
     private static final Color COULEUR_SOL = new Color(0.3f, 0.3f, 0.3f, 1f);
-    private static final float HAUTEUR_SOL = 20f;
+    private static final float HAUTEUR_SOL = 100f;
     private static final Color TEINTE_J2 = new Color(0.6f, 0.95f, 1f, 1f);
     private static final float CHRONO_Y = 675f;
     private static final float ANNONCE_Y = 420f;
