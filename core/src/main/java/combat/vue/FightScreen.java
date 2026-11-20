@@ -95,6 +95,9 @@ public class FightScreen implements Screen {
 
     private OrthographicCamera camera;
     private Viewport viewport;
+    // Le HUD, le chrono, les annonces et la cinématique : une caméra fixe, sans zoom ni tremblement
+    private OrthographicCamera cameraHud;
+    private Viewport viewportHud;
     private ShapeRenderer shapeRenderer;
     private SpriteBatch spriteBatch;
     private BitmapFont font;
@@ -309,7 +312,10 @@ public class FightScreen implements Screen {
         lancerMusique();
 
         camera = new OrthographicCamera();
+        camera.zoom = CameraCombat.ZOOM;   // la caméra est rapprochée : les combattants sont plus grands
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
+        cameraHud = new OrthographicCamera();
+        viewportHud = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, cameraHud);
         shapeRenderer = new ShapeRenderer();
 
         spriteBatch = new SpriteBatch();
@@ -363,32 +369,35 @@ public class FightScreen implements Screen {
         Combattant j1 = combattant1;
         Combattant j2 = combattant2;
 
+        // Avec le zoom, la caméra voit une partie de l'arène : elle suit le milieu des deux
+        // combattants, sans montrer ce qu'il y a derrière les murs
+        float largeurVue = WORLD_WIDTH * CameraCombat.ZOOM;
+        float hauteurVue = WORLD_HEIGHT * CameraCombat.ZOOM;
         float targetX = (j1.x() + j2.x()) / 2f;
-        float minCameraX = VIEWPORT_WIDTH / 2f;
-        float maxCameraX = Physique.LARGEUR_ARENE - (VIEWPORT_WIDTH / 2f);
-
+        float minCameraX = largeurVue / 2f;
+        float maxCameraX = Physique.LARGEUR_ARENE - largeurVue / 2f;
         float cameraX = Math.max(minCameraX, Math.min(maxCameraX, targetX));
-        float gaucheEcran = cameraX - WORLD_WIDTH / 2f;
 
         // Le décor et les combattants sont dessinés avec la caméra qui tremble ; le HUD, plus bas, sans
         effetsCamera.mettreAJour(delta);
         camera.position.x = cameraX + effetsCamera.decalageX();
-        camera.position.y = WORLD_HEIGHT / 2f + effetsCamera.decalageY();
+        camera.position.y = CameraCombat.BAS_VUE + hauteurVue / 2f + effetsCamera.decalageY();
         camera.update();
 
         if (decor != null) {
             tempsDecor += delta;
             Texture image = decor[(int) (tempsDecor * IMAGES_DECOR_PAR_SECONDE) % IMAGES_DECOR];
-            // Parallaxe : le décor, un peu plus grand que l'écran, glisse moins vite que les combattants.
-            // Il est agrandi autour de y = 0 : la ligne du sol ne bouge pas.
-            float largeurDecor = WORLD_WIDTH * CameraCombat.AGRANDISSEMENT_DECOR;
+            // Parallaxe : le décor, à peine plus large que la vue, glisse moins vite que les combattants.
+            // Sa hauteur suit ses proportions, et la ligne du sol reste en y = 0 (même rapport que DECOR_Y).
+            float largeurDecor = CameraCombat.largeurDecor(largeurVue, Physique.LARGEUR_ARENE);
+            float hauteurDecor = largeurDecor * DECOR_HAUTEUR / WORLD_WIDTH;
             float centreCamera = (minCameraX + maxCameraX) / 2f;
-            float xDecor = gaucheEcran - (largeurDecor - WORLD_WIDTH) / 2f
+            float xDecor = cameraX - largeurDecor / 2f
                     + CameraCombat.decalageParallaxe(cameraX, centreCamera, CameraCombat.FACTEUR_PARALLAXE);
+            float yDecor = hauteurDecor * DECOR_Y / DECOR_HAUTEUR;
             spriteBatch.setProjectionMatrix(camera.combined);
             spriteBatch.begin();
-            spriteBatch.draw(image, xDecor, DECOR_Y * CameraCombat.AGRANDISSEMENT_DECOR,
-                    largeurDecor, DECOR_HAUTEUR * CameraCombat.AGRANDISSEMENT_DECOR);
+            spriteBatch.draw(image, xDecor, yDecor, largeurDecor, hauteurDecor);
             spriteBatch.end();
         }
 
@@ -434,21 +443,19 @@ public class FightScreen implements Screen {
         spriteBatch.setColor(Color.WHITE);
         spriteBatch.end();
 
-        // Le HUD et les textes ne tremblent pas : on remet la caméra à sa place
-        camera.position.set(cameraX, WORLD_HEIGHT / 2f, 0);
-        camera.update();
-        spriteBatch.setProjectionMatrix(camera.combined);
+        // Le HUD et les textes ne zooment pas et ne tremblent pas : caméra fixe, l'écran va de 0 à WORLD_WIDTH
+        spriteBatch.setProjectionMatrix(cameraHud.combined);
         spriteBatch.begin();
 
         hud.mettreAJour(delta, j1, j2);
-        hud.dessiner(spriteBatch, gaucheEcran, WORLD_WIDTH, WORLD_HEIGHT);
+        hud.dessiner(spriteBatch, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
         String texteChrono = String.valueOf(match.secondesRestantes());
         mesureTexte.setText(font, texteChrono);
-        font.draw(spriteBatch, texteChrono, camera.position.x - mesureTexte.width / 2f, CHRONO_Y);
+        font.draw(spriteBatch, texteChrono, WORLD_WIDTH / 2f - mesureTexte.width / 2f, CHRONO_Y);
 
         mesureTexte.setText(font, annonce);
-        font.draw(spriteBatch, annonce, camera.position.x - mesureTexte.width / 2f, ANNONCE_Y);
+        font.draw(spriteBatch, annonce, WORLD_WIDTH / 2f - mesureTexte.width / 2f, ANNONCE_Y);
 
         spriteBatch.end();
 
@@ -456,23 +463,26 @@ public class FightScreen implements Screen {
             Cinematique cinematique = cinematiques[lanceurCinematique];
             int ecoule = cinematique.nombreImages() * TICKS_PAR_IMAGE_CINEMATIQUE - ticksCinematique;
             Texture imageCin = cinematique.image(ecoule / TICKS_PAR_IMAGE_CINEMATIQUE);
+            shapeRenderer.setProjectionMatrix(cameraHud.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
             shapeRenderer.setColor(Color.BLACK);
-            shapeRenderer.rect(gaucheEcran, 0, WORLD_WIDTH, WORLD_HEIGHT);
+            shapeRenderer.rect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
             shapeRenderer.end();
             spriteBatch.begin();
-            spriteBatch.draw(imageCin, camera.position.x - VIEWPORT_WIDTH / 2f, 0, VIEWPORT_WIDTH, WORLD_HEIGHT);
+            spriteBatch.draw(imageCin, WORLD_WIDTH / 2f - VIEWPORT_WIDTH / 2f, 0, VIEWPORT_WIDTH, WORLD_HEIGHT);
             spriteBatch.end();
             return;
         }
 
         if (debugVisible) {
+            // Les boîtes avec la caméra du combat (sur les combattants), le texte avec celle du HUD
+            shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
             renduDebug.dessinerBoites(shapeRenderer, j1, j2);
             shapeRenderer.end();
 
             spriteBatch.begin();
-            renduDebug.dessinerTexte(spriteBatch, font, match, gaucheEcran, j1, j2);
+            renduDebug.dessinerTexte(spriteBatch, font, match, 0, j1, j2);
             spriteBatch.end();
         }
     }
@@ -493,12 +503,14 @@ public class FightScreen implements Screen {
             editeurBoites = null;
             // l'éditeur a changé la zone d'affichage : on remet celle du combat
             viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+            viewportHud.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
         }
     }
 
     @Override
     public void resize(int width, int height) {
         viewport.update(width, height, true);
+        viewportHud.update(width, height, true);
     }
 
     @Override public void pause() {}

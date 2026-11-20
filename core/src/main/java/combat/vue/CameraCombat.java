@@ -20,8 +20,14 @@ public class CameraCombat {
 
     /** Le décor glisse à cette part de la vitesse de la caméra (0 : fixe à l'écran, 1 : comme les combattants). */
     public static final float FACTEUR_PARALLAXE = 0.5f;
-    /** Le décor est agrandi de ce facteur pour que ses bords ne se voient jamais quand il glisse. */
-    public static final float AGRANDISSEMENT_DECOR = 1.1f;
+    /**
+     * Zoom de la caméra du combat : 0,7 montre 70 % de la largeur et de la hauteur habituelles,
+     * donc tout ce qui est dans l'arène (combattants, décor) paraît 1,43 fois plus grand.
+     * Le modèle ne change pas ; l'écart maximal (Physique.ECART_MAX) garde les deux à l'écran.
+     */
+    public static final float ZOOM = 0.7f;
+    /** Bas de la vue, en y du monde : 0 = les pieds au bas de l'écran. Négatif : on voit un peu de sol. */
+    public static final float BAS_VUE = -20f;
 
     /** Tremblement d'un coup moyen. */
     public static final float AMPLITUDE_MOYEN = 4f;
@@ -48,6 +54,19 @@ public class CameraCombat {
      */
     public static float decalageParallaxe(float cameraX, float centre, float facteur) {
         return -(cameraX - centre) * facteur;
+    }
+
+    /**
+     * Largeur du décor pour qu'il couvre toujours la vue : la vue, plus de chaque côté ce dont il
+     * glisse au maximum (parallaxe) et la plus forte secousse.
+     *
+     * @param largeurVue largeur de ce que voit la caméra, en pixels du monde
+     * @param largeurArene largeur de l'arène, en pixels du monde
+     * @return la largeur à donner au décor
+     */
+    public static float largeurDecor(float largeurVue, float largeurArene) {
+        float glissementMax = FACTEUR_PARALLAXE * (largeurArene - largeurVue) / 2;
+        return largeurVue + 2 * (glissementMax + AMPLITUDE_SPECIAL);
     }
 
     /**

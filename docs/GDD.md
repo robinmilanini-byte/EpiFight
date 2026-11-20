@@ -142,7 +142,7 @@ Le modèle avance de **60 ticks par seconde**, quelle que soit la vitesse d'affi
 | Dash avant | 2 appuis sur avant en 12 ticks au plus ; 18 ticks à 9 px/tick (environ 160 px) |
 | Dash arrière | 2 appuis sur arrière en 12 ticks au plus ; 15 ticks à 8 px/tick (120 px) |
 | Largeur de l'arène | 1600 px, avec des murs aux deux bords |
-| Écart maximal entre les combattants | 800 px (la largeur de la vue de la caméra) |
+| Écart maximal entre les combattants | 800 px : celui qui recule au-delà est retenu, l'autre ne bouge pas (#83). La caméra est rapprochée (zoom 0,7, vue de 1120 px) et les deux restent à l'écran |
 
 - Il n'y a ni double saut, ni course, ni contrôle en l'air.
 - **Dash** (#75, décision de Maxim du 19/11) : seulement depuis debout ou la marche (ni accroupi, ni en l'air). Pendant le dash, le combattant ne peut ni attaquer, ni se garder, ni se retourner. Une autre direction horizontale entre les deux appuis annule le dash.

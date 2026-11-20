@@ -23,12 +23,20 @@ class CameraCombatTest {
     }
 
     @Test
-    void leDecorAgranditCouvreToujoursLEcran() {
-        // La caméra va de 640 à 960 : le décor glisse au plus de 160 × 0,5 = 80,
-        // et il dépasse l'écran de (1,1 - 1) × 1600 / 2 = 80 de chaque côté
-        float glissementMax = Math.abs(CameraCombat.decalageParallaxe(960, 800, CameraCombat.FACTEUR_PARALLAXE));
-        float marge = (CameraCombat.AGRANDISSEMENT_DECOR - 1f) * 1600 / 2;
-        assertTrue(glissementMax <= marge + 0.001f);
+    void leDecorCouvreToujoursLaVueMemeQuandIlGlisseEtTremble() {
+        // Vue zoomée : 1600 × 0,7 = 1120 de large ; la caméra va de 560 à 1040 dans une arène de 1600
+        float largeurVue = 1600 * CameraCombat.ZOOM;
+        float largeurDecor = CameraCombat.largeurDecor(largeurVue, 1600);
+        float centre = 800;
+        for (float cameraX : new float[] {largeurVue / 2, centre, 1600 - largeurVue / 2}) {
+            for (float secousse : new float[] {-CameraCombat.AMPLITUDE_SPECIAL, 0, CameraCombat.AMPLITUDE_SPECIAL}) {
+                float xDecor = cameraX - largeurDecor / 2
+                        + CameraCombat.decalageParallaxe(cameraX, centre, CameraCombat.FACTEUR_PARALLAXE);
+                float gaucheVue = cameraX + secousse - largeurVue / 2;
+                assertTrue(xDecor <= gaucheVue + 0.001f, "bord gauche visible pour la caméra en " + cameraX);
+                assertTrue(xDecor + largeurDecor >= gaucheVue + largeurVue - 0.001f, "bord droit visible en " + cameraX);
+            }
+        }
     }
 
     @Test

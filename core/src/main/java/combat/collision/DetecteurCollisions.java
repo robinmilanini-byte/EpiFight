@@ -18,7 +18,7 @@ public final class DetecteurCollisions {
 
     /**
      * Toute l'étape 4 du tick (GDD § 5.1), dans l'ordre : les coups qui touchent, puis les corps
-     * qui se repoussent, puis chacun se tourne vers l'autre. C'est ce que reçoit le Match :
+     * qui se repoussent, puis l'écart maximal, puis chacun se tourne vers l'autre. C'est ce que reçoit le Match :
      * {@code new Match(j1, j2, () -> DetecteurCollisions.resoudre(j1, j2))}.
      *
      * @param j1 le joueur 1
@@ -28,6 +28,7 @@ public final class DetecteurCollisions {
     public static int resoudre(Combattant j1, Combattant j2) {
         int gel = resoudreTouches(j1, j2);
         separer(j1, j2);
+        limiterEcart(j1, j2);
         j1.regarderVers(j2.x());
         j2.regarderVers(j1.x());
         return gel;
@@ -86,6 +87,30 @@ public final class DetecteurCollisions {
         // le défenseur reçoit le coup : dégâts ou garde, recul
         defenseur.subirCoup(attaque.coup(), attaquant);
         return attaque.coup().frameData().hitstop();
+    }
+
+    /**
+     * Empêche les combattants de s'éloigner de plus de {@link Physique#ECART_MAX} : l'écart en
+     * trop est repris à celui qui s'est éloigné pendant ce tick (comme dans Street Fighter, celui
+     * qui recule est retenu, l'autre ne bouge pas). Si les deux se sont éloignés, chacun en
+     * proportion ; si aucun (par exemple placés trop loin), moitié-moitié.
+     *
+     * @param a un combattant
+     * @param b l'autre
+     */
+    public static void limiterEcart(Combattant a, Combattant b) {
+        float exces = Math.abs(a.x() - b.x()) - Physique.ECART_MAX;
+        if (exces <= 0) {
+            return;
+        }
+        float sens = a.x() >= b.x() ? 1 : -1;   // a est à droite de b : s'éloigner, c'est aller à droite
+        float eloignementA = Math.max(0, (a.x() - a.xAvantTick()) * sens);
+        float eloignementB = Math.max(0, (b.x() - b.xAvantTick()) * -sens);
+        float total = eloignementA + eloignementB;
+        float partA = total > 0 ? eloignementA / total : 0.5f;
+        // Revenir vers l'autre, c'est s'éloigner de son mur : deplacer ne peut pas être bloqué ici
+        a.deplacer(-sens * exces * partA);
+        b.deplacer(sens * exces * (1 - partA));
     }
 
     /**

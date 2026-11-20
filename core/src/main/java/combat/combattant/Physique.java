@@ -60,6 +60,11 @@ public final class Physique {
      * l'adversaire : il peut lui sauter par-dessus.
      */
     public static final float HAUTEUR_SANS_POUSSEE = 40;
+    /**
+     * Écart maximal entre les deux combattants (GDD § 5.2) : ils restent tous les deux à l'écran,
+     * même quand la caméra est rapprochée. Celui qui recule au-delà est retenu.
+     */
+    public static final float ECART_MAX = 800;
 
     private Physique() {
         // Que des constantes : on ne crée pas d'objet Physique.
