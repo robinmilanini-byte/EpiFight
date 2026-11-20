@@ -56,9 +56,9 @@ public class PlayerControls {
     public static final int P2_HP = Input.Keys.P;
 
     /** Joueur 2 : pied léger. */
-    public static final int P2_LK = Input.Keys.J;
+    public static final int P2_LK = Input.Keys.K;
     /** Joueur 2 : pied moyen. */
-    public static final int P2_MK = Input.Keys.K;
+    public static final int P2_MK = Input.Keys.L;
     /** Joueur 2 : pied fort. */
-    public static final int P2_HK = Input.Keys.L;
+    public static final int P2_HK = Input.Keys.SEMICOLON;
 }
