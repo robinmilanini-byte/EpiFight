@@ -30,6 +30,17 @@ Les touches sont données par leur **position** sur le clavier, avec les lettres
 
 Pour se garder, on recule. Un double appui sur avant ou sur arrière lance un dash.
 
+### À la manette Xbox
+
+Le clavier et la manette marchent en même temps. La première manette branchée joue le joueur 1, la deuxième le joueur 2 ; on peut en brancher une en cours de partie.
+
+| Action | Manette Xbox |
+|---|---|
+| Déplacement, saut, accroupi | croix ou stick gauche |
+| Poing léger / moyen / fort | X / Y / RB |
+| Pied léger / moyen / fort | A / B / RT |
+| Spécial | X et Y en même temps |
+
 ## Mode debug et éditeur de boîtes
 
 - **F1** : affiche ou cache le mode debug (boîtes de collision, état, numéro de tick).
