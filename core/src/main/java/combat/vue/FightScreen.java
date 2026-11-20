@@ -449,10 +449,10 @@ public class FightScreen implements Screen {
         }
     }
 
-    /** Ouvre l'éditeur de boîtes sur les coups de Poséidon. Si son fichier est illisible, on reste en combat. */
+    /** Ouvre l'éditeur de boîtes sur les coups du personnage. Si son fichier est illisible, on reste en combat. */
     private void ouvrirLEditeur() {
         try {
-            editeurBoites = new EditeurBoites("poseidon");
+            editeurBoites = new EditeurBoites(DOSSIERS);
         } catch (RuntimeException erreur) {
             Gdx.app.error("EditeurBoites", "impossible d'ouvrir l'éditeur : " + erreur.getMessage());
         }

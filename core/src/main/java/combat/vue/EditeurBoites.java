@@ -23,6 +23,7 @@ import combat.coup.CoupsNormaux;
 import combat.coup.FichierCoups;
 import combat.inputs.EntreeJeu;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -33,7 +34,9 @@ import java.util.Map;
  *
  * <p>Il montre en grand une image de la planche d'un coup, et on y trace la hitbox à la souris.
  * Il écrit ensuite les valeurs 10 à 13 de la ligne du coup dans {@code coups.properties}
- * (voir {@code docs/format-combattant.md}) : le jeu les lira au prochain lancement.</p>
+ * (voir {@code docs/format-combattant.md}) : le jeu les lira au prochain lancement.
+ * Tab passe d'un dieu à l'autre ; l'image d'impact proposée au départ est celle du dieu
+ * (clé {@code impact.<bouton>} de son {@code animations.properties}).</p>
  *
  * <p>Ce n'est pas un {@code Screen} : l'écran de combat lui passe la main tant qu'il est
  * ouvert, sans recharger ses images ni sa musique. Toute la logique du fichier et des
@@ -50,9 +53,25 @@ public final class EditeurBoites implements Disposable {
         AUCUN, TRACER, DEPLACER
     }
 
+    /** Ce qu'on sait d'un dieu : son fichier de coups, ses hitbox, ses images d'impact et ses planches. */
+    private static final class Dieu {
+        private final String dossier;
+        private final String chemin;
+        private String texte;
+        private final Map<String, Boite> dansLeFichier = new HashMap<>();
+        private final Map<EntreeJeu, Integer> imagesImpact = new EnumMap<>(EntreeJeu.class);
+        private final Map<String, TextureRegion[]> imagesParPlanche = new HashMap<>();
+
+        private Dieu(String dossier) {
+            this.dossier = dossier;
+            this.chemin = "combattants/" + dossier + "/coups.properties";
+        }
+    }
+
     private static final String[] POSITIONS = {"debout", "accroupi", "saute"};
     private static final int IMAGES_PAR_PLANCHE = 9;
     private static final int IMAGES_PAR_LIGNE = 3;
+    private static final String FICHIER_ANIMATIONS = "animations.properties";
 
     /** Un pixel de l'image vaut ceci dans le monde : le même calcul que l'écran de combat. */
     private static final float ECHELLE = Physique.HAUTEUR_DEBOUT / AnimationsCombattant.HAUTEUR_DESSIN;
@@ -68,15 +87,11 @@ public final class EditeurBoites implements Disposable {
     private static final Color REMPLISSAGE = new Color(1f, 0.1f, 0.1f, 0.30f);
     private static final Color LIGNE_REPERE = new Color(0f, 0.9f, 0.9f, 0.8f);
 
-    private final String dossier;
-    private final String chemin;
+    private final List<Dieu> dieux = new ArrayList<>();
     private final List<CoupEditable> coups = new ArrayList<>();
-    private final Map<String, TextureRegion[]> imagesParPlanche = new HashMap<>();
     private final List<Texture> textures = new ArrayList<>();
 
-    /** Les hitbox telles qu'elles sont dans le fichier. */
-    private final Map<String, Boite> dansLeFichier = new HashMap<>();
-    /** Les hitbox modifiées pas encore enregistrées. */
+    /** Les hitbox du dieu affiché modifiées et pas encore enregistrées (on ne change de dieu qu'une fois vide). */
     private final Map<String, Boite> modifiees = new HashMap<>();
 
     private final OrthographicCamera camera = new OrthographicCamera();
@@ -84,7 +99,7 @@ public final class EditeurBoites implements Disposable {
     private final SpriteBatch lot = new SpriteBatch();
     private final BitmapFont police = new BitmapFont();
 
-    private String texte;
+    private int indexDieu;
     private int indexCoup;
     private int indexImage;
     private String message = "";
@@ -103,23 +118,27 @@ public final class EditeurBoites implements Disposable {
     private float zoom = 1f;
 
     /**
-     * Ouvre l'éditeur sur les coups d'un dieu.
+     * Ouvre l'éditeur sur les coups d'un ou de plusieurs dieux.
      *
-     * @param dossier le dossier du dieu dans {@code assets/combattants/}, par exemple {@code poseidon}
-     * @throws IllegalArgumentException si {@code coups.properties} est illisible ou incomplet
-     *         (le message dit où)
+     * @param dossiers les dossiers des dieux dans {@code assets/combattants/}, par exemple
+     *        {@code poseidon} et {@code zeus} ; l'éditeur s'ouvre sur le premier
+     * @throws IllegalArgumentException si aucun dossier n'est donné, ou si un fichier est
+     *         illisible ou incomplet (le message dit où)
      */
-    public EditeurBoites(String dossier) {
-        this.dossier = dossier;
-        this.chemin = "combattants/" + dossier + "/coups.properties";
+    public EditeurBoites(String... dossiers) {
         try {
-            this.texte = Gdx.files.internal(chemin).readString("UTF-8");
+            if (dossiers.length == 0) {
+                throw new IllegalArgumentException("l'éditeur de boîtes a besoin d'au moins un dieu");
+            }
             for (EntreeJeu bouton : CoupsNormaux.BOUTONS) {
                 for (String position : POSITIONS) {
                     coups.add(new CoupEditable(bouton.name().toLowerCase(Locale.ROOT) + "." + position, bouton));
                 }
             }
-            relireLeFichier();
+            for (String dossier : dossiers) {
+                dieux.add(lireLeDieu(dossier));
+            }
+            indexImage = imageImpact(coupCourant().bouton());
         } catch (RuntimeException erreur) {
             dispose();                               // les outils de dessin sont déjà créés : on les libère
             throw erreur;
@@ -146,6 +165,9 @@ public final class EditeurBoites implements Disposable {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             quitter();
             return;
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.TAB)) {
+            changerDeDieu();
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN)) {
             changerDeCoup(1);
@@ -175,6 +197,20 @@ public final class EditeurBoites implements Disposable {
             return;
         }
         termine = true;
+    }
+
+    private void changerDeDieu() {
+        if (geste != Geste.AUCUN || dieux.size() < 2) {
+            return;
+        }
+        if (!modifiees.isEmpty()) {
+            message = "Ctrl+S pour enregistrer ou Suppr pour annuler, avant de changer de dieu.";
+            return;
+        }
+        sortieDemandee = false;
+        indexDieu = (indexDieu + 1) % dieux.size();
+        indexImage = imageImpact(coupCourant().bouton());      // l'image d'impact n'est pas la même d'un dieu à l'autre
+        message = "";
     }
 
     private void changerDeCoup(int pas) {
@@ -279,32 +315,51 @@ public final class EditeurBoites implements Disposable {
             message = "Rien à enregistrer.";
             return;
         }
+        Dieu dieu = dieuCourant();
         try {
-            String nouveau = texte;
+            String nouveau = dieu.texte;
             for (Map.Entry<String, Boite> modification : modifiees.entrySet()) {
                 nouveau = FichierCoups.remplacerHitbox(nouveau, modification.getKey(), modification.getValue());
             }
-            FileHandle fichier = Gdx.files.local(chemin);
+            FileHandle fichier = Gdx.files.local(dieu.chemin);
             fichier.writeString(nouveau, false, "UTF-8");
             int nombre = modifiees.size();
-            texte = nouveau;
+            dieu.texte = nouveau;
             modifiees.clear();
-            relireLeFichier();
+            relireLesHitbox(dieu);
             sortieDemandee = false;
-            message = nombre + " coup(s) enregistré(s) dans " + chemin + " : relance le jeu pour les voir en combat.";
+            message = nombre + " coup(s) enregistré(s) dans " + dieu.chemin + " : relance le jeu pour les voir en combat.";
         } catch (RuntimeException erreur) {
             message = "Échec de l'enregistrement : " + erreur.getMessage();
         }
     }
 
-    private void relireLeFichier() {
-        dansLeFichier.clear();
+    /** Lit les fichiers d'un dieu : ses coups, et ses images d'impact (animations.properties, facultatif). */
+    private Dieu lireLeDieu(String dossier) {
+        Dieu dieu = new Dieu(dossier);
+        dieu.texte = Gdx.files.internal(dieu.chemin).readString("UTF-8");
+        relireLesHitbox(dieu);
+
+        FileHandle animations = Gdx.files.internal("combattants/" + dossier + "/" + FICHIER_ANIMATIONS);
+        ImagesCles cles = animations.exists() ? ImagesCles.lire(animations.readString("UTF-8")) : ImagesCles.parDefaut();
+        for (EntreeJeu bouton : CoupsNormaux.BOUTONS) {
+            dieu.imagesImpact.put(bouton, cles.indice("impact." + bouton.name().toLowerCase(Locale.ROOT), impactParDefaut(bouton)));
+        }
+        return dieu;
+    }
+
+    private void relireLesHitbox(Dieu dieu) {
+        dieu.dansLeFichier.clear();
         for (CoupEditable coup : coups) {
-            dansLeFichier.put(coup.cle(), FichierCoups.lireHitbox(texte, coup.cle()));
+            dieu.dansLeFichier.put(coup.cle(), FichierCoups.lireHitbox(dieu.texte, coup.cle()));
         }
     }
 
     // --- état courant ---
+
+    private Dieu dieuCourant() {
+        return dieux.get(indexDieu);
+    }
 
     private CoupEditable coupCourant() {
         return coups.get(indexCoup);
@@ -317,12 +372,12 @@ public final class EditeurBoites implements Disposable {
         }
         String cle = coupCourant().cle();
         Boite modifiee = modifiees.get(cle);
-        return modifiee != null ? modifiee : dansLeFichier.get(cle);
+        return modifiee != null ? modifiee : dieuCourant().dansLeFichier.get(cle);
     }
 
     // --- planches ---
 
-    // À garder en phase avec AnimationsCombattant (planche et image d'impact de chaque bouton)
+    // À garder en phase avec AnimationsCombattant (planche de chaque bouton)
     private static String fichierDeLaPlanche(EntreeJeu bouton) {
         return switch (bouton) {
             case POING_LEGER -> "poing";
@@ -335,7 +390,13 @@ public final class EditeurBoites implements Disposable {
         };
     }
 
-    private static int imageImpact(EntreeJeu bouton) {
+    /** L'image (à partir de 0) où le coup touche, pour le dieu affiché : animations.properties, sinon Poséidon. */
+    private int imageImpact(EntreeJeu bouton) {
+        return dieuCourant().imagesImpact.get(bouton);
+    }
+
+    // À garder en phase avec les valeurs par défaut de AnimationsCombattant (celles de Poséidon)
+    private static int impactParDefaut(EntreeJeu bouton) {
         return switch (bouton) {
             case POING_LEGER -> 8;
             case POING_MOYEN -> 7;
@@ -347,13 +408,14 @@ public final class EditeurBoites implements Disposable {
     }
 
     private TextureRegion imageCourante() {
+        Dieu dieu = dieuCourant();
         String fichier = fichierDeLaPlanche(coupCourant().bouton());
-        TextureRegion[] images = imagesParPlanche.computeIfAbsent(fichier, this::chargerLaPlanche);
+        TextureRegion[] images = dieu.imagesParPlanche.computeIfAbsent(fichier, nom -> chargerLaPlanche(dieu, nom));
         return images[indexImage];
     }
 
-    private TextureRegion[] chargerLaPlanche(String fichier) {
-        Texture texture = new Texture(Gdx.files.internal("combattants/" + dossier + "/" + fichier + ".png"));
+    private TextureRegion[] chargerLaPlanche(Dieu dieu, String fichier) {
+        Texture texture = new Texture(Gdx.files.internal("combattants/" + dieu.dossier + "/" + fichier + ".png"));
         texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         textures.add(texture);
         int taille = AnimationsCombattant.TAILLE_IMAGE;
@@ -443,7 +505,7 @@ public final class EditeurBoites implements Disposable {
 
         lot.begin();
         police.setColor(Color.WHITE);
-        police.draw(lot, "Coup : " + coup.cle() + "   (" + (indexCoup + 1) + "/" + coups.size() + ")"
+        police.draw(lot, "Dieu : " + dieuCourant().dossier + "   Coup : " + coup.cle() + "   (" + (indexCoup + 1) + "/" + coups.size() + ")"
                 + "     Image " + (indexImage + 1) + "/" + IMAGES_PAR_PLANCHE + impact, 20, hauteur - 15);
         police.setColor(modifie ? Color.YELLOW : Color.WHITE);
         police.draw(lot, String.format(Locale.ROOT, "Hitbox : x = %.1f   y = %.1f   largeur = %.1f   hauteur = %.1f%s",
@@ -453,7 +515,7 @@ public final class EditeurBoites implements Disposable {
         police.draw(lot, message, 20, hauteur - 61);
         police.setColor(Color.LIGHT_GRAY);
         police.draw(lot, "Souris : glisser dans le vide = tracer la hitbox, glisser dans la boite = la deplacer", 20, 40);
-        police.draw(lot, "Haut/Bas : coup     Gauche/Droite : image     Suppr : annuler la modification     Ctrl+S : enregistrer     Echap : retour",
+        police.draw(lot, "Tab : dieu     Haut/Bas : coup     Gauche/Droite : image     Suppr : annuler     Ctrl+S : enregistrer     Echap : retour",
                 20, 20);
         police.setColor(Color.WHITE);
         lot.end();
