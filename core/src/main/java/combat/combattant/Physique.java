@@ -65,6 +65,11 @@ public final class Physique {
      * même quand la caméra est rapprochée. Celui qui recule au-delà est retenu.
      */
     public static final float ECART_MAX = 800;
+    /**
+     * Rayon de la zone du spécial : un demi-cercle autour des pieds du lanceur. Si le corps de
+     * l'adversaire est dedans à la fin de l'animation, le spécial touche (#38).
+     */
+    public static final float RAYON_SPECIAL = 300;
 
     private Physique() {
         // Que des constantes : on ne crée pas d'objet Physique.

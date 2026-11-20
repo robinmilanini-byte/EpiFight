@@ -90,6 +90,20 @@ public final class DetecteurCollisions {
     }
 
     /**
+     * Indique si l'adversaire est dans la zone du spécial : un demi-cercle de rayon
+     * {@link Physique#RAYON_SPECIAL} autour des pieds du lanceur, qui doit toucher son corps.
+     * Un adversaire à terre (invulnérable) n'est jamais touché.
+     *
+     * @param lanceur celui qui lance le spécial
+     * @param cible l'adversaire
+     * @return vrai si le spécial touche
+     */
+    public static boolean dansLaZoneSpeciale(Combattant lanceur, Combattant cible) {
+        return !cible.estInvulnerable()
+                && cible.hurtbox().distanceAuPoint(lanceur.x(), lanceur.y()) <= Physique.RAYON_SPECIAL;
+    }
+
+    /**
      * Empêche les combattants de s'éloigner de plus de {@link Physique#ECART_MAX} : l'écart en
      * trop est repris à celui qui s'est éloigné pendant ce tick (comme dans Street Fighter, celui
      * qui recule est retenu, l'autre ne bouge pas). Si les deux se sont éloignés, chacun en

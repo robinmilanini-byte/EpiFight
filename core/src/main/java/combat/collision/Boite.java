@@ -27,6 +27,23 @@ public record Boite(float x, float y, float largeur, float hauteur) {
     }
 
     /**
+     * Distance entre un point et la boîte : 0 si le point est dedans, sinon la distance au point
+     * le plus proche du bord.
+     *
+     * @param px x du point, en pixels du monde
+     * @param py y du point, en pixels du monde
+     * @return la distance, en pixels du monde
+     */
+    public float distanceAuPoint(float px, float py) {
+        // le point de la boîte le plus proche : on « colle » le point dans la boîte
+        float procheX = Math.max(x, Math.min(px, x + largeur));
+        float procheY = Math.max(y, Math.min(py, y + hauteur));
+        float dx = px - procheX;
+        float dy = py - procheY;
+        return (float) Math.sqrt(dx * dx + dy * dy);
+    }
+
+    /**
      * Place cette boîte, décrite par rapport au combattant, dans le monde.
      * La boîte est décrite comme s'il regardait à droite : x = distance devant le milieu
      * du corps, y = hauteur au-dessus des pieds. S'il regarde à gauche, elle est retournée

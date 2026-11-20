@@ -35,6 +35,7 @@ public class Combattant implements Participant {
     private EntreeJeu dernierAppuiHorizontal;
     private long tickDernierAppuiHorizontal;
     private int dashEnAttente;
+    private boolean specialDisponible = true;   // le spécial sert une fois par round (#38)
     private int vie;
     private float x;
     private float xAvantTick;   // position au début du tick : qui s'est éloigné ? (écart maximal)
@@ -151,6 +152,7 @@ public class Combattant implements Participant {
         ticksLus = 0;
         dernierAppuiHorizontal = null;
         dashEnAttente = 0;
+        specialDisponible = true;
         etat = new Debout();
     }
 
@@ -176,6 +178,29 @@ public class Combattant implements Participant {
     @Override
     public float x() {
         return x;
+    }
+
+    /**
+     * Indique si le spécial peut encore servir dans ce round.
+     *
+     * @return vrai s'il n'a pas encore été utilisé depuis le début du round
+     */
+    public boolean specialDisponible() {
+        return specialDisponible;
+    }
+
+    /**
+     * Utilise le spécial, s'il est encore disponible : il ne sert qu'une fois par round, qu'il
+     * touche ou non. Il revient au round suivant ({@link #nouveauRound()}).
+     *
+     * @return vrai s'il était disponible (il ne l'est plus), faux s'il a déjà servi
+     */
+    public boolean utiliserSpecial() {
+        if (!specialDisponible) {
+            return false;
+        }
+        specialDisponible = false;
+        return true;
     }
 
     /**
