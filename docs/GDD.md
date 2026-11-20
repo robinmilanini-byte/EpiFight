@@ -3,14 +3,25 @@
 > Version 1 (lun. 2/11). Issue #4. Relu par : Robin (à faire).
 > Version 2 (mer. 4/11). Relu par : Robin
 > Version 3 (lun. 9/11). Relu par : Robin
+> Version 4 (ven. 20/11). Mise à jour de l'état réel du jeu après les décisions de Maxim du 19/11 : le jeu compte **deux dieux** et les effets (#28, #29, #30) sont en suspens. Mise à jour par : Robin.
 > Toutes les durées sont en **ticks** : 1 tick = 1/60 s. Les distances sont en **pixels du monde** (unités du modèle, pas de l'écran).
 > Les valeurs marquées *provisoire* seront réglées en jouant (#21) et reportées ici.
+
+## État d'avancement (ven. 20/11)
+
+Ce tableau dit où en est le jeu (relevé dans le code du dépôt). Le reste du document décrit le jeu voulu ; chaque partie indique ce qui est **fait**, **pas fait** ou **en suspens**.
+
+| État | Contenu |
+|---|---|
+| **Fait** | boucle à pas fixe ; machine à états (dont le dash et l'état « à terre ») ; coups en données (`coups.properties` et `FabriqueCombattant`) ; collisions hitbox / hurtbox / pushbox ; rounds, chrono, K.O., temps écoulé, double K.O. ; garde ; gel (hitstop) ; 2 dieux jouables (Poséidon J1, Zeus J2) ; spécial en cinématique ; HUD de combat (vie, portraits) ; sons ; mode debug (F1) et éditeur de boîtes (F2) ; 2 joueurs au clavier |
+| **Pas fait** | tampon et manipulations (§ 5.7) ; jauge divine et coup signature (§ 5.8) ; IA (§ 8) ; écrans titre, sélection, pause et victoire (§ 9) ; rounds gagnés et écoute du match dans le HUD |
+| **En suspens** | effets ruée, projection et projectile (#28, #29, #30) ; Hermès et Arès, donc les 4 dieux (#33, #34) |
 
 ## 1. Pitch et univers
 
 **Le Tournoi de l'Olympe** est un jeu de combat en 2D, un contre un, en rounds. Lors d'un banquet sur l'Olympe, Zeus gifle Poséidon devant tous les dieux. L'affront doit être réglé, et l'Olympe organise un tournoi où chaque dieu choisit son camp et se bat.
 
-- **Les combattants** : 4 dieux de l'Olympe, incarnés par 4 personnes à Epitech, photographiés en costume (trident, éclair, sandales ailées…). Chaque dieu a son propre style de combat et un coup signature tiré de sa légende.
+- **Les combattants** : 4 dieux de l'Olympe, incarnés par 4 personnes à Epitech, photographiés en costume (trident, éclair, sandales ailées…). Chaque dieu a son propre style de combat et un coup signature tiré de sa légende. **Pour l'instant, le jeu compte 2 dieux : Poséidon et Zeus** (les deux autres sont en suspens, § 6).
 - **Inspirations** :
 
 | Inspiration | Ce qu'on reprend |
@@ -28,8 +39,8 @@
 | Mode | Description | Priorité |
 |---|---|---|
 | Versus local | 2 joueurs sur le même clavier (manettes en bonus) | Must |
-| Contre l'IA | Le joueur 1 contre l'ordinateur | Must (1 niveau) / Should (3 niveaux) |
-| Debug | Pendant un match : boîtes, état, numéro de tick (touche F1) | Must |
+| Contre l'IA | Le joueur 1 contre l'ordinateur *(pas fait)* | Must (1 niveau) / Should (3 niveaux) |
+| Debug | Pendant un match : boîtes, état, numéro de tick (touche F1). **Éditeur de boîtes** (touche F2 depuis le debug, #32) : on trace la hitbox d'un coup sur son image à la souris, Tab change de dieu | Must |
 | Entraînement | Vie infinie, mannequin réglable, frame data et touches affichées | Could |
 | Carte du tournoi | Enchaîner les combats contre les autres dieux | Could |
 
@@ -50,17 +61,19 @@ Les touches sont données par leur **position physique** : LibGDX lit la positio
 | Poing Léger (LP) | R | I |
 | Poing Moyen (MP) | T | O |
 | Poing Fort (HP) | Y | P |
-| Pied Léger (LK) | F | J |
-| Pied Moyen (MK) | G | K |
-| Pied Fort (HK) | H | L |
+| Pied Léger (LK) | F | K |
+| Pied Moyen (MK) | G | L |
+| Pied Fort (HK) | H | M (;) |
+| Spécial (provisoire, § 5.6) | R et T en même temps | I et O en même temps |
 
 | Touche commune | Action |
 |---|---|
-| Échap | Pause |
+| Échap | Pause *(écran pas fait)* |
 | Entrée | Valider dans les menus |
 | F1 | Mode debug |
+| F2 | Éditeur de boîtes (seulement quand le mode debug est allumé) |
 
-- **Validation du Ghosting (#19) :** Cette disposition a été testée sur la machine de démo. En espaçant ainsi les zones (ZQSD + R/T/Y / F/G/H d'un côté et les flèches + I/O/P / J/K/L de l'autre), les conflits de matriçage (ghosting) sont évités, permettant à deux joueurs de se déplacer et d'attaquer simultanément sans touche perdue.
+- **Validation du Ghosting (#19) :** Cette disposition a été testée sur la machine de démo. En espaçant ainsi les zones (ZQSD + R/T/Y / F/G/H d'un côté et les flèches + I/O/P / K/L/M de l'autre), les conflits de matriçage (ghosting) sont évités, permettant à deux joueurs de se déplacer et d'attaquer simultanément sans touche perdue. *Mise à jour du 20/11 : ce test a été fait avec J/K/L pour les pieds du joueur 2, qui sont depuis passés sur K/L/M ; à revalider sur la machine de démo.*
 - Le modèle ne connaît que des **touches abstraites** : haut, bas, gauche, droite, et les 6 types d'attaques. Le clavier, une manette et l'IA fournissent tous le même ensemble.
 - Les directions sont traduites en **avant / arrière** selon l'orientation du combattant, avant d'être rangées dans le tampon.
 
@@ -115,7 +128,7 @@ Le modèle avance de **60 ticks par seconde**, quelle que soit la vitesse d'affi
 2. Si le jeu est gelé (hitstop), on décompte le gel et le tick s'arrête là.
 3. Chaque combattant joue son tick : son état décide de la suite.
 4. Collisions : hitbox contre hurtbox, puis pushbox contre pushbox.
-5. Les projectiles avancent.
+5. Les projectiles avancent *(en suspens avec #28 : l'étape est prévue dans `Match`, mais rien ne s'y passe)*.
 6. L'arbitre vérifie les règles du § 4 et prévient les écouteurs (HUD, sons).
 
 ### 5.2 Déplacements
@@ -151,7 +164,7 @@ Un coup est **une donnée, pas une classe** : un même code lit les fiches de to
 | hitstop | ticks de gel des deux combattants à l'impact |
 | hauteur | **haut**, **milieu** ou **bas** (§ 5.4) |
 | repoussée | distance dont l'adversaire est repoussé (touché ou en garde) |
-| effet | rien, ruée, projection ou projectile (§ 5.6) |
+| effet | rien, ruée, projection ou projectile (§ 5.6) *(en suspens : cette valeur n'existe pas dans `coups.properties`, qui a 13 valeurs par coup)* |
 
 - Une hitbox ne touche **qu'une fois** par coup.
 - Si les deux combattants se touchent **au même tick**, les deux coups passent : chacun subit ses dégâts et son hitstun. C'est un échange.
@@ -189,15 +202,18 @@ Un coup rapide fait moins mal qu'un coup lent. Un coup qui touche laisse un avan
 
 ### 5.6 Coups spéciaux, projections, projectiles
 
-- **Spécial seul** : le coup spécial du dieu (ruée, projection, projectile…). Les personnes peuvent le sortir sans connaître les manipulations.
+- **Spécial seul** (ce qui existe aujourd'hui, *provisoire*) : le même code pour tous les dieux. On appuie sur **Poing léger et Poing moyen en même temps** (le bouton Spécial a été retiré, #63). Le combattant fait son animation de préparation, la **cinématique du dieu** passe en plein écran (voir `format-combattant.md`), puis le coup touche : il retire **40 % de la vie max** de l'adversaire. Les personnes peuvent le sortir sans connaître les manipulations.
 - **Le spécial met à terre** (#21, décision de Maxim du 19/11) : 120 ticks de hitstun, 60 de chute puis 60 au sol. À terre, le combattant est **invulnérable** : les coups passent sans le toucher.
-- **Quart de cercle avant + Spécial** (bas, bas-avant, avant, Spécial) : le **coup signature**. Il coûte la **jauge divine pleine**.
-- **Poséidon**, le polyvalent, a en plus les manipulations classiques sur Poing (quart de cercle + Poing, avant-bas-bas-avant + Poing). C'est le combattant de référence pour le tampon.
-- **Projection** (le costaud, #29) : très courte portée (60 px), **ignore la garde**. Elle ne marche pas sur un adversaire en l'air, en hitstun ou en blockstun. Ratée, elle laisse une longue récupération.
-- **Projectile** (Zeus et Poséidon, #28) : une nouvelle entité avec sa propre hitbox, sa vitesse et sa durée. Un seul projectile par combattant à la fois. Deux projectiles qui se touchent s'annulent (Should).
-- **Ruée** (le rapide, #30) : le combattant avance pendant l'actif du coup.
+- **Quart de cercle avant + Spécial** (bas, bas-avant, avant, Spécial) : le **coup signature**. Il coûte la **jauge divine pleine**. *Pas fait : il manque le tampon et la jauge.*
+- **Poséidon**, le polyvalent, a en plus les manipulations classiques sur Poing (quart de cercle + Poing, avant-bas-bas-avant + Poing). C'est le combattant de référence pour le tampon. *Pas fait (§ 5.7).*
+- **Effets propres à chaque dieu** : *en suspens, #28, #29 et #30 sont mises en suspens depuis le 20/11 (le paquet `combat.coup.effet` ne contient que des fichiers vides).* Leur conception reste ci-dessous :
+  - **Projection** (le costaud, #29) : très courte portée (60 px), **ignore la garde**. Elle ne marche pas sur un adversaire en l'air, en hitstun ou en blockstun. Ratée, elle laisse une longue récupération.
+  - **Projectile** (Zeus et Poséidon, #28) : une nouvelle entité avec sa propre hitbox, sa vitesse et sa durée. Un seul projectile par combattant à la fois. Deux projectiles qui se touchent s'annulent (Should).
+  - **Ruée** (le rapide, #30) : le combattant avance pendant l'actif du coup.
 
 ### 5.7 Manipulations et tampon (#14)
+
+*Pas fait (20/11) : le combattant ne lit que les touches directes. `InputBuffer` et `MoveMatcher` (paquet `combat.inputs`) existent, mais il ne les utilise pas ; le paquet `combat.entree` est vide. Les règles ci-dessous sont celles visées.*
 
 | Règle | Valeur |
 |---|---|
@@ -209,6 +225,8 @@ Un coup rapide fait moins mal qu'un coup lent. Un coup qui touche laisse un avan
 
 ### 5.8 Jauge divine
 
+*Pas faite (20/11) : elle fait partie de ce qui reste de #38.*
+
 | Événement | Jauge |
 |---|---|
 | Mon coup touche | +6 |
@@ -218,18 +236,22 @@ Un coup rapide fait moins mal qu'un coup lent. Un coup qui touche laisse un avan
 
 La jauge va de 0 à 100. Elle est **conservée d'un round à l'autre** et remise à 0 au début du match.
 
-## 6. Le roster : 4 dieux de l'Olympe
+## 6. Le roster : les dieux de l'Olympe
 
 Zeus et Poséidon, les deux rivaux, sont obligatoires. Les deux autres places sont des **propositions** à valider avec les amis. Chaque ami incarne le dieu dont l'archétype lui ressemble le plus. Les fiches complètes sont dans la partie docs. (#5, Robin) : surnom de la personne, signes distinctifs, stats, taille, coups, frame data, voix, couleur alternative.
+
+**État au 20/11 : le jeu compte 2 dieux, Poséidon (J1) et Zeus (J2).** Il n'y a pas d'écran de sélection (décision de Maxim) : les deux dieux sont écrits dans `JeuCombat` et `FightScreen.DOSSIERS`. Hermès et Arès sont **en suspens** : ils n'ont ni fiche ni planches.
 
 | Dieu | Archétype | Style | Vie | Marche avant | Coup spécial | Coup signature (exemple) |
 |---|---|---|---|---|---|---|
 | **Poséidon** | Polyvalent | un peu de tout, pas de vraie faiblesse | 1000 | 4 | vague (projectile) | coup de trident qui monte |
 | **Zeus** | Zoneur | garde ses distances, faible de près | 900 | 3,5 | éclair (projectile) | foudre de l'Olympe (rayon) |
-| **Hermès** (proposition) | Rapide | attaque sans arrêt, coups courts | 850 | 5 | ruée des sandales ailées | ruée en plusieurs coups |
-| **Arès** (proposition) | Costaud | encaisse, lent | 1200 | 3 | projection | grande projection |
+| **Hermès** (proposition, en suspens) | Rapide | attaque sans arrêt, coups courts | 850 | 5 | ruée des sandales ailées | ruée en plusieurs coups |
+| **Arès** (proposition, en suspens) | Costaud | encaisse, lent | 1200 | 3 | projection | grande projection |
 
-- Le **premier combattant développé en entier** est Poséidon, le polyvalent : il utilise toutes les mécaniques de base. Les trois autres ajoutent chacun une nouveauté (projectile, ruée, projection).
+*La colonne « Coup spécial » est le projet de départ. En jeu, le spécial est la cinématique du § 5.6.*
+
+- Le **premier combattant développé en entier** est Poséidon, le polyvalent : il utilise toutes les mécaniques de base. Les trois autres ajoutent chacun une nouveauté (projectile, ruée, projection), **en suspens avec #28, #29 et #30**.
 - Une personne plus grande a une hurtbox plus grande et se fait donc toucher plus facilement. On compense par la vie ou la portée, au cas par cas dans la fiche.
 - Miroir (même dieu des deux côtés) : le joueur 2 prend la **couleur alternative** (teinte du SpriteBatch).
 - Les accessoires (trident, éclair, sandales, casque…) se préparent pour la séance photo (#22).
@@ -237,7 +259,7 @@ Zeus et Poséidon, les deux rivaux, sont obligatoires. Les deux autres places so
 
 ## 7. États du combattant (#12)
 
-Chaque état décide de ce que le combattant peut faire et de sa boîte de corps (patron État). Le diagramme UML complet sera dans `docs/uml/` (#41).
+Chaque état décide de ce que le combattant peut faire et de sa boîte de corps (patron État). Le diagramme complet est dans `docs/uml/etats-combattant.md` (#41).
 
 ```mermaid
 stateDiagram-v2
@@ -264,17 +286,19 @@ stateDiagram-v2
     Accroupi --> Touche : touché
     Attaque --> Touche : touché
     Saut --> Touche : touché
-    Touche --> Debout : fin du hitstun
+    Touche --> Debout : fin du hitstun (à terre : invulnérable jusqu'au bout)
     Touche --> KO : vie ≤ 0
-    Debout --> Projete : projection subie
-    Projete --> Debout : relevé
-    Projete --> KO : vie ≤ 0
+    Debout --> Dash : double appui avant ou arrière
+    Marche --> Dash : double appui avant ou arrière
+    Dash --> Debout : fin du dash
     Debout --> Victoire : fin du match
     KO --> [*]
     Victoire --> [*]
 ```
 
 ## 8. IA (#35, #36)
+
+*Pas fait (20/11) : le paquet `combat.ia` ne contient que des fichiers vides.*
 
 - L'IA ne triche pas : elle **appuie sur les mêmes touches abstraites** qu'un joueur et passe par le même tampon.
 - **Patron Stratégie** : chaque style est une stratégie. **Patron de méthode** : l'ordre est commun à tous les styles (lire la situation → choisir une intention → produire les touches).
@@ -296,6 +320,8 @@ Les niveaux sont équilibrés en faisant jouer l'IA contre l'IA sans fenêtre (#
 ## 9. Écrans et HUD (#37, #38)
 
 Écrans : **Titre → Sélection → Combat ⇄ Pause → Victoire**, puis retour à la sélection. Chaque écran est un `Screen` LibGDX (patron État).
+
+*État au 20/11 : seul le combat existe (`FightScreen`). Les écrans titre, sélection, pause et victoire ne sont pas faits (les classes de `combat.vue.ecrans` sont vides) : le jeu s'ouvre directement sur le combat, J1 joue Poséidon et J2 Zeus. Le HUD de combat est fait (barres de vie animées, portraits, K.O.) ; il reste les rounds gagnés, la jauge et l'écoute du match (Observateur), #38.*
 
 - **Titre** : « Le Tournoi de l'Olympe » ; Versus / Contre l'IA / Quitter.
 - **Sélection** : les 4 portraits des dieux. Chaque joueur choisit son dieu. Contre l'IA, on choisit aussi le niveau.
@@ -325,13 +351,14 @@ Croquis du HUD pendant un combat :
 
 | | Contenu |
 |---|---|
-| **Must** | boucle à pas fixe ; machine à états ; coups en données (frame data, hitstun, blockstun, hitstop) ; tampon et manipulations ; collisions hitbox / hurtbox / pushbox ; rounds, chrono, K.O., temps écoulé, double K.O. ; garde par recul haute / basse ; 4 dieux jouables avec effets ruée, projection et projectile, plus un coup signature ; IA avec 2 styles ; écrans titre, sélection, combat, pause et victoire ; HUD complet ; mode debug ; 2 joueurs au clavier ; tests JUnit, couverture JaCoCo ≥ 80 % du modèle, Javadoc, UML, README |
-| **Should** | 3 niveaux d'IA ; sons et voix des personnes ; flash et tremblement ; annulation normal → spécial ; projectiles qui s'annulent ; éditeur de boîtes dans le debug ; atlas généré par Gradle ; CI GitHub Actions ; réglage de la frame data en jouant |
+| **Must** | boucle à pas fixe ; machine à états ; coups en données (frame data, hitstun, blockstun, hitstop) ; tampon et manipulations ; collisions hitbox / hurtbox / pushbox ; rounds, chrono, K.O., temps écoulé, double K.O. ; garde par recul haute / basse ; 2 dieux jouables, Poséidon et Zeus (les 4 dieux avec effets ruée, projection et projectile, plus un coup signature, sont en suspens) ; IA avec 2 styles ; écrans titre, sélection, combat, pause et victoire ; HUD complet ; mode debug ; 2 joueurs au clavier ; tests JUnit, couverture JaCoCo ≥ 80 % du modèle, Javadoc, UML, README |
+| **Should** | 3 niveaux d'IA ; sons et voix des personnes ; flash et tremblement ; annulation normal → spécial ; projectiles qui s'annulent ; éditeur de boîtes dans le debug (fait, #32) ; atlas généré par Gradle ; CI GitHub Actions ; réglage de la frame data en jouant |
 | **Could** | manettes ; mode entraînement complet ; IA « à distance » ; coup final après la victoire (façon MK) ; transformation façon DBZ ; foudre et vagues qui se rencontrent ; carte du tournoi ; un décor par dieu |
 | **Won't** (pour ce POC) | jeu en ligne ; plus de 4 combattants ; mode histoire ; combat aérien (garde en l'air, juggles) ; réduction des dégâts en combo ; dégâts en garde ; menus Scene2D |
 
 ## 11. Questions ouvertes
 
-- Les deux autres dieux : Hermès et Arès, ou d'autres (Hadès, Athéna, Héphaïstos…) ? Quel personne incarne quel dieu ? (#5, avec les amis)
-- Les touches résistent-elles au ghosting sur la machine de la démo ? (#19)
+- Les deux autres dieux (Hermès et Arès, ou d'autres : Hadès, Athéna, Héphaïstos…) sont **en suspens**. Les reprend-on après le jalon, et quelle personne incarne quel dieu ? (#5, avec les amis)
+- Les effets ruée, projection et projectile (#28, #29, #30) : reprise après le jalon, ou abandon ?
+- Les touches résistent-elles au ghosting sur la machine de la démo, avec les pieds du joueur 2 sur K, L et M ? (#19)
 - Quels décors après le POC ?

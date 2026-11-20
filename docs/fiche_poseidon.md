@@ -4,7 +4,7 @@ Ce document détaille la conception, la frame data, les attaques et les spécifi
 
 ## 1. Identité
 
-* **Personne associé :** Theo Eb
+* **Personne associé :** Theo caillou
 * **Dieu :** Poséidon
 * **Archétype :** Polyvalent (un peu de tout, pas de vraie faiblesse)
 * **Surnom :** Le Capitaine des Mers
@@ -20,6 +20,8 @@ Ce document détaille la conception, la frame data, les attaques et les spécifi
 
 ## 3. Coups Normaux & Frame Data
 
+> **Valeurs d'origine.** Depuis le réglage du 19/11 (#21, décision de Maxim), le démarrage et la récupération sont 25 % plus courts et les dégâts 20 % plus faibles. Les valeurs en jeu sont dans `assets/combattants/<dieu>/coups.properties`.
+
 | Coup | Commande | Dém. | Actif | Récup. | Dégâts | Hitstun | Blockstun | Hitstop | Hauteur | Repoussée | Effet |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Poing debout | Poing | 4 | 3 | 8 | 40 | 14 | 10 | 6 | milieu | 20 px | rien |
@@ -30,6 +32,8 @@ Ce document détaille la conception, la frame data, les attaques et les spécifi
 | Pied sauté | Pied en l'air | 7 | 6 | atterrissage | 75 | 17 | 13 | 8 | haut | 40 px | rien |
 
 ## 4. Coups Spéciaux & Signature (est susceptible d'être modifié)
+
+> **État au 20/11.** Le projectile (#28) et la jauge ne sont pas faits : le spécial en jeu est la cinématique du dieu (Poing léger et Poing moyen ensemble, 40 % de la vie, met à terre), la même pour tous. La signature n'existe pas encore. Cette partie reste le projet de départ.
 
 * **Coup Spécial (Spécial seul) :** *Trident d'Énergie*
   * **Description :** Envoie un projectile d'eau/énergie droit devant.

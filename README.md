@@ -2,6 +2,8 @@
 
 Jeu de combat en 2D (Java + LibGDX) avec nos amis comme combattants.
 
+**Le Tournoi de l'Olympe** : des dieux de l'Olympe se battent en rounds, à deux joueurs sur le même clavier. Pour l'instant, le jeu compte 2 combattants : Poséidon (joueur 1) et Zeus (joueur 2). Le jeu s'ouvre directement sur le combat.
+
 ## Lancer le jeu
 
 Il faut un JDK 17 ou plus récent.
@@ -12,6 +14,44 @@ Il faut un JDK 17 ou plus récent.
 
 Sur Mac, l'option `-XstartOnFirstThread` est ajoutée automatiquement par la tâche `run`.
 
+## Les touches
+
+Les touches sont données par leur **position** sur le clavier, avec les lettres d'un clavier AZERTY (LibGDX lit la position de la touche, pas la lettre imprimée).
+
+| Action | Joueur 1 (à gauche) | Joueur 2 (à droite) |
+|---|---|---|
+| Haut / saut | Z | ↑ |
+| Bas / accroupi | S | ↓ |
+| Gauche | Q | ← |
+| Droite | D | → |
+| Poing léger / moyen / fort | R / T / Y | I / O / P |
+| Pied léger / moyen / fort | F / G / H | K / L / M |
+| Spécial | R et T en même temps | I et O en même temps |
+
+Pour se garder, on recule. Un double appui sur avant ou sur arrière lance un dash.
+
+## Mode debug et éditeur de boîtes
+
+- **F1** : affiche ou cache le mode debug (boîtes de collision, état, numéro de tick).
+- **F2** (quand le mode debug est allumé) : ouvre l'éditeur de boîtes. On y trace à la souris la hitbox de chaque coup, puis Ctrl+S l'écrit dans `coups.properties` du dieu. Les touches sont expliquées dans [docs/format-combattant.md](docs/format-combattant.md).
+
+## Documentation
+
+| Fichier | Contenu |
+|---|---|
+| [docs/GDD.md](docs/GDD.md) | le Game Design Document : règles, système de combat, état d'avancement |
+| [docs/format-combattant.md](docs/format-combattant.md) | les fichiers d'un dieu (`fiche.properties`, `coups.properties`, planches, HUD) |
+| [docs/fiche_poseidon.md](docs/fiche_poseidon.md), [docs/fiche_zeus.md](docs/fiche_zeus.md) | la fiche de chaque combattant |
+| [docs/uml/etats-combattant.md](docs/uml/etats-combattant.md) | le diagramme d'états du combattant |
+
+## Tests
+
+```
+./gradlew check
+```
+
+Lance les tests JUnit et vérifie la couverture JaCoCo du modèle (le code de la vue, dans `combat.vue`, n'en fait pas partie).
+
 ## Qualité et Hooks Git
 
 Pour garantir la stabilité du jeu et éviter de pousser du code cassé, un hook `pre-push` est disponible dans le dossier `hooks/`. Il exécute automatiquement `./gradlew test` avant chaque push.
@@ -20,3 +60,4 @@ Pour l'activer sur votre machine (à faire une seule fois après le clonage) :
 
 ```bash
 git config core.hooksPath hooks
+```

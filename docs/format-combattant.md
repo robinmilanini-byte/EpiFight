@@ -1,8 +1,10 @@
 # Format d'un combattant (issue #27)
 
 Ce document décrit les fichiers qu'il faut écrire pour ajouter un dieu au jeu.
-`FabriqueCombattant` les lit et construit le combattant. On ajoute un dieu
-sans toucher au code Java.
+`FabriqueCombattant` les lit et construit le combattant. Ces fichiers suffisent
+à décrire un dieu. Pour le faire jouer, il faut encore l'écrire dans `JeuCombat`
+et dans `FightScreen.DOSSIERS` : il n'y a pas d'écran de sélection. Le jeu compte
+pour l'instant 2 dieux : `poseidon` et `zeus`.
 
 ## Les fichiers
 
@@ -13,6 +15,7 @@ Un dossier par dieu : `assets/combattants/<dieu>/` (exemple : `assets/combattant
 | `fiche.properties` | le nom, la vie et les vitesses (le record `Statistiques`) |
 | `coups.properties` | les 18 coups normaux (le record `CoupsNormaux`) |
 | `animations.properties` | facultatif : les images clés des planches (lu par la vue, voir plus bas) |
+| `hud_barre.png`, `hud_vie.png`, `hud_portrait.png` | le HUD du dieu (lu par `Hud`) : le cadre de la barre de vie (intérieur vide), le remplissage, et le cadre avec le visage du portrait. Obligatoires |
 | les 18 planches `.png` | 768×768 (3×3 images de 256×256), sauf `attente.png` en 256×256 |
 | `touche_special_<adversaire>.png` | facultatif : remplace `touche_special.png` quand l'adversaire est ce dieu (exemple : `poseidon/touche_special_zeus.png`, Poséidon touché par l'éclair de Zeus) |
 | `dash_avant.png`, `dash_arriere.png` | facultatifs : 3×3 images jouées une fois pendant le dash (#75). Sans elles, la marche avant accélérée (à l'envers en arrière) |
@@ -80,6 +83,29 @@ poing_leger.saute    = 5, 6, 0,  50, 15, 11, 7, 15, HAUT,   20, 70,  50, 25
 
 Les espaces autour des virgules sont ignorés.
 
+## Régler les hitbox avec l'éditeur (F2)
+
+Plutôt que d'écrire à la main les valeurs 10 à 13 d'un coup, on les trace à la souris
+(issue #32). Dans le jeu, allumer le mode debug (F1), puis appuyer sur F2.
+
+| Action | Touche ou geste |
+|---|---|
+| Changer de dieu | Tab |
+| Changer de coup (les 18) | Haut / Bas |
+| Changer d'image de la planche | Gauche / Droite (l'éditeur s'ouvre sur l'image où le coup touche, voir `animations.properties`) |
+| Tracer la hitbox | glisser la souris dans le vide |
+| Déplacer la hitbox | glisser la souris dans la boîte |
+| Annuler la modification du coup | Suppr |
+| Enregistrer | Ctrl+S |
+| Revenir au combat | Échap (une confirmation est demandée s'il reste des modifications) |
+
+Ctrl+S écrit dans `coups.properties` du dieu : seules les valeurs 10 à 13 des coups
+modifiés changent, les commentaires et les autres valeurs restent tels quels. Il faut
+**relancer le jeu** pour voir les nouvelles boîtes en combat.
+
+L'éditeur règle **une hitbox par coup**, pas une boîte par image. La hurtbox reste
+calculée à partir de la pose. Les chemins partent du dossier de travail du jeu (`assets/`).
+
 ## animations.properties (facultatif)
 
 Chaque dieu n'est pas dessiné pareil : l'image où le coup touche, ou celle où le
@@ -138,7 +164,7 @@ dont le message dit **où** est le problème :
 
 Le coup spécial d'un dieu lance sa cinématique en plein écran, puis le coup touche.
 Elle est rangée hors du dossier du combattant : `assets/cinematiques/<dieu>/`
-(exemple : `assets/cinematiques/zeus/`). Sans ce dossier, on prend `assets/cinematiques/special/`.
+(exemple : `assets/cinematiques/zeus/`).
 
 | Fichier | Contenu |
 |---|---|
