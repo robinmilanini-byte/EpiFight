@@ -352,9 +352,9 @@ Croquis du HUD pendant un combat :
 | | Contenu |
 |---|---|
 | **Must** | boucle à pas fixe ; machine à états ; coups en données (frame data, hitstun, blockstun, hitstop) ; tampon et manipulations ; collisions hitbox / hurtbox / pushbox ; rounds, chrono, K.O., temps écoulé, double K.O. ; garde par recul haute / basse ; 2 dieux jouables, Poséidon et Zeus (les 4 dieux avec effets ruée, projection et projectile, plus un coup signature, sont en suspens) ; IA avec 2 styles ; écrans titre, sélection, combat, pause et victoire ; HUD complet ; mode debug ; 2 joueurs au clavier ; tests JUnit, couverture JaCoCo ≥ 80 % du modèle, Javadoc, UML, README |
-| **Should** | 3 niveaux d'IA ; sons et voix des personnes ; flash et tremblement ; annulation normal → spécial ; projectiles qui s'annulent ; éditeur de boîtes dans le debug (fait, #32) ; atlas généré par Gradle ; CI GitHub Actions ; réglage de la frame data en jouant |
+| **Should** | 3 niveaux d'IA ; sons et voix des personnes ; flash et tremblement ; annulation normal → spécial ; projectiles qui s'annulent ; éditeur de boîtes dans le debug (fait, #32) ; CI GitHub Actions ; réglage de la frame data en jouant |
 | **Could** | manettes ; mode entraînement complet ; IA « à distance » ; coup final après la victoire (façon MK) ; transformation façon DBZ ; foudre et vagues qui se rencontrent ; carte du tournoi ; un décor par dieu |
-| **Won't** (pour ce POC) | jeu en ligne ; plus de 4 combattants ; mode histoire ; combat aérien (garde en l'air, juggles) ; réduction des dégâts en combo ; dégâts en garde ; menus Scene2D |
+| **Won't** (pour ce POC) | jeu en ligne ; plus de 4 combattants ; mode histoire ; combat aérien (garde en l'air, juggles) ; réduction des dégâts en combo ; dégâts en garde ; menus Scene2D ; atlas généré par Gradle (#26 fermée le 20/11 : les planches PixelLab arrivent déjà assemblées, et l'atlas n'apporte rien pour deux combattants) |
 
 ## 11. Questions ouvertes
 
