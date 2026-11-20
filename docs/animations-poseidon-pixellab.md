@@ -222,7 +222,7 @@ Same character as the reference image: Poseidon, Greek sea god, short beard, spi
 Same character as the reference image: Poseidon, Greek sea god, short beard, spiked golden crown, teal and gold scale armor with shoulder plates, dark green cape, bare fists, no weapon. Side view facing right, fighting game sprite, pixel art, same proportions and colors, transparent background, 256x256 canvas, no camera movement. Water effects stay inside the canvas and never cover his face. In the air, powerful jump kick, both legs forward, he stays at the same height in the canvas. 8 frames. Frames 1-4: legs tucked, water swirling around the legs. Frames 5-7: impact, both legs fully extended forward, a large powerful burst of water exploding from the feet. Frame 8: legs still extended, water fading, held until landing.
 ```
 
-### Spéciaux (Could, à confirmer : bouton Spécial retiré dans #63, effets en #28)
+### Spéciaux (Could, en suspens : bouton Spécial retiré dans #63, effets #28 mis en suspens le 20/11)
 
 **29. Trident d'Énergie** (`trident_energie`) : 12 images
 ```
