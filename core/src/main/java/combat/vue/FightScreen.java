@@ -102,6 +102,7 @@ public class FightScreen implements Screen {
 
     private SonsEtEffets sons;
     private Hud hud;
+    private final CameraCombat effetsCamera = new CameraCombat();
     private Music musique;
     private Texture[] decor;
     private float tempsDecor;
@@ -205,6 +206,12 @@ public class FightScreen implements Screen {
             chocRecu[i] = vientDEtreTouche && adversaire.etat() instanceof EtatAttaque attaque
                     ? new AnimationsCombattant.ChocRecu(attaque.coup(), AnimationsCombattant.boutonDuCoup(adversaire, attaque.coup()), false)
                     : null;
+            // L'écran tremble sur les coups moyens et forts reçus (pas en garde), et au K.O.
+            if (chocRecu[i] != null) {
+                effetsCamera.trembler(CameraCombat.amplitudePour(SonsEtEffets.force(chocRecu[i].bouton())));
+            } else if (c.etat().pose() == Pose.KO) {
+                effetsCamera.trembler(CameraCombat.AMPLITUDE_FORT);
+            }
             jouerSonDuChangement(c, avant, chocRecu[i]);
         } else if (!match.estGele() || match.estFini()) {
             ticksDansLEtat[i]++;
@@ -275,6 +282,9 @@ public class FightScreen implements Screen {
         etatPrecedent[j] = cible.etat();
         ticksDansLEtat[j] = 0;
         chocRecu[j] = bloque ? null : new AnimationsCombattant.ChocRecu(special, null, true);
+        if (!bloque) {
+            effetsCamera.trembler(CameraCombat.AMPLITUDE_SPECIAL);
+        }
         if (sons != null) {
             if (bloque) sons.garde();
             else sons.impact(SonsEtEffets.Force.FORT);
@@ -357,17 +367,28 @@ public class FightScreen implements Screen {
         float minCameraX = VIEWPORT_WIDTH / 2f;
         float maxCameraX = Physique.LARGEUR_ARENE - (VIEWPORT_WIDTH / 2f);
 
-        camera.position.x = Math.max(minCameraX, Math.min(maxCameraX, targetX));
-        camera.position.y = WORLD_HEIGHT / 2f;
+        float cameraX = Math.max(minCameraX, Math.min(maxCameraX, targetX));
+        float gaucheEcran = cameraX - WORLD_WIDTH / 2f;
+
+        // Le décor et les combattants sont dessinés avec la caméra qui tremble ; le HUD, plus bas, sans
+        effetsCamera.mettreAJour(delta);
+        camera.position.x = cameraX + effetsCamera.decalageX();
+        camera.position.y = WORLD_HEIGHT / 2f + effetsCamera.decalageY();
         camera.update();
-        float gaucheEcran = camera.position.x - WORLD_WIDTH / 2f;
 
         if (decor != null) {
             tempsDecor += delta;
             Texture image = decor[(int) (tempsDecor * IMAGES_DECOR_PAR_SECONDE) % IMAGES_DECOR];
+            // Parallaxe : le décor, un peu plus grand que l'écran, glisse moins vite que les combattants.
+            // Il est agrandi autour de y = 0 : la ligne du sol ne bouge pas.
+            float largeurDecor = WORLD_WIDTH * CameraCombat.AGRANDISSEMENT_DECOR;
+            float centreCamera = (minCameraX + maxCameraX) / 2f;
+            float xDecor = gaucheEcran - (largeurDecor - WORLD_WIDTH) / 2f
+                    + CameraCombat.decalageParallaxe(cameraX, centreCamera, CameraCombat.FACTEUR_PARALLAXE);
             spriteBatch.setProjectionMatrix(camera.combined);
             spriteBatch.begin();
-            spriteBatch.draw(image, gaucheEcran, DECOR_Y, WORLD_WIDTH, DECOR_HAUTEUR);
+            spriteBatch.draw(image, xDecor, DECOR_Y * CameraCombat.AGRANDISSEMENT_DECOR,
+                    largeurDecor, DECOR_HAUTEUR * CameraCombat.AGRANDISSEMENT_DECOR);
             spriteBatch.end();
         }
 
@@ -411,6 +432,13 @@ public class FightScreen implements Screen {
             spriteBatch.draw(reg2, j2.x() + ancreX2, y2, -taille2, taille2);
         }
         spriteBatch.setColor(Color.WHITE);
+        spriteBatch.end();
+
+        // Le HUD et les textes ne tremblent pas : on remet la caméra à sa place
+        camera.position.set(cameraX, WORLD_HEIGHT / 2f, 0);
+        camera.update();
+        spriteBatch.setProjectionMatrix(camera.combined);
+        spriteBatch.begin();
 
         hud.mettreAJour(delta, j1, j2);
         hud.dessiner(spriteBatch, gaucheEcran, WORLD_WIDTH, WORLD_HEIGHT);
