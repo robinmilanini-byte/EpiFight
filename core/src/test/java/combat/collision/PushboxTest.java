@@ -125,4 +125,53 @@ class PushboxTest {
             assertFalse(j1.pushbox().chevauche(j2.pushbox()), "pas de recouvrement (tick " + tick + ")");
         }
     }
+
+    @Test
+    void enLAirAuDessusDeLAdversaireIlNeLePoussePas() {
+        // 1. Préparer : J1 loin de J2, il saute droit et monte au-dessus de 40 px
+        placer(600, 900);
+        touchesJ1.add(EntreeJeu.HAUT);
+        jouerTicks(1);
+        touchesJ1.clear();
+        jouerTicks(4);
+        assertTrue(j1.y() > Physique.HAUTEUR_SANS_POUSSEE);
+
+        // 2. Agir : on le place juste au-dessus de J2, les deux corps se recouvrent en x
+        j1.deplacer(280);
+        DetecteurCollisions.separer(j1, j2);
+
+        // 3. Vérifier : personne n'a été poussé
+        assertEquals(880, j1.x());
+        assertEquals(900, j2.x());
+    }
+
+    @Test
+    void unSautAvantColleALAdversairePasseParDessus() {
+        // 1. Préparer : collés (bord contre bord), J1 saute vers l'avant
+        placer(600, 680);
+        touchesJ1.add(EntreeJeu.HAUT);
+        touchesJ1.add(EntreeJeu.DROITE);
+
+        // 2. Agir : le saut part au premier tick, puis on lâche tout jusqu'après l'atterrissage
+        jouerTicksAvecRegard(1);
+        touchesJ1.clear();
+        jouerTicksAvecRegard(50);
+
+        // 3. Vérifier : J1 est passé à droite de J2, ils ne se recouvrent pas et se regardent
+        assertTrue(j1.x() > j2.x());
+        assertFalse(j1.pushbox().chevauche(j2.pushbox()));
+        assertFalse(j1.regardeVersDroite());
+        assertTrue(j2.regardeVersDroite());
+    }
+
+    /** Comme jouerTicks, mais avec tout le travail des collisions : pushbox puis demi-tour. */
+    private void jouerTicksAvecRegard(int nombre) {
+        for (int i = 0; i < nombre; i++) {
+            j1.lireEntrees();
+            j2.lireEntrees();
+            j1.tick();
+            j2.tick();
+            DetecteurCollisions.resoudre(j1, j2);
+        }
+    }
 }

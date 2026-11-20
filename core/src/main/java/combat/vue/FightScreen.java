@@ -174,7 +174,7 @@ public class FightScreen implements Screen {
 
             @Override
             public void debutCombat() {
-                annonce = "Combattez !";
+                annonce = "Fight !";
                 ticksAvantEffacer = TICKS_COMBATTEZ;
             }
 

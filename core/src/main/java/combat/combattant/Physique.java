@@ -55,6 +55,11 @@ public final class Physique {
     public static final float HAUTEUR_SAUT = 150;
     /** Hauteur de la boîte de corps allongé (K.O.). */
     public static final float HAUTEUR_ALLONGE = 40;
+    /**
+     * Au-dessus de cette hauteur (pieds au-dessus du sol), un combattant ne pousse plus
+     * l'adversaire : il peut lui sauter par-dessus.
+     */
+    public static final float HAUTEUR_SANS_POUSSEE = 40;
 
     private Physique() {
         // Que des constantes : on ne crée pas d'objet Physique.

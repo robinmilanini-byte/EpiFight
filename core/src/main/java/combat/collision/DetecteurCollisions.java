@@ -5,6 +5,7 @@ package combat.collision;
 
 import combat.combattant.Combattant;
 import combat.combattant.EtatAttaque;
+import combat.combattant.Physique;
 
 /**
  * L'arbitre des coups : à chaque tick, après que les combattants ont bougé (étape 4 du tick),
@@ -96,6 +97,10 @@ public final class DetecteurCollisions {
      * @param b l'autre (l'ordre ne compte pas)
      */
     public static void separer(Combattant a, Combattant b) {
+        // En l'air, au-dessus de HAUTEUR_SANS_POUSSEE : pas de poussée, il passe par-dessus
+        if (a.y() > Physique.HAUTEUR_SANS_POUSSEE || b.y() > Physique.HAUTEUR_SANS_POUSSEE) {
+            return;
+        }
         if (!a.pushbox().chevauche(b.pushbox())) {
             return;
         }
