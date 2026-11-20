@@ -37,6 +37,7 @@ public class Combattant implements Participant {
     private int dashEnAttente;
     private int vie;
     private float x;
+    private float xAvantTick;   // position au début du tick : qui s'est éloigné ? (écart maximal)
     private float y;
     private float vitesseY;
     private boolean regardeVersDroite;
@@ -130,6 +131,7 @@ public class Combattant implements Participant {
      */
     @Override
     public void tick() {
+        xAvantTick = x;
         etat = etat.tick(this);
         appuisEnAttente.clear();
         dashEnAttente = 0;
@@ -139,6 +141,7 @@ public class Combattant implements Participant {
     public void nouveauRound() {
         vie = statistiques.vieMax();
         x = xDepart;
+        xAvantTick = xDepart;
         y = 0;
         vitesseY = 0;
         regardeVersDroite = xDepart <= Physique.CENTRE_ARENE;
@@ -173,6 +176,16 @@ public class Combattant implements Participant {
     @Override
     public float x() {
         return x;
+    }
+
+    /**
+     * Position au début du tick en cours, avant que l'état, les coups et les poussées ne le
+     * déplacent. Sert à savoir qui s'est éloigné de l'autre (écart maximal).
+     *
+     * @return la position x au début du tick
+     */
+    public float xAvantTick() {
+        return xAvantTick;
     }
 
     @Override
