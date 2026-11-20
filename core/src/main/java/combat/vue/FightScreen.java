@@ -66,6 +66,9 @@ public class FightScreen implements Screen {
     private int ticksDePause;
 
     private static final float PART_DE_VIE_SPECIAL = 0.4f;
+    // La zone du spécial, dessinée pendant l'animation (#38)
+    private static final Color COULEUR_ZONE_SPECIALE = new Color(1f, 0.9f, 0.4f, 0.25f);
+    private static final Color COULEUR_BORD_ZONE = new Color(1f, 0.95f, 0.6f, 0.8f);
     /** Hitstun du spécial : 1 s de chute (AnimationsCombattant.DUREE_CHUTE), puis 1 s à terre. */
     private static final int HITSTUN_SPECIAL = 120;
     private static final int TICKS_ANNONCE_SPECIAL = 60;
@@ -246,6 +249,26 @@ public class FightScreen implements Screen {
         }
     }
 
+    /**
+     * La zone du spécial : un demi-cercle transparent qui grandit autour des pieds du lanceur
+     * pendant l'animation, jusqu'au rayon où il touche (Physique.RAYON_SPECIAL).
+     */
+    private void dessinerZoneSpeciale(Combattant lanceur) {
+        float avancement = 1f - (float) ticksPreparation / AnimationsCombattant.DUREE_SPECIAL;
+        float rayon = Physique.RAYON_SPECIAL * Math.min(1f, avancement * 3f);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(COULEUR_ZONE_SPECIALE);
+        shapeRenderer.arc(lanceur.x(), lanceur.y(), rayon, 0, 180, 48);
+        shapeRenderer.end();
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        shapeRenderer.setColor(COULEUR_BORD_ZONE);
+        shapeRenderer.arc(lanceur.x(), lanceur.y(), rayon, 0, 180, 48);
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+    }
+
     private void lancerSpecial(int i, Combattant lanceur, Combattant cible) {
         boolean tenu = lanceur.appuie(EntreeJeu.POING_LEGER) && lanceur.appuie(EntreeJeu.POING_MOYEN);
         boolean vientDeLancer = tenu && !specialTenu[i];
@@ -253,11 +276,25 @@ public class FightScreen implements Screen {
         if (!vientDeLancer || match.phase() != Match.Phase.COMBAT || match.estGele()) {
             return;
         }
+        // Une fois par round : s'il a déjà servi, la touche ne fait rien (#38)
+        if (!lanceur.utiliserSpecial()) {
+            return;
+        }
         lanceurCinematique = i;
         ticksPreparation = AnimationsCombattant.DUREE_SPECIAL;
     }
 
     private void apresAnimationSpecial() {
+        // La zone s'est déployée autour du lanceur : l'adversaire est-il dedans ? (#38)
+        boolean j1Lance = lanceurCinematique == 0;
+        Combattant lanceur = j1Lance ? combattant1 : combattant2;
+        Combattant cible = j1Lance ? combattant2 : combattant1;
+        if (!DetecteurCollisions.dansLaZoneSpeciale(lanceur, cible)) {
+            annonceSpecial = (j1Lance ? "J1" : "J2") + " : spécial raté !";
+            annonce = annonceSpecial;
+            ticksAnnonceSpecial = TICKS_ANNONCE_SPECIAL;
+            return;
+        }
         Cinematique cinematique = cinematiques[lanceurCinematique];
         if (cinematique != null && cinematique.nombreImages() > 0) {
             ticksCinematique = cinematique.nombreImages() * TICKS_PAR_IMAGE_CINEMATIQUE;
@@ -408,6 +445,9 @@ public class FightScreen implements Screen {
             shapeRenderer.rect(0, 0, WORLD_WIDTH, HAUTEUR_SOL);
         }
         shapeRenderer.end();
+        if (ticksPreparation > 0) {
+            dessinerZoneSpeciale(lanceurCinematique == 0 ? j1 : j2);
+        }
 
         spriteBatch.setProjectionMatrix(camera.combined);
         spriteBatch.begin();
@@ -447,7 +487,7 @@ public class FightScreen implements Screen {
         spriteBatch.setProjectionMatrix(cameraHud.combined);
         spriteBatch.begin();
 
-        hud.mettreAJour(delta, j1, j2);
+        hud.mettreAJour(delta, j1, j2, match.points(Camp.J1), match.points(Camp.J2));
         hud.dessiner(spriteBatch, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
         String texteChrono = String.valueOf(match.secondesRestantes());
