@@ -55,7 +55,7 @@ public class EcranVictoire extends EcranMenu {
             texteCentre("Les dieux se séparent sans vainqueur.", 340, 2f, Color.LIGHT_GRAY);
         } else {
             imageCentree(portrait, LARGEUR / 2f, 390, HAUTEUR_PORTRAIT);
-            texteCentre(nomGagnant.toUpperCase() + " REMPORTE LE TOURNOI !", 200, 3.5f, DORE);
+            texteCentre(nomGagnant.toUpperCase() + " REMPORTE LE COMBAT !", 200, 3.5f, DORE);
         }
         texteCentre("Entrée ou A : revanche        B ou Échap : retour au titre", 90, 1.8f,
                 new Color(1f, 1f, 1f, clignotement()));

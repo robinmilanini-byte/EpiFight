@@ -52,7 +52,7 @@ public class EcranTitre extends EcranMenu {
 
     @Override
     protected void dessinerContenu() {
-        texteCentre("LE TOURNOI DE L'OLYMPE", 600, 4.5f, DORE);
+        texteCentre("LE COMBAT DE L'OLYMPE", 600, 4.5f, DORE);
         texteCentre("Zeus a giflé Poséidon. L'affront se règle au combat.", 500, 1.8f, Color.LIGHT_GRAY);
 
         imageCentree(portraitJ1, 400, 320, HAUTEUR_PORTRAIT);
