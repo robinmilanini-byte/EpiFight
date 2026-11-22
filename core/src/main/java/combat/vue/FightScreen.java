@@ -24,6 +24,9 @@ import combat.coup.FrameData;
 import combat.coup.Hauteur;
 import combat.inputs.EntreeJeu;
 import combat.moteur.*;
+import combat.vue.ecrans.CommandesMenu;
+import combat.vue.ecrans.EcranPause;
+import combat.vue.ecrans.NavigationEcrans;
 
 public class FightScreen implements Screen {
 
@@ -91,6 +94,15 @@ public class FightScreen implements Screen {
     private int ticksAvantEffacer;
     /** Mode debug (#18) : éteint au démarrage, F1 l'allume ou l'éteint. */
     private boolean debugVisible = false;
+
+    // Écrans (#37) : pause par-dessus le combat, puis l'écran de victoire après la fin du match
+    private static final float DELAI_ECRAN_VICTOIRE = 4f;   // secondes : le temps de voir la provocation
+    private final NavigationEcrans navigation;
+    private final CommandesMenu commandes = new CommandesMenu();
+    private final EcranPause ecranPause = new EcranPause();
+    private boolean enPause;
+    private float tempsDepuisFinMatch;
+    private boolean victoireDemandee;
     private final RenduDebug renduDebug = new RenduDebug();
 
     /** Éditeur de boîtes (#32) : F2 dans le mode debug. Ouvert, il remplace le combat. */
@@ -113,7 +125,15 @@ public class FightScreen implements Screen {
     private Texture[] decor;
     private float tempsDecor;
 
-    public FightScreen(Combattant p1, Combattant p2) {
+    /**
+     * Crée l'écran du combat.
+     *
+     * @param navigation pour la pause (retour au titre) et l'écran de victoire
+     * @param p1 le combattant de J1
+     * @param p2 le combattant de J2
+     */
+    public FightScreen(NavigationEcrans navigation, Combattant p1, Combattant p2) {
+        this.navigation = navigation;
         this.combattant1 = p1;
         this.combattant2 = p2;
         nouveauMatch();
@@ -163,6 +183,9 @@ public class FightScreen implements Screen {
         ticksAnnonceSpecial = 0;
         ticksPreparation = 0;
         ticksCinematique = 0;
+        enPause = false;
+        tempsDepuisFinMatch = 0;
+        victoireDemandee = false;
         for (Cinematique cinematique : cinematiques) {
             if (cinematique != null) {
                 cinematique.arreterSon();
@@ -385,6 +408,7 @@ public class FightScreen implements Screen {
     @Override
     public void render(float delta) {
         if (editeurBoites != null) {
+            commandes.lire();   // garde les commandes à jour : l'Échap qui ferme l'éditeur n'ouvre pas la pause
             rendreLEditeur();
             return;                                  // le combat est en pause tant que l'éditeur est ouvert
         }
@@ -395,10 +419,11 @@ public class FightScreen implements Screen {
             ouvrirLEditeur();
             return;
         }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
-            nouveauMatch();
+        reagirAuxCommandes();
+        if (!enPause) {
+            bouclePasFixe.avancer(delta);
+            attendreLEcranDeVictoire(delta);
         }
-        bouclePasFixe.avancer(delta);
 
         Gdx.gl.glClearColor(COULEUR_FOND.r, COULEUR_FOND.g, COULEUR_FOND.b, COULEUR_FOND.a);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
@@ -524,6 +549,60 @@ public class FightScreen implements Screen {
             spriteBatch.begin();
             renduDebug.dessinerTexte(spriteBatch, font, match, 0, j1, j2);
             spriteBatch.end();
+        }
+
+        if (enPause) {
+            shapeRenderer.setProjectionMatrix(cameraHud.combined);
+            spriteBatch.setProjectionMatrix(cameraHud.combined);
+            ecranPause.dessiner(spriteBatch, shapeRenderer, font, WORLD_WIDTH, WORLD_HEIGHT);
+        }
+    }
+
+    /**
+     * Pause (#37) : Échap ou Start la met ou l'enlève. En pause : Entrée ou A recommence le match,
+     * Retour arrière ou B ramène au titre. Pas de pause pendant le spécial ni après la fin du match.
+     */
+    private void reagirAuxCommandes() {
+        commandes.lire();
+        if (enPause) {
+            if (commandes.pause()) {
+                enPause = false;
+                if (musique != null) {
+                    musique.play();
+                }
+            } else if (commandes.valider()) {
+                nouveauMatch();
+                if (musique != null) {
+                    musique.play();
+                }
+            } else if (commandes.retour()) {
+                navigation.allerAuTitre();
+            }
+        } else if (commandes.pause() && !match.estFini() && ticksPreparation == 0 && ticksCinematique == 0) {
+            enPause = true;
+            if (musique != null) {
+                musique.pause();
+            }
+        }
+    }
+
+    /** Après la fin du match, on laisse le gagnant se montrer, puis l'écran de victoire. */
+    private void attendreLEcranDeVictoire(float delta) {
+        if (!match.estFini() || victoireDemandee) {
+            return;
+        }
+        tempsDepuisFinMatch += delta;
+        if (tempsDepuisFinMatch < DELAI_ECRAN_VICTOIRE) {
+            return;
+        }
+        victoireDemandee = true;
+        Camp vainqueur = match.vainqueur();
+        if (vainqueur == null) {
+            navigation.afficherVictoire(null, null);
+        } else {
+            int i = vainqueur == Camp.J1 ? 0 : 1;
+            Combattant gagnant = i == 0 ? combattant1 : combattant2;
+            navigation.afficherVictoire(gagnant.statistiques().nom(), DOSSIERS[i]);
         }
     }
 

@@ -2,7 +2,7 @@
 
 Jeu de combat en 2D (Java + LibGDX) avec nos amis comme combattants.
 
-**Le Tournoi de l'Olympe** : des dieux de l'Olympe se battent en rounds, à deux joueurs sur le même clavier. Pour l'instant, le jeu compte 2 combattants : Poséidon (joueur 1) et Zeus (joueur 2). Le jeu s'ouvre directement sur le combat.
+**Le Tournoi de l'Olympe** : des dieux de l'Olympe se battent en rounds, à deux joueurs sur le même clavier. Pour l'instant, le jeu compte 2 combattants : Poséidon (joueur 1) et Zeus (joueur 2). Le jeu s'ouvre sur l'écran titre ; après le match, l'écran de victoire propose une revanche ou le retour au titre.
 
 ## Lancer le jeu
 
@@ -29,6 +29,16 @@ Les touches sont données par leur **position** sur le clavier, avec les lettres
 | Spécial | R et T en même temps | I et O en même temps |
 
 Pour se garder, on recule. Un double appui sur avant ou sur arrière lance un dash.
+
+### Les menus
+
+| Action | Clavier | Manette |
+|---|---|---|
+| Valider (combattre, revanche) | Entrée | A |
+| Pause pendant le combat (et reprendre) | Échap | Start |
+| En pause : recommencer le match | Entrée | A |
+| En pause, ou à la victoire : retour au titre | Retour arrière (⌫) | B |
+| Sur l'écran titre : quitter | Échap | Start |
 
 ### À la manette Xbox
 
