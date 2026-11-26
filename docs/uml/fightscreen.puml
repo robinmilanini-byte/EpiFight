@@ -1,0 +1,120 @@
+@startuml fightscreen
+' Généré avec PlantUML (rendu smetana).
+title Le moteur du match : rounds, chrono, collisions
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #444444
+}
+skinparam classAttributeIconSize 0
+
+class FightScreen <<combat.vue>> {
+}
+class Match {
+  +POINTS_POUR_GAGNER : int
+  +DUREE_ROUND_SECONDES : int
+  +TICKS_INTRO : int
+  +TICKS_FIN_ROUND : int
+  +ROUNDS_DECISIFS_NULS_MAX : int
+  +Match(j1 : Participant, j2 : Participant)
+  +Match(j1 : Participant, j2 : Participant, collisions : EtapeCollisions)
+  +ajouterEcouteur(ecouteur : EcouteurMatch)
+  +geler(ticks : int)
+  +tick()
+  +phase() : Phase
+  +numeroRound() : int
+  +secondesRestantes() : int
+  +points(camp : Camp) : int
+  +estRoundDecisif() : boolean
+  +estGele() : boolean
+  +ticksRound() : int
+  +gelRestant() : int
+  +estFini() : boolean
+  +vainqueur() : Camp
+  +estNul() : boolean
+  +resultats() : List<ResultatRound>
+}
+class DetecteurCollisions <<final>> {
+  +{static} resoudre(j1, j2) : int
+  +{static} resoudreTouches(j1, j2) : int
+  +{static} dansLaZoneSpeciale(lanceur, cible) : boolean
+  +{static} limiterEcart(a, b)
+  +{static} separer(a, b)
+}
+interface EcouteurMatch <<observateur>> {
+  +debutRound(numero)
+  +debutCombat()
+  +finRound(resultat)
+  +finMatch(vainqueur)
+}
+interface EtapeCollisions <<fonction>> {
+  +resoudre() : int
+}
+class Chrono {
+  +TICKS_PAR_SECONDE : int
+  +secondesRestantes() : int
+  +tick()
+  +estFini() : boolean
+}
+class ResultatRound <<record>> {
+  +numero : int
+  +cause : CauseFinRound
+  +vainqueur : Camp
+  +estNul() : boolean
+}
+enum "Match.Phase" as PhaseDeMatch {
+  INTRO
+  COMBAT
+  FIN_ROUND
+  FIN_MATCH
+}
+enum CauseFinRound {
+  KO
+  DOUBLE_KO
+  TEMPS_ECOULE
+  EGALITE_AU_TEMPS
+}
+enum Camp {
+  J1
+  J2
+}
+class BouclePasFixe {
+  +avancer(delta) : int
+}
+interface Participant <<combat.moteur>> {
+  +lireEntrees()
+  +tick()
+  +vie() : int
+  +vieMax() : int
+  +nouveauRound()
+  +x() : float
+  +y() : float
+  +largeurCorps() : float
+  +hauteurCorps() : float
+}
+class Combattant <<combat.combattant>> {
+}
+
+note right of Match
+  Un round : INTRO, COMBAT,
+  FIN_ROUND. Ensuite un nouveau
+  round, ou FIN_MATCH
+end note
+
+FightScreen ..> Match : donnée à Match\ncomme EtapeCollisions
+FightScreen ..> EcouteurMatch : crée, ajoute un écouteur
+FightScreen ..> BouclePasFixe : 1 tick = 1/60 s
+FightScreen ..> Match
+Match o-- "1" Chrono
+Match --o "*" EcouteurMatch : observateurs
+Match *-- "1" PhaseDeMatch
+Match *-- "1" ResultatRound : resultats()
+Match ..> EtapeCollisions : étape 4 du tick
+Match ..> Participant : "1" - "2"
+Participant ..|> Combattant : implémenté par
+DetecteurCollisions ..> Combattant : boîtes, poussée
+DetecteurCollisions ..> Match : renvoie le gel
+ResultatRound --> CauseFinRound
+ResultatRound --> Camp
+BouclePasFixe ..> Match : tick
+@enduml

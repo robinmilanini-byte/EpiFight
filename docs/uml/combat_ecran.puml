@@ -1,0 +1,114 @@
+@startuml combat_ecran
+' Généré avec PlantUML (rendu smetana).
+title Le combat à l'écran : FightScreen et ses collaborateurs
+left to right direction
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #444444
+}
+skinparam classAttributeIconSize 0
+
+class FightScreen <<combat.vue>> {
+  -combattant1 : Combattant
+  -combattant2 : Combattant
+  -match : Match
+  -enPause : boolean
+  -debugVisible : boolean
+  +show()
+  +render(delta)
+  +resize(width, height)
+  +hide()
+  +dispose()
+  -dessinerCombattant(c : Combattant)
+}
+class AnimationsCombattant <<Disposable>> {
+  +image(combattant, ticksDansLEtat, choc, gagneLeMatch) : TextureRegion
+  +imageSpecial(ticks) : TextureRegion
+  +boutonDuCoup(auteur, coup) : EntreeJeu
+  +dispose()
+}
+class "AnimationsCombattant.ChocRecu" as ChocRecu <<record>> {
+  +coup : Coup
+  +bouton : EntreeJeu
+  +special : boolean
+}
+class EditeurBoites <<final, Disposable>> {
+  +EditeurBoites(dossiers...)
+  +render()
+  +estTermine() : boolean
+  +dispose()
+}
+class Hud <<Disposable>> {
+  +mettreAJour(delta, j1, j2, roundsJ1, roundsJ2)
+  +dessiner(lot, gaucheEcran, largeurEcran, hautEcran)
+  +dispose()
+}
+class RenduDebug {
+  +dessinerBoites(formes, combattants...)
+  +dessinerTexte(lot, police, match, gaucheEcran, ...)
+}
+class Cinematique <<paquet>> {
+  -pour(dossierDieu) : Cinematique
+  -nombreImages() : int
+  -image(numero) : Texture
+  -jouerSon()
+  -arreterSon()
+}
+class CameraCombat {
+  +trembler(force)
+  +mettreAJour(delta)
+  +decalageX() : float
+  +decalageY() : float
+  +{static} amplitudePour(force) : float
+}
+class SonsEtEffets <<Disposable>> {
+  +coupLance(force)
+  +impact(force)
+  +garde()
+  +accroupi()
+  +saut()
+  +dispose()
+}
+enum "SonsEtEffets.Force" as ForceDesCoups {
+  LEGER
+  MOYEN
+  FORT
+}
+class EcranPause <<combat.vue.ecrans>> {
+}
+class ImagesCles <<paquet>> {
+  -{static} parDefaut() : ImagesCles
+}
+class FichierCoups <<combat.coup>> {
+}
+class ConversionImage <<combat.collision>> {
+}
+class Combattant <<combat.combattant>> {
+}
+class Match <<combat.moteur>> {
+}
+
+FightScreen o-- "2" Combattant : un par joueur
+FightScreen ..> EditeurBoites : touche F2
+FightScreen o-- "0,1" EditeurBoites
+FightScreen ..> RenduDebug : touche F1
+FightScreen o-- "2" AnimationsCombattant : celle de chaque dieu
+FightScreen o-- CameraCombat
+FightScreen o-- SonsEtEffets
+FightScreen ..> EcranPause
+FightScreen --> Hud
+FightScreen ..> Match
+FightScreen ..> Combattant : 2
+RenduDebug ..> Combattant : dessine les boîtes
+RenduDebug ..> Match : tick, chrono
+Hud ..> Combattant : lit la vie
+EditeurBoites ..> ConversionImage : lit et écrit les hitbox : pixels et boîtes
+EditeurBoites ..> FichierCoups
+EditeurBoites ..> ImagesCles
+AnimationsCombattant ..> Combattant
+AnimationsCombattant *-- ChocRecu
+AnimationsCombattant ..> ImagesCles
+SonsEtEffets ..> ForceDesCoups
+CameraCombat ..> ForceDesCoups : amplitudePour(force)
+@enduml
