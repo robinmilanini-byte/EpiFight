@@ -48,6 +48,20 @@ public abstract class EtatLibreAuSol implements EtatCombattant {
         return sens != 0 ? new Dash(sens) : null;
     }
 
+    /**
+     * Ce que debout et marche regardent avant de se déplacer : s'accroupir (bas) ou
+     * dasher (double appui). Pas en l'air.
+     *
+     * @param combattant le combattant
+     * @return l'état demandé, ou {@code null}
+     */
+    protected static EtatCombattant accroupiOuDash(Combattant combattant) {
+        if (combattant.appuie(EntreeJeu.BAS)) {
+            return new Accroupi();
+        }
+        return dash(combattant);
+    }
+
     @Override
     public boolean peutSeGarder() {
         return true;
