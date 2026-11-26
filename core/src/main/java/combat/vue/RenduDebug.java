@@ -28,10 +28,12 @@ public class RenduDebug {
     /** La pushbox est agrandie de ce nombre de pixels de chaque côté, pour ne pas cacher la hurtbox. */
     private static final float ECART_PUSHBOX = 3f;
 
-    /** Taille du texte de debug (la police de l'écran est réglée plus grande pour le HUD). */
-    private static final float ECHELLE_TEXTE = 1.2f;
+    /** Taille du texte de debug : dessiné avec la caméra de combat (zoom 0,7), il paraît comme 1,2
+     * à l'écran — la même taille qu'avant quand il utilisait la caméra du HUD. */
+    private static final float ECHELLE_TEXTE = 1.2f * CameraCombat.ZOOM;
     private static final float MARGE_GAUCHE = 50f;
-    private static final float Y_LIGNE_MATCH = 615f;
+    /** Écart entre le haut de la vue et la ligne du tick. */
+    private static final float MARGE_HAUT = 50f;
     /** Hauteur du nom de l'état au-dessus de la tête du combattant. */
     private static final float ECART_TEXTE_TETE = 25f;
 
@@ -63,22 +65,25 @@ public class RenduDebug {
 
     /**
      * Écrit le numéro du tick et le gel en haut à gauche, et l'état de chaque combattant
-     * au-dessus de sa tête. À appeler entre {@code lot.begin()} et {@code lot.end()}.
+     * au-dessus de sa tête. À appeler entre {@code lot.begin()} et {@code lot.end()},
+     * avec le lot réglé sur la caméra du combat (celle des boîtes) : le texte reste
+     * ainsi collé aux combattants quand la caméra bouge ou zoome.
      *
      * @param lot le lot de dessin, prêté par l'écran
      * @param police la police de l'écran ; son échelle est remise comme avant à la fin
      * @param match le match en cours
-     * @param gaucheEcran le bord gauche de l'écran dans le monde (la caméra suit les combattants)
+     * @param gaucheVue le bord gauche de la vue de la caméra de combat
+     * @param hautVue le bord haut de la vue de la caméra de combat
      * @param combattants les combattants dont on écrit l'état
      */
-    public void dessinerTexte(SpriteBatch lot, BitmapFont police, Match match, float gaucheEcran,
-            Combattant... combattants) {
+    public void dessinerTexte(SpriteBatch lot, BitmapFont police, Match match, float gaucheVue,
+            float hautVue, Combattant... combattants) {
         float echelleAvant = police.getData().scaleX;
         police.getData().setScale(ECHELLE_TEXTE);
 
         police.setColor(Color.WHITE);
         police.draw(lot, "Tick " + match.ticksRound() + "   Gel " + match.gelRestant(),
-                gaucheEcran + MARGE_GAUCHE, Y_LIGNE_MATCH);
+                gaucheVue + MARGE_GAUCHE, hautVue - MARGE_HAUT);
 
         for (Combattant c : combattants) {
             Boite corps = c.hurtbox();
