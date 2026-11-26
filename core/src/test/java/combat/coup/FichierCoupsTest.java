@@ -110,6 +110,46 @@ class FichierCoupsTest {
     }
 
     @Test
+    void uneHitboxSansLargeurOuHauteurEstRefusee() {
+        // Le fichier ne doit plus jamais être relisible par la Fabrique, donc largeur
+        // et hauteur strictement positives, y compris les valeurs arrondies à 0
+        // (Boite(x, y, largeur, hauteur))
+        assertThrows(IllegalArgumentException.class,
+                () -> FichierCoups.remplacerHitbox(COUPS, "poing_leger.debout", new Boite(30, 140, 0, 20)));
+        assertThrows(IllegalArgumentException.class,
+                () -> FichierCoups.remplacerHitbox(COUPS, "poing_leger.debout", new Boite(30, 140, 0.004f, 20)));
+        assertThrows(IllegalArgumentException.class,
+                () -> FichierCoups.remplacerHitbox(COUPS, "poing_leger.debout", new Boite(30, 140, -1, 20)));
+        assertThrows(IllegalArgumentException.class,
+                () -> FichierCoups.remplacerHitbox(COUPS, "poing_leger.debout", new Boite(30, 140, 50, 0)));
+    }
+
+    @Test
+    void lesLignesVidesOuCommenteesSontIgnorees() {
+        // Une ligne vide et un commentaire Properties avec « ! » au milieu du fichier
+        String texte = "\n! un commentaire d'alerte\npoing_leger.debout   = 4, 3, 8, 40, 14, 10, 6, 15, MILIEU, 1, 2, 3, 4\n";
+
+        assertEquals(new Boite(1, 2, 3, 4), FichierCoups.lireHitbox(texte, "poing_leger.debout"));
+    }
+
+    @Test
+    void uneLigneSansCleNEstPasUnCoup() {
+        String texte = "= une valeur sans clé\n\n" + COUPS;
+
+        assertEquals(new Boite(30, 140, 50, 20), FichierCoups.lireHitbox(texte, "poing_leger.debout"));
+    }
+
+    @Test
+    void laDerniereLigneSansFinDeLigneEstGardee() {
+        String sansFin = COUPS.stripTrailing();
+
+        String nouveau = FichierCoups.remplacerHitbox(sansFin, "pied_fort.saute", new Boite(1, 2, 3, 4));
+
+        assertFalse(nouveau.endsWith("\n"), nouveau);
+        assertEquals(new Boite(1, 2, 3, 4), FichierCoups.lireHitbox(nouveau + "\n", "pied_fort.saute"));
+    }
+
+    @Test
     void lesFinsDeLigneWindowsSontGardees() {
         String windows = COUPS.replace("\n", "\r\n");
 

@@ -60,6 +60,17 @@ class FabriqueCombattantTest {
     }
 
     @Test
+    void uneVitesseIllisibleEstSignalee() {
+        // La vitesse stockée en entier donne un entier, un décimal en float
+        String fiche = FICHE_POSEIDON.replace("vitesse_avant = 4", "vitesse_avant = quatre");
+
+        IllegalArgumentException erreur = assertThrows(IllegalArgumentException.class,
+                () -> FabriqueCombattant.lireStatistiques(fiche));
+
+        assertTrue(erreur.getMessage().contains("n'est pas un nombre"), erreur.getMessage());
+    }
+
+    @Test
     void uneVieAZeroEstRefusee() {
         // C'est le record Statistiques qui refuse : la Fabrique laisse passer son erreur
         String fiche = FICHE_POSEIDON.replace("vie = 1000", "vie = 0");

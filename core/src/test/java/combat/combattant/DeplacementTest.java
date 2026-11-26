@@ -46,6 +46,17 @@ class DeplacementTest {
     }
 
     @Test
+    void enMarcheSiToutEstRelacheIlRevientDebout() {
+        source.appuyer(EntreeJeu.DROITE);
+        jouerTicks(combattant, 2);
+        source.relacher(EntreeJeu.DROITE);
+
+        jouerTicks(combattant, 1);
+
+        assertInstanceOf(Debout.class, combattant.etat());
+    }
+
+    @Test
     void enMarcheAvantIlAvanceDe4PixelsParTick() {
         source.appuyer(EntreeJeu.DROITE);
 

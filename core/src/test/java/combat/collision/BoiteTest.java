@@ -44,6 +44,10 @@ class BoiteTest {
         assertFalse(a.chevauche(new Boite(500, 0, 80, 200)));
         // 3. Vérifier : loin au-dessus, pas de touche
         assertFalse(a.chevauche(new Boite(0, 500, 80, 200)));
+        // 3. Vérifier : dans l'autre sens (la boîte lointaine est celle qui demande),
+        //     A est totalement à gauche ou en dessous d'elle
+        assertFalse(new Boite(500, 0, 80, 200).chevauche(a));
+        assertFalse(new Boite(0, 500, 80, 200).chevauche(a));
     }
 
     // --- Test 4 : l'une dans l'autre ---

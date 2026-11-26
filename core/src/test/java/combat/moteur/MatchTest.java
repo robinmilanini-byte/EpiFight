@@ -124,6 +124,21 @@ class MatchTest {
         avancer(Match.TICKS_INTRO);
     }
 
+    @Test
+    void unMatchEnCoursNEstPasNul() {
+        // Avant la fin, estNul() répond faux sans même chercher un vainqueur
+        assertFalse(match.estNul());
+        assertFalse(match.estFini());
+    }
+
+    @Test
+    void unRoundGagneNEstPasNul() {
+        jouerRound("J1");
+
+        assertFalse(match.resultats().get(0).estNul());
+        assertEquals(Camp.J1, match.resultats().get(0).vainqueur());
+    }
+
     /** Joue un round entier : « J1 » ou « J2 » gagne par K.O., « nul » = double K.O. */
     private void jouerRound(String issue) {
         passerIntro();
