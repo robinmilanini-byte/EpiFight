@@ -46,3 +46,14 @@ jacocoTestCoverageVerification {
 }
 
 check.dependsOn jacocoTestCoverageVerification
+
+// La documentation du code (patrons expliqués dans docs/design-patterns.md) :
+// ./gradlew :core:javadoc, le rapport est dans core/build/docs/javadoc
+javadoc {
+    title = "Le Combat de l'Olympe — modèle"
+    options.encoding = 'UTF-8'
+    options.windowTitle = "Le Combat de l'Olympe"
+    options.links('https://docs.oracle.com/en/java/javase/17/docs/api/')
+    // Les Javadoc doivent rester complètes : un paramètre ou un @return manquant casse le check
+    options.tags = ['note:X']
+}
