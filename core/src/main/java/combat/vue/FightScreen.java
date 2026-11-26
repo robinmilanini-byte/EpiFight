@@ -540,14 +540,18 @@ public class FightScreen implements Screen {
         }
 
         if (debugVisible) {
-            // Les boîtes avec la caméra du combat (sur les combattants), le texte avec celle du HUD
+            // Boîtes et texte avec la caméra du combat : le texte reste collé aux combattants
+            // quand la caméra bouge ou zoome, et tremble avec eux
             shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
             renduDebug.dessinerBoites(shapeRenderer, j1, j2);
             shapeRenderer.end();
 
+            spriteBatch.setProjectionMatrix(camera.combined);
             spriteBatch.begin();
-            renduDebug.dessinerTexte(spriteBatch, font, match, 0, j1, j2);
+            float gaucheVue = camera.position.x - largeurVue / 2f;
+            float hautVue = camera.position.y + hauteurVue / 2f;
+            renduDebug.dessinerTexte(spriteBatch, font, match, gaucheVue, hautVue, j1, j2);
             spriteBatch.end();
         }
 
