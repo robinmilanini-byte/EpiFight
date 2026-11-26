@@ -28,6 +28,12 @@ public final class CommandesMenu {
     private boolean retour;
     private boolean pause;
 
+    /**
+     * Crée les commandes des menus. Rien à préparer.
+     */
+    public CommandesMenu() {
+    }
+
     /** Lit le clavier et les manettes pour cette image. */
     public void lire() {
         boolean a = Gdx.input.isKeyPressed(Input.Keys.ENTER);
@@ -51,17 +57,29 @@ public final class CommandesMenu {
         return code != ControllerMapping.UNDEFINED && manette.getButton(code);
     }
 
-    /** @return vrai si Entrée ou A vient d'être appuyé */
+    /**
+     * La commande valider, seulement à l'image de l'appui.
+     *
+     * @return vrai si Entrée ou A vient d'être appuyé
+     */
     public boolean valider() {
         return valider;
     }
 
-    /** @return vrai si Retour arrière ou B vient d'être appuyé */
+    /**
+     * La commande retour, seulement à l'image de l'appui.
+     *
+     * @return vrai si Retour arrière ou B vient d'être appuyé
+     */
     public boolean retour() {
         return retour;
     }
 
-    /** @return vrai si Échap ou Start vient d'être appuyé */
+    /**
+     * La commande pause, seulement à l'image de l'appui.
+     *
+     * @return vrai si Échap ou Start vient d'être appuyé
+     */
     public boolean pause() {
         return pause;
     }

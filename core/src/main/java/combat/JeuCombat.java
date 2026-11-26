@@ -30,6 +30,12 @@ public class JeuCombat extends Game implements NavigationEcrans {
     private static final String DIEU_J1 = "poseidon";
     private static final String DIEU_J2 = "zeus";
 
+    /**
+     * Crée le jeu. Les écrans et leurs ressources sont créés dans {@link #create()}.
+     */
+    public JeuCombat() {
+    }
+
     @Override
     public void create() {
         changerEcran(new EcranTitre(this, DIEU_J1, DIEU_J2));

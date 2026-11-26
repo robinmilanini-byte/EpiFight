@@ -25,6 +25,12 @@ public final class EcranPause {
     private final GlyphLayout mesure = new GlyphLayout();
 
     /**
+     * Crée le menu pause. Rien à préparer.
+     */
+    public EcranPause() {
+    }
+
+    /**
      * Dessine le menu pause. Le lot et les formes doivent être fermés ; ils ont déjà la projection
      * de la caméra fixe (celle du HUD).
      *

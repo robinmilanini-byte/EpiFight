@@ -28,6 +28,11 @@ import combat.vue.ecrans.CommandesMenu;
 import combat.vue.ecrans.EcranPause;
 import combat.vue.ecrans.NavigationEcrans;
 
+/**
+ * L'écran de combat : il fait tourner le modèle ({@link combat.moteur.Match}) à intervalle fixe,
+ * puis dessine tout — décor, combattants, barres de vie, texte de debug (touche F1), pause —
+ * et transmet les entrées clavier/manette au joueur humain.
+ */
 public class FightScreen implements Screen {
 
     private static final float WORLD_WIDTH = 1600;
