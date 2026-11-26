@@ -273,6 +273,25 @@ public class FightScreen implements Screen {
     }
 
     /**
+     * Dessine le combattant à sa position : l'image est posée sur son ancre, et tournée
+     * selon le sens du regard.
+     *
+     * @param lot le lot de dessin, déjà {@code begin()}
+     * @param image la région à dessiner (attente, coup, spécial…)
+     * @param c le combattant, pour sa position et son sens
+     */
+    private static void dessinerCombattant(SpriteBatch lot, TextureRegion image, Combattant c) {
+        float taille = AnimationsCombattant.TAILLE_IMAGE * ECHELLE;
+        float ancreX = AnimationsCombattant.ANCRE_X * ECHELLE;
+        float y = c.y() - AnimationsCombattant.ANCRE_Y * ECHELLE;
+        if (c.regardeVersDroite()) {
+            lot.draw(image, c.x() - ancreX, y, taille, taille);
+        } else {
+            lot.draw(image, c.x() + ancreX, y, -taille, taille);
+        }
+    }
+
+    /**
      * La zone du spécial : un demi-cercle transparent qui grandit autour des pieds du lanceur
      * pendant l'animation, jusqu'au rayon où il touche (Physique.RAYON_SPECIAL).
      */
@@ -476,35 +495,20 @@ public class FightScreen implements Screen {
 
         spriteBatch.setProjectionMatrix(camera.combined);
         spriteBatch.begin();
-        
+
         // Rendu J1
         TextureRegion reg1 = ticksPreparation > 0 && lanceurCinematique == 0
                 ? animJ1.imageSpecial(AnimationsCombattant.DUREE_SPECIAL - ticksPreparation)
                 : animJ1.image(j1, ticksDansLEtat[0], chocRecu[0], match.estFini() && match.vainqueur() == Camp.J1);
-        float taille1 = AnimationsCombattant.TAILLE_IMAGE * ECHELLE;
-        float ancreX1 = AnimationsCombattant.ANCRE_X * ECHELLE;
-        float y1 = j1.y() - AnimationsCombattant.ANCRE_Y * ECHELLE;
-        if (j1.regardeVersDroite()) {
-            spriteBatch.draw(reg1, j1.x() - ancreX1, y1, taille1, taille1);
-        } else {
-            spriteBatch.draw(reg1, j1.x() + ancreX1, y1, -taille1, taille1);
-        }
+        dessinerCombattant(spriteBatch, reg1, j1);
 
         // Rendu J2 (teinte alternative)
         TextureRegion reg2 = ticksPreparation > 0 && lanceurCinematique == 1
                 ? animJ2.imageSpecial(AnimationsCombattant.DUREE_SPECIAL - ticksPreparation)
                 : animJ2.image(j2, ticksDansLEtat[1], chocRecu[1], match.estFini() && match.vainqueur() == Camp.J2);
-        float taille2 = AnimationsCombattant.TAILLE_IMAGE * ECHELLE;
-        float ancreX2 = AnimationsCombattant.ANCRE_X * ECHELLE;
-        float y2 = j2.y() - AnimationsCombattant.ANCRE_Y * ECHELLE;
-
         // Teinte seulement si les deux joueurs ont le même dieu (pour les distinguer)
         spriteBatch.setColor(DOSSIERS[0].equals(DOSSIERS[1]) ? TEINTE_J2 : Color.WHITE);
-        if (j2.regardeVersDroite()) {
-            spriteBatch.draw(reg2, j2.x() - ancreX2, y2, taille2, taille2);
-        } else {
-            spriteBatch.draw(reg2, j2.x() + ancreX2, y2, -taille2, taille2);
-        }
+        dessinerCombattant(spriteBatch, reg2, j2);
         spriteBatch.setColor(Color.WHITE);
         spriteBatch.end();
 

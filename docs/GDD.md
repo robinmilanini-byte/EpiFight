@@ -209,14 +209,14 @@ Un coup rapide fait moins mal qu'un coup lent. Un coup qui touche laisse un avan
 - **Le spécial met à terre** (#21, décision de Maxim du 19/11) : 120 ticks de hitstun, 60 de chute puis 60 au sol. À terre, le combattant est **invulnérable** : les coups passent sans le toucher.
 - **Quart de cercle avant + Spécial** (bas, bas-avant, avant, Spécial) : le **coup signature**. Il coûte la **jauge divine pleine**. *Pas fait : il manque le tampon et la jauge.*
 - **Poséidon**, le polyvalent, a en plus les manipulations classiques sur Poing (quart de cercle + Poing, avant-bas-bas-avant + Poing). C'est le combattant de référence pour le tampon. *Pas fait (§ 5.7).*
-- **Effets propres à chaque dieu** : *en suspens, #28, #29 et #30 sont mises en suspens depuis le 20/11 (le paquet `combat.coup.effet` ne contient que des fichiers vides).* Leur conception reste ci-dessous :
+- **Effets propres à chaque dieu** : *en suspens, #28, #29 et #30 sont mises en suspens depuis le 20/11 (les fichiers vides d'attente du paquet `combat.coup.effet` ont été retirés du dépôt ; à restaurer depuis l'historique git si les effets reviennent).* Leur conception reste ci-dessous :
   - **Projection** (le costaud, #29) : très courte portée (60 px), **ignore la garde**. Elle ne marche pas sur un adversaire en l'air, en hitstun ou en blockstun. Ratée, elle laisse une longue récupération.
   - **Projectile** (Zeus et Poséidon, #28) : une nouvelle entité avec sa propre hitbox, sa vitesse et sa durée. Un seul projectile par combattant à la fois. Deux projectiles qui se touchent s'annulent (Should).
   - **Ruée** (le rapide, #30) : le combattant avance pendant l'actif du coup.
 
 ### 5.7 Manipulations et tampon (#14)
 
-*Pas fait (20/11) : le combattant ne lit que les touches directes. `InputBuffer` et `MoveMatcher` (paquet `combat.inputs`) existent, mais il ne les utilise pas ; le paquet `combat.entree` est vide. Les règles ci-dessous sont celles visées.*
+*Pas fait (20/11) : le combattant ne lit que les touches directes. `InputBuffer` et `MoveMatcher` (paquet `combat.inputs`) existent avec leurs tests, mais il ne les utilise pas. Les règles ci-dessous sont celles visées.*
 
 | Règle | Valeur |
 |---|---|
@@ -301,7 +301,7 @@ stateDiagram-v2
 
 ## 8. IA (#35, #36)
 
-*Pas fait (20/11) : le paquet `combat.ia` ne contient que des fichiers vides.*
+*Pas fait (20/11) : aucun fichier d'IA dans le dépôt (les fichiers vides d'attente ont été retirés ; à restaurer depuis l'historique git).*
 
 - L'IA ne triche pas : elle **appuie sur les mêmes touches abstraites** qu'un joueur et passe par le même tampon.
 - **Patron Stratégie** : chaque style est une stratégie. **Patron de méthode** : l'ordre est commun à tous les styles (lire la situation → choisir une intention → produire les touches).

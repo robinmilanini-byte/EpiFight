@@ -3,7 +3,6 @@
 // Rôle : état « marche » (avance ou recule, à la vitesse de ses statistiques)
 package combat.combattant;
 
-import combat.inputs.EntreeJeu;
 
 /**
  * Le combattant marche : vers l'avant à la vitesse avant de ses {@link Statistiques}, vers
@@ -23,12 +22,9 @@ public class Marche extends EtatLibreAuSol {
         if (action != null) {
             return action;
         }
-        if (combattant.appuie(EntreeJeu.BAS)) {
-            return new Accroupi();
-        }
-        EtatCombattant dash = dash(combattant);
-        if (dash != null) {
-            return dash;
+        EtatCombattant accroupiOuDash = accroupiOuDash(combattant);
+        if (accroupiOuDash != null) {
+            return accroupiOuDash;
         }
         int direction = combattant.directionRelative();
         if (direction == 0) {

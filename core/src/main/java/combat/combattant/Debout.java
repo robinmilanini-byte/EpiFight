@@ -3,7 +3,6 @@
 // Rôle : état « debout » (au repos)
 package combat.combattant;
 
-import combat.inputs.EntreeJeu;
 
 /** Le combattant est debout, au repos. */
 public class Debout extends EtatLibreAuSol {
@@ -19,12 +18,9 @@ public class Debout extends EtatLibreAuSol {
         if (action != null) {
             return action;
         }
-        if (combattant.appuie(EntreeJeu.BAS)) {
-            return new Accroupi();
-        }
-        EtatCombattant dash = dash(combattant);
-        if (dash != null) {
-            return dash;
+        EtatCombattant accroupiOuDash = accroupiOuDash(combattant);
+        if (accroupiOuDash != null) {
+            return accroupiOuDash;
         }
         if (combattant.directionRelative() != 0) {
             return new Marche();
