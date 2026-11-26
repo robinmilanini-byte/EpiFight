@@ -21,7 +21,7 @@ import java.util.Set;
  *   Déplacement : croix ou stick gauche
  *   X = poing léger    Y = poing moyen    RB = poing fort
  *   A = pied léger     B = pied moyen     RT = pied fort
- *   Spécial : X + Y (poing léger + poing moyen, comme au clavier)
+ *   Spécial : LB, ou X + Y (poing léger + poing moyen, comme au clavier)
  * </pre>
  *
  * <p>La manette n° 0 est la première branchée (J1), la n° 1 la deuxième (J2). La liste des
@@ -121,6 +121,12 @@ public final class ManetteXbox implements SourceEntrees {
                 ? m.bouton(c.buttonR2)
                 : m.axe(AXE_GACHETTE_DROITE) > SEUIL_GACHETTE;
         ajouterSi(touches, gachetteDroite, EntreeJeu.PIED_FORT);
+
+        // Spécial : LB seul vaut poing léger + poing moyen (X + Y). Un appui unique est plus
+        // sûr en plein combat que de pincer deux boutons de face avec le même pouce.
+        boolean boutonSpecial = appuye(m, c.buttonL1);
+        ajouterSi(touches, boutonSpecial, EntreeJeu.POING_LEGER);
+        ajouterSi(touches, boutonSpecial, EntreeJeu.POING_MOYEN);
         return touches;
     }
 
