@@ -19,7 +19,14 @@ package combat.collision;
  */
 public record ConversionImage(float ancreX, float ancreY, float echelle, float tailleImage) {
 
-    /** Un rectangle en pixels de l'image : coin en haut à gauche, y vers le bas. */
+    /**
+     * Un rectangle en pixels de l'image : coin en haut à gauche, y vers le bas.
+     *
+     * @param gauche abscisse du bord gauche, en pixels depuis le bord gauche de l'image
+     * @param haut ordonnée du bord haut, en pixels depuis le haut de l'image
+     * @param largeur largeur du rectangle, en pixels
+     * @param hauteur hauteur du rectangle, en pixels
+     */
     public record RectanglePixels(float gauche, float haut, float largeur, float hauteur) {
     }
 

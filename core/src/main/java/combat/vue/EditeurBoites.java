@@ -146,7 +146,11 @@ public final class EditeurBoites implements Disposable {
         message = "Choisis un coup (Haut/Bas), puis trace sa hitbox sur l'image.";
     }
 
-    /** Vrai quand l'utilisateur a quitté l'éditeur : l'écran de combat reprend la main. */
+    /**
+     * L'utilisateur a quitté l'éditeur : l'écran de combat reprend la main.
+     *
+     * @return vrai quand l'éditeur est terminé
+     */
     public boolean estTermine() {
         return termine;
     }

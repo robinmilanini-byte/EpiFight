@@ -44,6 +44,12 @@ public class CameraCombat {
     private float decalageY;
 
     /**
+     * Crée les effets de caméra, au repos (pas de tremblement, pas de décalage). Rien à préparer.
+     */
+    public CameraCombat() {
+    }
+
+    /**
      * Décalage du décor par rapport au bord gauche de l'écran : quand la caméra va vers la droite,
      * le décor recule moins que les combattants.
      *
@@ -102,12 +108,20 @@ public class CameraCombat {
         return amplitude * tempsRestant / DUREE_TREMBLEMENT;
     }
 
-    /** @return le décalage horizontal de la caméra pour cette image */
+    /**
+     * Le décalage horizontal du tremblement pour cette image.
+     *
+     * @return le décalage horizontal de la caméra, en pixels du monde
+     */
     public float decalageX() {
         return decalageX;
     }
 
-    /** @return le décalage vertical de la caméra pour cette image */
+    /**
+     * Le décalage vertical du tremblement pour cette image.
+     *
+     * @return le décalage vertical de la caméra, en pixels du monde
+     */
     public float decalageY() {
         return decalageY;
     }

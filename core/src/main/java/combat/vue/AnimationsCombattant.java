@@ -14,15 +14,25 @@ import combat.coup.Hauteur;
 import combat.inputs.EntreeJeu;
 import java.util.*;
 
+/**
+ * Les animations d'un combattant : il charge toutes ses planches d'images (une par état,
+ * voir {@link Planche}) et fournit l'image à dessiner selon l'état courant du modèle.
+ * Une planche facultative peut manquer : la vue la remplace alors par une autre.
+ */
 public class AnimationsCombattant implements Disposable {
 
+    /** Taille en pixels d'une image des planches (carrée). */
     public static final int TAILLE_IMAGE = 256;
+    /** Décalage horizontal de l'ancre, pour centrer le combattant sur sa position du modèle. */
     public static final float ANCRE_X = 125;
+    /** Décalage vertical de l'ancre, pour poser les pieds du combattant sur le sol. */
     public static final float ANCRE_Y = 14;
+    /** Hauteur à l'écran d'un combattant, non touché par le zoom de la caméra. */
     public static final float HAUTEUR_DESSIN = 222;
     private static final int PREMIERE_IMAGE_TOUCHE_SPECIAL = 2;
 
     private static final int TICKS_PAR_IMAGE_SPECIAL = 6;
+    /** Durée totale de l'animation du spécial de l'attaquant (60 ticks). */
     public static final int DUREE_SPECIAL = 60;
     /** Durée de la chute après le spécial ; le reste du hitstun, il est à terre. */
     public static final int DUREE_CHUTE = 60;
@@ -60,6 +70,13 @@ public class AnimationsCombattant implements Disposable {
     private static final int PREMIERE_IMAGE_SAUT = 4;
     private static final int DUREE_SAUT = Math.round(2 * Physique.VITESSE_SAUT / Physique.GRAVITE);
 
+    /**
+     * Un coup reçu par ce combattant, mémorisé pour choisir l'animation « touché ».
+     *
+     * @param coup le coup qui a touché
+     * @param bouton le bouton avec lequel le coup a été lancé
+     * @param special vrai si le coup reçu est un spécial
+     */
     public record ChocRecu(Coup coup, EntreeJeu bouton, boolean special) {
     }
 
@@ -177,6 +194,15 @@ public class AnimationsCombattant implements Disposable {
         return suite;
     }
 
+    /**
+     * L'image à dessiner pour ce combattant, selon son état courant.
+     *
+     * @param combattant le combattant dont on dessine l'état
+     * @param ticksDansLEtat le nombre de ticks passés dans cet état
+     * @param choc le dernier coup reçu, ou {@code null} (l'animation « touché » n'est pas jouable)
+     * @param gagneLeMatch vrai si une victoire sur ce combattant termine le match
+     * @return l'image de la planche correspondant à l'état courant
+     */
     public TextureRegion image(Combattant combattant, int ticksDansLEtat, ChocRecu choc, boolean gagneLeMatch) {
         EtatCombattant etat = combattant.etat();
         return switch (etat.pose()) {
@@ -280,6 +306,12 @@ public class AnimationsCombattant implements Disposable {
         return ko[Math.min(ko.length - 1, numero)];
     }
 
+    /**
+     * L'image de l'attaquant pendant la fenêtre active de son spécial.
+     *
+     * @param ticks le nombre de ticks depuis le début du spécial
+     * @return l'image de la planche du spécial, en restant sur la dernière à la fin
+     */
     public TextureRegion imageSpecial(int ticks) {
         TextureRegion[] special = images.get(Planche.SPECIAL);
         return special[Math.min(special.length - 1, 1 + ticks / TICKS_PAR_IMAGE_SPECIAL)];
@@ -292,6 +324,14 @@ public class AnimationsCombattant implements Disposable {
         return touche[Math.min(touche.length - 1, numero)];
     }
 
+    /**
+     * Le bouton auquel appartient un coup : chaque dieu a ses coups, mais on en retrouve
+     * le bouton en comparant le coup à ceux définis par {@link CoupsNormaux}.
+     *
+     * @param auteur le combattant qui a lancé le coup
+     * @param coup le coup lancé
+     * @return le bouton du coup ({@code null} pour un coup inconnu, comme le spécial)
+     */
     public static EntreeJeu boutonDuCoup(Combattant auteur, Coup coup) {
         for (EntreeJeu bouton : CoupsNormaux.BOUTONS) {
             CoupsDUnBouton coups = auteur.coups().pour(bouton);

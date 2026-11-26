@@ -28,6 +28,12 @@ public class RenduDebug {
     /** La pushbox est agrandie de ce nombre de pixels de chaque côté, pour ne pas cacher la hurtbox. */
     private static final float ECART_PUSHBOX = 3f;
 
+    /**
+     * Crée le calque du mode debug. Rien à préparer.
+     */
+    public RenduDebug() {
+    }
+
     /** Taille du texte de debug : dessiné avec la caméra de combat (zoom 0,7), il paraît comme 1,2
      * à l'écran — la même taille qu'avant quand il utilisait la caméra du HUD. */
     private static final float ECHELLE_TEXTE = 1.2f * CameraCombat.ZOOM;
