@@ -1,4 +1,4 @@
-# Game Design Document — v3
+# Game Design Document — v5
 
 > Version 1 (lun. 2/11). Issue #4. Relu par : Robin (à faire).
 > Version 2 (mer. 4/11). Relu par : Robin
