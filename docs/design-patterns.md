@@ -25,8 +25,10 @@ d'un moteur. Les patrons ci-dessous en découlent.
 
 ## 1. Patron État — le combattant (`combat.combattant`)
 
-**Où** : `EtatCombattant` (interface), implémentée par `Debout`, `Marche`, `Accroupi`,
-`Saut`, `Attaque`, `AttaqueSautee`, `Dash`, `Garde`, `Touche`, `ATerre`, `KO`, `Victoire`.
+**Où** : `EtatCombattant` (interface), implémentée par les 11 états `Debout`, `Marche`, `Accroupi`,
+`Saut`, `Attaque`, `AttaqueSautee`, `Dash`, `Garde`, `Touche`, `KO`, `Victoire`.
+« À terre » n'est pas un état : c'est le cas `Touche(hitstun, aTerre)` du hitstun d'un coup qui fait
+tomber (le combattant est allongé et invulnérable jusqu'à la fin du hitstun).
 Le diagramme complet est dans [`uml/etats-combattant.md`](uml/etats-combattant.md).
 
 **Pourquoi** : à chaque tick, le comportement du combattant dépend entièrement de son état
@@ -105,7 +107,7 @@ qu'on le rate, il est perdu. On tire ce qui est un état, on pousse ce qui est u
 ## 4. Patron Stratégie — les sources d'entrées (`SourceEntrees`)
 
 **Où** : `SourceEntrees` (interface, une méthode `touchesAppuyees()`), implémentée par le
-clavier et les manettes (`ClavierDeuxJouers`, `ManetteXbox`, réunies par
+clavier et les manettes (`ClavierDeuxJoueurs`, `ManetteXbox`, réunies par
 `SourceEntrees.reunion()`) et par `SourceModifiable`, la source des tests.
 
 **Pourquoi** : le modèle ne doit jamais savoir **d'où** viennent les touches. Toutes les
