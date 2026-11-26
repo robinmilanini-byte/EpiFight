@@ -3,8 +3,10 @@ plugins {
     id 'jacoco'
 }
 
-// Ce qui ne compte pas dans la couverture : l'affichage LibGDX
-def exclusionsVue = ['combat/vue/**', 'combat/JeuCombat*']
+// Ce qui ne compte pas dans la couverture : l'affichage LibGDX, et la lecture du clavier
+// (KeyboardInputHandler appelle Gdx.input, impossible sans fenêtre ; classes qui ne font
+// qu'enregistrer les appuis dans le modèle, qui lui est testé)
+def exclusionsVue = ['combat/vue/**', 'combat/JeuCombat*', 'combat/inputs/KeyboardInputHandler*']
 
 dependencies {
     api "com.badlogicgames.gdx:gdx:$gdxVersion"

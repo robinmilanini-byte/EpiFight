@@ -146,6 +146,23 @@ class PushboxTest {
     }
 
     @Test
+    void laVerificationEnLAirSEffectueDesDeuxCotes() {
+        // Miroir du test précédent : cette fois c'est J2 (à droite) qui est en l'air
+        placer(600, 900);
+        touchesJ2.add(EntreeJeu.HAUT);
+        jouerTicks(1);
+        touchesJ2.clear();
+        jouerTicks(4);
+        assertTrue(j2.y() > Physique.HAUTEUR_SANS_POUSSEE);
+
+        j2.deplacer(-280);
+        DetecteurCollisions.separer(j1, j2);
+
+        assertEquals(600, j1.x());
+        assertEquals(620, j2.x());
+    }
+
+    @Test
     void unSautAvantColleALAdversairePasseParDessus() {
         // 1. Préparer : collés (bord contre bord), J1 saute vers l'avant
         placer(600, 680);

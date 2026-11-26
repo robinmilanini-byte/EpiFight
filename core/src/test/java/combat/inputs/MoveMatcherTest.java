@@ -75,6 +75,30 @@ public class MoveMatcherTest {
     }
 
     @Test
+    public void testEchecSiLeTamponNeContientPasLaSequence() {
+        // Aucune touche de la séquence : rien n'est reconnu, le tampon n'est pas vidé
+        long temps = 10;
+        buffer.enregistrerAppui(EntreeJeu.HAUT, temps++);
+        buffer.enregistrerAppui(EntreeJeu.PIED_FORT, temps++);
+
+        assertFalse(moveMatcher.verifier(buffer, true, temps), "La séquence est absente du tampon.");
+        assertFalse(buffer.getBuffer().isEmpty(), "Un échec ne doit pas vider le tampon.");
+    }
+
+    @Test
+    public void testEchecSiLaSequenceEstCompleteMaisTropLente() {
+        // La séquence y est, mais trop étalée dans le temps : reconnue puis refusée
+        MoveMatcher lent = new MoveMatcher(Arrays.asList(EntreeRelative.BAS, EntreeRelative.POING_LEGER), 5);
+        long temps = 10;
+        buffer.enregistrerAppui(EntreeJeu.BAS, temps);        // premier appui
+        temps += 20;                                          // 20 ticks plus tard (< fenêtre de 30)
+        buffer.enregistrerAppui(EntreeJeu.POING_LEGER, temps);
+
+        assertFalse(lent.verifier(buffer, true, temps), "Le délai entre les deux appui dépasse le maximum.");
+        assertFalse(buffer.getBuffer().isEmpty(), "Un refus ne doit pas vider le tampon.");
+    }
+
+    @Test
     public void testVidageBufferApresReconnaissance() {
         boolean regardeVersDroite = true;
         long temps = 10;

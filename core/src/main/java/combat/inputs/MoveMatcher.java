@@ -62,7 +62,9 @@ public class MoveMatcher {
             }
         }
 
-        if (entreePremiere == null || entreeDerniere == null) {
+        // La dernière de la séquence est toujours trouvée avant la première : si la première
+        // manque, c'est que la séquence n'y est pas
+        if (entreePremiere == null) {
             return false;
         }
 

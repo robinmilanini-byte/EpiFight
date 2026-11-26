@@ -149,6 +149,18 @@ class CoupRecuTest {
     }
 
     @Test
+    void laGardeAccroupieRelacheeSeRemetDebout() {
+        // Idem, mais on relâche bas-arrière pendant le blockstun : il se relève
+        tenir(EntreeJeu.BAS, EntreeJeu.GAUCHE);
+        recevoir(PIED_ACCROUPI);
+        source.toutRelacher();
+
+        jouerTicks(combattant, PIED_ACCROUPI.frameData().blockstun());
+
+        assertInstanceOf(Debout.class, combattant.etat());
+    }
+
+    @Test
     void laGardeAccroupieSeFaitToucherParUnCoupSaute() {
         tenir(EntreeJeu.BAS, EntreeJeu.GAUCHE);
 

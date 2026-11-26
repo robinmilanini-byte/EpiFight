@@ -21,6 +21,13 @@ class StatistiquesTest {
     }
 
     @Test
+    void unNomVideOuNulEstRefuse() {
+        // Le nom peut être un surnom, mais pas rien
+        assertThrows(IllegalArgumentException.class, () -> new Statistiques(null, 1000, 4f, 3f));
+        assertThrows(IllegalArgumentException.class, () -> new Statistiques("   ", 1000, 4f, 3f));
+    }
+
+    @Test
     void uneVieAZeroEstRefusee() {
         assertThrows(IllegalArgumentException.class, () -> new Statistiques("Poséidon", 0, 4f, 3f));
     }

@@ -90,6 +90,37 @@ class AttaqueTest {
     }
 
     @Test
+    void unPoingAccroupiQuiFinitAvecBasTenuResteAccroupi() {
+        int duree = COUPS.auSol(EntreeJeu.POING_LEGER, true).frameData().dureeTotale();
+        // Il attaque accroupi et garde BAS tenu jusqu'à la fin de la récupération
+        source.appuyer(EntreeJeu.BAS, EntreeJeu.POING_LEGER);
+        jouerTicks(combattant, 1);
+        source.toutRelacher();
+
+        jouerTicks(combattant, duree - 1);
+        assertInstanceOf(Attaque.class, combattant.etat());
+        assertTrue(attaque().estAccroupi());
+
+        source.appuyer(EntreeJeu.BAS);
+        jouerTicks(combattant, 1);
+
+        assertInstanceOf(Accroupi.class, combattant.etat());
+    }
+
+    @Test
+    void unPoingAccroupiQuiFinitAvecBasRelacheSeRemetDebout() {
+        int duree = COUPS.auSol(EntreeJeu.POING_LEGER, true).frameData().dureeTotale();
+        // Il attaque accroupi mais relâche BAS pendant la récupération
+        source.appuyer(EntreeJeu.BAS, EntreeJeu.POING_LEGER);
+        jouerTicks(combattant, 1);
+        source.toutRelacher();
+
+        jouerTicks(combattant, duree);
+
+        assertInstanceOf(Debout.class, combattant.etat());
+    }
+
+    @Test
     void unPiedDansLeVideDurePlusLongtemps() {
         int duree = COUPS.auSol(EntreeJeu.PIED_MOYEN, false).frameData().dureeTotale(); // 28
         appuyerUnTick(EntreeJeu.PIED_MOYEN);

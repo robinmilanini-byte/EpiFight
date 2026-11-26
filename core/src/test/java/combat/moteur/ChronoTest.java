@@ -38,4 +38,17 @@ class ChronoTest {
 
         assertTrue(chrono.estFini());
     }
+
+    @Test
+    void aZeroIlNeDescendPasPlusBas() {
+        Chrono chrono = new Chrono(99);
+
+        for (int i = 0; i < 5940; i++) {
+            chrono.tick();
+        }
+        chrono.tick();
+        chrono.tick();
+
+        assertEquals(0, chrono.secondesRestantes(), "resté à 0 après la fin");
+    }
 }
