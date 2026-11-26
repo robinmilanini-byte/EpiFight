@@ -1,0 +1,156 @@
+@startuml combattant
+' Généré avec PlantUML (rendu smetana).
+title Le combattant et ses états (patron État)
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #444444
+}
+skinparam classAttributeIconSize 0
+
+class Combattant <<combat.combattant>> {
+  -vie : int
+  -x : float
+  -y : float
+  -vitesseY : float
+  -regardeVersDroite : boolean
+  -specialDisponible : boolean
+  +lireEntrees()
+  +tick()
+  +nouveauRound()
+  +subirCoup(coup, attaquant, faitTomber) : boolean
+  +utiliserSpecial() : boolean
+  +regarderVers(xAdversaire)
+  +hurtbox() : Boite
+  +pushbox() : Boite
+  +hitboxActive() : Boite
+  +etat() : EtatCombattant
+}
+
+interface EtatCombattant <<interface>> {
+  +pose() : Pose
+  +tick(combattant) : EtatCombattant
+  +peutSeGarder() : boolean
+  +peutSeRetourner() : boolean
+  +estAccroupi() : boolean
+  +estInvulnerable() : boolean
+  +hauteurCorps() : float
+}
+
+abstract class EtatLibreAuSol <<abstract>> {
+  +{static} attaqueOuSaut(combattant) : EtatCombattant
+  +{static} dash(combattant) : EtatCombattant
+  +{static} accroupiOuDash(combattant) : EtatCombattant
+  +peutSeGarder() : boolean
+  +peutSeRetourner() : boolean
+}
+
+class Debout {
+}
+class Marche {
+}
+class Accroupi {
+  +estAccroupi() : boolean
+}
+class Dash {
+  -sens : int
+  -ticksRestants : int
+}
+class Saut {
+  -vitesseX : float
+}
+class Garde {
+  -accroupie : boolean
+  -ticksRestants : int
+}
+class Touche {
+  -aTerre : boolean
+  -ticksRestants : int
+  +estATerre() : boolean
+}
+class KO {
+}
+class Victoire {
+}
+class Attaque {
+  -coup : Coup
+  -tickCourant : int
+  -aTouche : boolean
+}
+class AttaqueSautee {
+  -coup : Coup
+  -vitesseX : float
+  -tickCourant : int
+  -aTouche : boolean
+}
+interface EtatAttaque <<interface>> {
+  +coup() : Coup
+  +tickCourant() : int
+  +peutToucher() : boolean
+  +marquerTouche()
+}
+
+enum Pose {
+  DEBOUT
+  MARCHE
+  DASH
+  ACCROUPI
+  SAUT
+  ATTAQUE
+  GARDE
+  TOUCHE
+  KO
+  VICTOIRE
+}
+
+interface Participant <<combat.moteur>> {
+  +lireEntrees()
+  +tick()
+  +vie() : int
+  +nouveauRound()
+}
+class Statistiques <<record>> {
+  +nom : String
+  +vieMax : int
+  +vitesseAvant : float
+  +vitesseArriere : float
+}
+interface SourceEntrees <<interface>> {
+  +touchesAppuyees() : Set<EntreeJeu>
+}
+class CoupsNormaux <<record>> {
+}
+class Physique <<final>> {
+  vitesses, gravité, dash
+  hauteurs des poses
+  limites de l'arène
+}
+
+Combattant ..|> Participant
+Debout -up-|> EtatLibreAuSol
+Marche -d-|> EtatLibreAuSol
+Accroupi -r-|> EtatLibreAuSol
+Attaque ..|> EtatAttaque
+AttaqueSautee ..|> EtatAttaque
+Attaque ..> EtatLibreAuSol : entrée du coup
+EtatAttaque ..|> EtatCombattant
+Dash ..|> EtatCombattant
+Saut ..|> EtatCombattant
+Garde ..|> EtatCombattant
+Touche ..|> EtatCombattant
+KO ..|> EtatCombattant
+Victoire ..|> EtatCombattant
+EtatLibreAuSol ..|> EtatCombattant
+Combattant --> SourceEntrees : lit les touches
+Combattant --> CoupsNormaux
+Combattant --> Statistiques
+Combattant ..> EtatCombattant : état courant
+EtatCombattant ..> Pose
+note right of EtatCombattant
+  tick() renvoie l'état suivant :
+  le même s'il ne change pas,
+  un autre à chaque transition.
+  Les transitions sont dans
+  etats-combattant.md.
+end note
+@enduml
