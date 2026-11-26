@@ -4,17 +4,18 @@
 > Version 2 (mer. 4/11). Relu par : Robin
 > Version 3 (lun. 9/11). Relu par : Robin
 > Version 4 (ven. 20/11). Mise à jour de l'état réel du jeu après les décisions de Maxim du 19/11 : le jeu compte **deux dieux** et les effets (#28, #29, #30) sont en suspens. Mise à jour par : Robin.
+> Version 5 (jeu. 26/11). Mise à jour de l'état réel : écrans titre, pause et victoire (#37), HUD des rounds et du spécial (#38), zone spéciale, parallaxe et caméra rapprochée (#83), manettes Xbox (#47). Mise à jour par : Robin.
 > Toutes les durées sont en **ticks** : 1 tick = 1/60 s. Les distances sont en **pixels du monde** (unités du modèle, pas de l'écran).
 > Les valeurs marquées *provisoire* seront réglées en jouant (#21) et reportées ici.
 
-## État d'avancement (ven. 20/11)
+## État d'avancement (jeu. 26/11)
 
 Ce tableau dit où en est le jeu (relevé dans le code du dépôt). Le reste du document décrit le jeu voulu ; chaque partie indique ce qui est **fait**, **pas fait** ou **en suspens**.
 
 | État | Contenu |
 |---|---|
-| **Fait** | boucle à pas fixe ; machine à états (dont le dash et l'état « à terre ») ; coups en données (`coups.properties` et `FabriqueCombattant`) ; collisions hitbox / hurtbox / pushbox ; rounds, chrono, K.O., temps écoulé, double K.O. ; garde ; gel (hitstop) ; 2 dieux jouables (Poséidon J1, Zeus J2) ; spécial en cinématique ; HUD de combat (vie, portraits) ; sons ; mode debug (F1) et éditeur de boîtes (F2) ; 2 joueurs au clavier |
-| **Pas fait** | tampon et manipulations (§ 5.7) ; jauge divine et coup signature (§ 5.8) ; IA (§ 8) ; écrans titre, sélection, pause et victoire (§ 9) ; rounds gagnés et écoute du match dans le HUD |
+| **Fait** | boucle à pas fixe ; machine à états (dont le dash et l'état « à terre ») ; coups en données (`coups.properties` et `FabriqueCombattant`) ; collisions hitbox / hurtbox / pushbox ; rounds, chrono, K.O., temps écoulé, double K.O. ; garde ; gel (hitstop) ; 2 dieux jouables (Poséidon J1, Zeus J2) ; spécial en cinématique, une fois par round, avec sa zone (#38) ; écrans titre, pause et victoire, avec navigation (#37) ; HUD de combat (vie animée, portraits, rounds gagnés, spécial utilisé) ; annonces des rounds (« Round 1 », « Fight ! ») ; décor en parallaxe, caméra rapprochée qui tremble (#83) ; sons ; mode debug (F1) et éditeur de boîtes (F2) ; 2 joueurs au clavier ; manettes Xbox en plus du clavier (#47) |
+| **Pas fait** | tampon et manipulations (§ 5.7) ; jauge divine et coup signature (§ 5.8) ; IA (§ 8) ; écran de sélection (décision : pas d'écran, les deux dieux sont imposés) ; compteur de combos dans le HUD |
 | **En suspens** | effets ruée, projection et projectile (#28, #29, #30) ; Hermès et Arès, donc les 4 dieux (#33, #34) |
 
 ## 1. Pitch et univers
@@ -68,7 +69,7 @@ Les touches sont données par leur **position physique** : LibGDX lit la positio
 
 | Touche commune | Action |
 |---|---|
-| Échap | Pause *(écran pas fait)* |
+| Échap | Pause pendant le combat ; quitter depuis le titre ; retour au titre depuis la victoire |
 | Entrée | Valider dans les menus |
 | F1 | Mode debug |
 | F2 | Éditeur de boîtes (seulement quand le mode debug est allumé) |
@@ -203,6 +204,8 @@ Un coup rapide fait moins mal qu'un coup lent. Un coup qui touche laisse un avan
 ### 5.6 Coups spéciaux, projections, projectiles
 
 - **Spécial seul** (ce qui existe aujourd'hui, *provisoire*) : le même code pour tous les dieux. On appuie sur **Poing léger et Poing moyen en même temps** (le bouton Spécial a été retiré, #63). Le combattant fait son animation de préparation, la **cinématique du dieu** passe en plein écran (voir `format-combattant.md`), puis le coup touche : il retire **40 % de la vie max** de l'adversaire. Les personnes peuvent le sortir sans connaître les manipulations.
+- **Une seule fois par round** (#38) : après le spécial, les touches ne donnent plus rien jusqu'au round suivant. Le HUD affiche un rond « spécial utilisé » sous la barre de vie.
+- **La zone spéciale** (#38) : pendant l'animation de préparation, un demi-cercle transparent se déploie autour du lanceur, jusqu'au rayon **300 px** (`Physique.RAYON_SPECIAL`). Si l'adversaire n'est plus dans la zone au bout de l'animation, le spécial est **raté** (annonce « spécial raté ! » et rien ne se passe).
 - **Le spécial met à terre** (#21, décision de Maxim du 19/11) : 120 ticks de hitstun, 60 de chute puis 60 au sol. À terre, le combattant est **invulnérable** : les coups passent sans le toucher.
 - **Quart de cercle avant + Spécial** (bas, bas-avant, avant, Spécial) : le **coup signature**. Il coûte la **jauge divine pleine**. *Pas fait : il manque le tampon et la jauge.*
 - **Poséidon**, le polyvalent, a en plus les manipulations classiques sur Poing (quart de cercle + Poing, avant-bas-bas-avant + Poing). C'est le combattant de référence pour le tampon. *Pas fait (§ 5.7).*
@@ -319,14 +322,13 @@ Les niveaux sont équilibrés en faisant jouer l'IA contre l'IA sans fenêtre (#
 
 ## 9. Écrans et HUD (#37, #38)
 
-Écrans : **Titre → Sélection → Combat ⇄ Pause → Victoire**, puis retour à la sélection. Chaque écran est un `Screen` LibGDX (patron État).
+Écrans : **Titre → Combat ⇄ Pause → Victoire**, puis retour au titre. Chaque écran est un `Screen` LibGDX (patron État) ; les écrans ne se connaissent pas entre eux, ils demandent leur destination à l'interface `NavigationEcrans`, implémentée par `JeuCombat`.
 
-*État au 20/11 : seul le combat existe (`FightScreen`). Les écrans titre, sélection, pause et victoire ne sont pas faits (les classes de `combat.vue.ecrans` sont vides) : le jeu s'ouvre directement sur le combat, J1 joue Poséidon et J2 Zeus. Le HUD de combat est fait (barres de vie animées, portraits, K.O.) ; il reste les rounds gagnés, la jauge et l'écoute du match (Observateur), #38.*
+*État au 26/11 : les écrans titre, combat, pause et victoire sont faits (#37). Il n'y a **pas** d'écran de sélection (décision de Maxim) : le jeu propose toujours Poséidon (J1) contre Zeus (J2).*
 
-- **Titre** : « Le Tournoi de l'Olympe » ; Versus / Contre l'IA / Quitter.
-- **Sélection** : les 4 portraits des dieux. Chaque joueur choisit son dieu. Contre l'IA, on choisit aussi le niveau.
-- **Pause** : Reprendre / Recommencer / Retour au titre.
-- **Victoire** : le dieu gagnant, sa phrase de victoire et le score en rounds.
+- **Titre** : « LE COMBAT DE L'OLYMPE », les portraits des deux dieux et l'invitation à combattre ; Entrée ou A lance le combat, Échap ou Start quitte.
+- **Pause** (Échap ou Start en combat) : Reprendre (Échap/Start), Recommencer le match (Entrée/A), Retour au titre (⌫/B). Pas de pause pendant le spécial ni après la fin du match.
+- **Victoire** : le portrait et le nom du gagnant (ou « match nul ») ; Entrée ou A relance un combat (revanche), ⌫/B, Échap ou Start ramène au titre.
 
 Croquis du HUD pendant un combat :
 
@@ -344,8 +346,13 @@ Croquis du HUD pendant un combat :
   ████ vie   ▒▒▒ vie perdue qui s'efface lentement   ●○ rounds gagnés
 ```
 
-- Le HUD et les sons **écoutent le match** (patron Observateur) : « coup touché », « K.O. », « round gagné »…
-- Effets (Should) : flash blanc sur le combattant touché, léger tremblement de la caméra, voix des personnes.
+*La jauge et le compteur « N COUPS ! » ne sont pas faits ; pas d'écran de sélection (décision).*
+
+Le HUD est fait (#38) : barres de vie **animées** (la vie descend en douceur, la vie perdue reste en rouge puis s'efface, la barre et le portrait tremblent et rougissent quand on est touché, clignotement sous 25 % de vie, portrait gris au K.O.), portraits des dieux ; sous chaque barre, côté centre, **2 ronds** pour les rounds gagnés et un **rond de spécial** qui s'éteint quand le spécial du round est utilisé. Le chrono et les annonces (« Round 1 », « Fight ! », « … gagne le round ») sont dessinés au centre de l'arène. Il reste : la jauge divine et le compteur de combos.
+
+- Les annonces des rounds viennent d'un **écouteur du match** (patron Observateur, `EcouteurMatch`) ; le HUD, lui, est mis à jour à chaque image avec l'état du modèle.
+- Le HUD et les sons restent à brancher sur les événements « coup touché », « K.O. »… de l'Observateur.
+- Effets : le **tremblement de la caméra** est fait (#83) sur les coups moyens, forts et le spécial ; restent le flash blanc sur le combattant touché (Should) et la voix des personnes.
 
 ## 10. Périmètre (MoSCoW)
 
