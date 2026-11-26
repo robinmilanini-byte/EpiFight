@@ -19,7 +19,7 @@ class ManetteXboxTest {
 
     // Codes inventés, dans l'ordre du constructeur de ControllerMapping
     private static final int AXE_X = 0, AXE_Y = 1;
-    private static final int A = 10, B = 11, X = 12, Y = 13, RB = 16, R2 = 17;
+    private static final int A = 10, B = 11, X = 12, Y = 13, RB = 16, R2 = 17, LB = 18;
     private static final int HAUT = 20, BAS = 21, GAUCHE = 22, DROITE = 23;
 
     /** Une correspondance de test ; r2 = UNDEFINED comme sur ordinateur, ou un vrai bouton. */
@@ -115,5 +115,20 @@ class ManetteXboxTest {
         FausseManette manette = new FausseManette().boutons(X, Y);
 
         assertEquals(EnumSet.of(EntreeJeu.POING_LEGER, EntreeJeu.POING_MOYEN), ManetteXbox.traduire(manette, ORDINATEUR));
+    }
+
+    @Test
+    void leSpecialEstAussiSurLbSeul() {
+        FausseManette manette = new FausseManette().boutons(LB);
+
+        assertEquals(EnumSet.of(EntreeJeu.POING_LEGER, EntreeJeu.POING_MOYEN), ManetteXbox.traduire(manette, ORDINATEUR));
+    }
+
+    @Test
+    void lbIndefiniNeDeclenchePasLeSpecial() {
+        ControllerMapping sansLb = new ControllerMapping(AXE_X, AXE_Y, 2, 3, A, B, X, Y, 14, 15,
+                ControllerMapping.UNDEFINED, ControllerMapping.UNDEFINED, RB, R2, 24, 25, HAUT, BAS, GAUCHE, DROITE) { };
+
+        assertTrue(ManetteXbox.traduire(new FausseManette().boutons(LB), sansLb).isEmpty());
     }
 }
