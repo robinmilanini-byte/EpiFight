@@ -61,6 +61,7 @@ Le clavier et la manette marchent en même temps. La première manette branchée
 | Fichier | Contenu |
 |---|---|
 | [docs/GDD.md](docs/GDD.md) | le Game Design Document : règles, système de combat, état d'avancement |
+| [docs/design-patterns.md](docs/design-patterns.md) | la justification des patrons de conception (où, pourquoi, alternative rejetée) |
 | [docs/format-combattant.md](docs/format-combattant.md) | les fichiers d'un dieu (`fiche.properties`, `coups.properties`, planches, HUD) |
 | [docs/fiche_poseidon.md](docs/fiche_poseidon.md), [docs/fiche_zeus.md](docs/fiche_zeus.md) | la fiche de chaque combattant |
 | [docs/uml/etats-combattant.md](docs/uml/etats-combattant.md) | le diagramme d'états du combattant |
@@ -68,10 +69,24 @@ Le clavier et la manette marchent en même temps. La première manette branchée
 ## Tests
 
 ```
-./gradlew check
+./test.sh
 ```
 
-Lance les tests JUnit et vérifie la couverture JaCoCo du modèle (le code de la vue, dans `combat.vue`, n'en fait pas partie).
+Équivalent à `./gradlew check` : lance les tests JUnit, vérifie la couverture JaCoCo du modèle
+(le code de la vue, dans `combat.vue`, n'en fait pas partie), et écrit le rapport de couverture
+dans `core/build/reports/jacoco/test/html/`.
+
+## Documentation du code
+
+La Javadoc du modèle se génère avec :
+
+```
+./gradlew :core:javadoc
+```
+
+Le rapport est écrit dans `core/build/docs/javadoc/` (à ouvrir avec `index.html`). Les patrons
+de conception du projet (État, Fabrique, Observateur, Stratégie…) sont justifiés, avec leur
+alternative rejetée, dans [docs/design-patterns.md](docs/design-patterns.md).
 
 ## Qualité et Hooks Git
 
